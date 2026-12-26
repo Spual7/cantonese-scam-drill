@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema/call.schema.json",
+  "id": "guess-who",
+  "order": 10,
+  "costume": "family",
+  "title": { "yue": "估吓我係邊個", "en": "Guess who I am" },
+  "afterwards": { "yue": "你屋企人冇事，佢講嘅嘢都係假嘅。", "en": "Your family is fine. None of it was true." },
+  "madeFor": ["older adults", "families"],
+  "places": ["Hong Kong"],
+  "basedOn": { "type": "official-source", "note": "A common scam type in Hong Kong police figures, summarised by the Legislative Council Secretariat", "link": "https://app7.legco.gov.hk/rpdb/en/uploads/2026/ISSH/ISSH18_2026_20260605_en.pdf" },
+  "trick": "voice",
+  "turns": [
+    {
+      "step": "trust",
+      "tactic": "familiarity",
+      "caller": { "yue": "喂，係我呀！認唔認得|我把聲呀？", "en": "Hello, it’s me! Don’t you know my voice?" },
+      "gets": { "yue": "你屋企有咩人", "en": "Who is in your family" },
+      "loss": "knows",
+      "how": { "yue": "你講咗「我個仔」", "en": "You said “my son”" },
+      "replies": [
+        { "type": "goes-along", "yue": "係咪我個仔呀？", "en": "Is that my son?" },
+        { "type": "doubts", "yue": "你係邊位？", "en": "Who is this?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "認唔認得我把聲呀？", "en": "Don’t you know my voice?" },
+        "sign": { "yue": "要你估佢係邊個", "en": "They made you guess" },
+        "why": { "yue": "真係識你嘅人，會自己講個名。", "en": "A real friend says their name." },
+        "do": { "yue": "問「你係邊位？」，唔好幫佢講個名。", "en": "Ask who it is. Don’t offer a name." }
+      }
+    },
+    {
+      "step": "trust",
+      "tactic": "familiarity",
+      "caller": { "yue": "係呀！我換咗|新電話號碼。", "en": "Yes! I’ve got a new number." },
+      "callerIfDoubted": { "yue": "哎呀，咁都認唔出？係我呀！我換咗|新電話號碼。", "en": "You can’t tell? It’s me! I’ve got a new number." },
+      "gets": { "yue": "你信唔信佢", "en": "Your trust" },
+      "loss": "trust",
+      "replies": [
+        { "type": "goes-along", "yue": "好，我記低。", "en": "OK, I’ll write it down." },
+        { "type": "leaves", "yue": "我打返你舊號碼先。", "en": "I’ll ring your old number first." }
+      ],
+      "lesson": {
+        "quote": { "yue": "我換咗新電話號碼。", "en": "I’ve got a new number." },
+        "sign": { "yue": "話換咗新號碼", "en": "They said they have a new number" },
+        "why": { "yue": "佢唔想你打返真嗰個號碼。", "en": "So you won’t ring the real one." },
+        "do": { "yue": "收線，打返舊號碼問清楚。", "en": "Hang up. Ring the old number." }
+      }
+    },
+    {
+      "step": "trust",
+      "tactic": "secrecy",
+      "caller": { "yue": "我有啲急事|想你幫手，你唔好|同其他人講住呀。", "en": "It’s urgent and I need your help. Don’t tell anyone yet." },
+      "gets": { "yue": "問屋企人嘅機會", "en": "Your chance to ask your family" },
+      "loss": "gone",
+      "replies": [
+        { "type": "goes-along", "yue": "好，我唔講。", "en": "OK, I won’t tell anyone." },
+        { "type": "leaves", "yue": "我要同屋企人商量先。", "en": "I’ll ask my family first." }
+      ],
+      "lesson": {
+        "quote": { "yue": "你唔好同其他人講住呀。", "en": "Don’t tell anyone yet." },
+        "sign": { "yue": "叫你唔好同人講", "en": "They told you to keep it secret" },
+        "why": { "yue": "佢怕有人會提醒你。", "en": "They fear someone will warn you." },
+        "do": { "yue": "即刻話畀屋企人知。", "en": "Tell your family right away." }
+      }
+    },
+    {
+      "step": "money",
+      "tactic": "urgency",
+      "voice": { "rate": 1.05 },
+      "caller": { "yue": "我唔小心|整傷咗人，而家喺差館，要錢保釋|先走得。你快啲|幫我啦！", "en": "I hurt someone by accident. I’m at the police station. I need bail money. Please hurry!" },
+      "gets": { "yue": "你啲錢", "en": "Your money" },
+      "loss": "gone",
+      "replies": [
+        { "type": "goes-along", "yue": "你要幾多錢呀？", "en": "How much do you need?" },
+        { "type": "leaves", "yue": "我自己打去差館問。", "en": "I’ll ring the police myself." }
+      ],
+      "lesson": {
+        "quote": { "yue": "要錢保釋先走得。你快啲幫我啦！", "en": "I need bail money. Please hurry!" },
+        "sign": { "yue": "話出咗事，急住要錢", "en": "An emergency that needs money" },
+        "why": { "yue": "佢想你心急，冇時間諗清楚。", "en": "Panic stops you thinking." },
+        "do": { "yue": "收線，搵返佢本人。有人上門攞錢，千祈唔好畀。", "en": "Contact the real person. Never hand cash to a stranger." }
+      }
+    }
+  ]
+}

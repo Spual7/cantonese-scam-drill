@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "A practice scam call",
+  "description": "One file in calls/ is one practice call. Every text is a pair: yue (Cantonese) and en (English).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "costume", "title", "afterwards", "madeFor", "places", "basedOn", "turns"],
+  "properties": {
+    "$schema": { "const": "../schema/call.schema.json" },
+    "id": { "description": "Same as the file name, without .json", "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$", "maxLength": 40 },
+    "order": { "description": "Lower numbers come first. Leave it out to go last.", "type": "number", "minimum": 1, "maximum": 999 },
+    "costume": { "description": "Who the caller pretends to be. The drawings are in src/art.js", "$ref": "#/$defs/costume" },
+    "genuine": { "description": "true if the caller is real and wants nothing. At least one call should be, or people learn to distrust everyone.", "type": "boolean" },
+    "trick": { "description": "The tool that explains this call best: the name of a file in tricks/", "enum": ["caller-id", "code", "leak", "voice", "link", "remote"] },
+    "title": { "$ref": "#/$defs/short" },
+    "afterwards": { "description": "Shows as soon as the call ends, even after the first line, so nobody stays worried: what was not true", "$ref": "#/$defs/line" },
+    "madeFor": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "enum": ["everyone", "older adults", "families", "students", "workers", "new arrivals"] } },
+    "places": { "type": "array", "minItems": 1, "maxItems": 6, "items": { "type": "string", "minLength": 2, "maxLength": 40 } },
+    "basedOn": {
+      "description": "Where the story comes from",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "note"],
+      "properties": {
+        "type": { "enum": ["first-hand", "official-source", "news", "research"] },
+        "note": { "type": "string", "minLength": 10, "maxLength": 200 },
+        "link": { "type": "string", "pattern": "^https://[^\\s<>\"]+$", "maxLength": 300 }
+      }
+    },
+    "turns": { "description": "What the caller says, in order", "type": "array", "minItems": 2, "maxItems": 6, "items": { "$ref": "#/$defs/turn" } }
+  },
+  "$defs": {
+    "costume": { "enum": ["family", "service", "courier", "officer", "survey", "banker", "clinic"] },
+    "turn": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["step", "tactic", "caller", "gets", "replies", "lesson"],
+      "properties": {
+        "step": { "description": "What the caller is after now", "enum": ["trust", "details", "money"] },
+        "tactic": { "description": "How the caller does it. See docs/RESEARCH.md", "enum": ["familiarity", "gift", "care", "false-help", "authority", "problem", "fear", "urgency", "secrecy", "routine", "none"] },
+        "costume": { "description": "Only if the caller changes role here", "$ref": "#/$defs/costume" },
+        "voice": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pitch": { "type": "number", "minimum": 0.5, "maximum": 1.5 },
+            "rate": { "type": "number", "minimum": 0.7, "maximum": 1.2 }
+          }
+        },
+        "caller": { "description": "Put | where a Cantonese line may break on a phone", "$ref": "#/$defs/speech" },
+        "callerIfDoubted": { "description": "Used when the last reply was a doubt", "$ref": "#/$defs/speech" },
+        "gets": { "description": "What the caller gets if the person goes along here", "$ref": "#/$defs/short" },
+        "loss": { "description": "knows: a fact that the caller now has. trust: the person believed the caller. gone: money, time or control that the person no longer has. Not needed in a genuine call", "enum": ["knows", "trust", "gone"] },
+        "how": { "description": "Only if it is not obvious: the words that gave it away", "$ref": "#/$defs/short" },
+        "replies": { "description": "First one goes along. Second one doubts, or leaves the call.", "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/reply" } },
+        "lesson": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["quote", "sign", "why", "do"],
+          "properties": {
+            "quote": { "description": "The caller's exact words that matter most", "$ref": "#/$defs/line" },
+            "sign": { "description": "The warning sign", "$ref": "#/$defs/short" },
+            "why": { "description": "Why scammers do this", "$ref": "#/$defs/line" },
+            "do": { "description": "What to do", "$ref": "#/$defs/line" }
+          }
+        }
+      }
+    },
+    "reply": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "yue", "en"],
+      "properties": {
+        "type": { "enum": ["goes-along", "doubts", "leaves"] },
+        "yue": { "type": "string", "minLength": 2, "maxLength": 16 },
+        "en": { "type": "string", "minLength": 2, "maxLength": 38 }
+      }
+    },
+    "short": {
+      "type": "object", "additionalProperties": false, "required": ["yue", "en"],
+      "properties": { "yue": { "type": "string", "minLength": 2, "maxLength": 14 }, "en": { "type": "string", "minLength": 2, "maxLength": 36 } }
+    },
+    "line": {
+      "type": "object", "additionalProperties": false, "required": ["yue", "en"],
+      "properties": { "yue": { "type": "string", "minLength": 2, "maxLength": 26 }, "en": { "type": "string", "minLength": 2, "maxLength": 62 } }
+    },
+    "speech": {
+      "type": "object", "additionalProperties": false, "required": ["yue", "en"],
+      "properties": { "yue": { "type": "string", "minLength": 4, "maxLength": 48 }, "en": { "type": "string", "minLength": 4, "maxLength": 112 } }
+    }
+  }
+}

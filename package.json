@@ -1,0 +1,16 @@
+{
+  "name": "cantonese-scam-drill",
+  "version": "1.0.0",
+  "description": "Practice scam phone calls in Cantonese, so people can recognise a real one",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "node scripts/check.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/check.test.mjs",
+    "test:screens": "node scripts/build.mjs && node --test test/screens.test.mjs"
+  },
+  "devDependencies": { "playwright-core": "1.66.1" }
+}

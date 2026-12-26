@@ -1,0 +1,44 @@
+# Real companies and banks. A practice call must never name one: say 銀行 / "the bank" instead.
+# One name per line. Capital letters don't matter.
+滙豐
+匯豐
+恒生
+中銀
+渣打
+東亞銀行
+星展
+順豐
+京東
+淘寶
+微信
+支付寶
+八達通
+轉數快
+中國移動
+數碼通
+香港電訊
+HSBC
+Hang Seng
+Bank of China
+Standard Chartered
+BEA
+DBS
+OCBC
+UOB
+SF Express
+DHL
+FedEx
+SingPost
+Hongkong Post
+Taobao
+WeChat
+WhatsApp
+Alipay
+PayMe
+PayNow
+Octopus
+Singtel
+Amazon
+Microsoft
+Apple
+Google

@@ -1,0 +1,40 @@
+name: Suggest a call 提供騙徒電話
+description: Tell us about a scam call. No code needed. 唔識寫程式都得。
+title: "Call: "
+labels: [new call]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Please remove every real name, phone number, account number and ID number first.** This page is public.
+        **請先刪走所有真名、電話、戶口同身份證號碼。** 呢度係公開嘅。
+  - type: input
+    id: who
+    attributes:
+      label: Who did the caller pretend to be? 對方扮邊個？
+      placeholder: A courier, a bank, a relative…
+    validations: { required: true }
+  - type: textarea
+    id: said
+    attributes:
+      label: What did they say, in order? 佢講咗啲咩？
+      description: Use your own words, in Cantonese if you can. 可以用廣東話寫。
+    validations: { required: true }
+  - type: textarea
+    id: wrong
+    attributes:
+      label: When did it start to feel wrong? 你幾時開始覺得唔妥？
+  - type: input
+    id: where
+    attributes:
+      label: Where and roughly when was this? 喺邊度？大約幾時？
+      placeholder: Hong Kong, late 2026
+  - type: checkboxes
+    id: agree
+    attributes:
+      label: Before you send 提交之前
+      options:
+        - label: I removed all real names and numbers. 我已經刪走所有真名同號碼。
+          required: true
+        - label: This may be used in a practice call under CC BY 4.0. 內容可以用嚟寫練習電話。
+          required: true

@@ -1,0 +1,14 @@
+{
+  "$schema": "../schema/trick.schema.json",
+  "id": "leak",
+  "order": 30,
+  "title": { "yue": "資料漏咗出去", "en": "Leaked details" },
+  "see": { "yue": "佢講得出你個名。", "en": "They already know your name." },
+  "truth": { "yue": "有啲公司嘅客人資料漏咗出去，騙徒可能攞到。", "en": "Companies sometimes leak people’s details, and scammers can get them." },
+  "like": { "yue": "好似有人執到你張卡片。", "en": "Like someone finding your name card." },
+  "do": { "yue": "佢講得啱你個名，都要收線查證。", "en": "Even if they know your name, hang up and check." },
+  "sources": [
+    { "name": "Hong Kong’s four financial regulators: a caller who knows your details still has to be checked, 2 December 2026", "link": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261202-3/", "checked": "2026-12-26" },
+    { "name": "HKCERT: data from about 50 schools accessed, 16 December 2026 (Chinese)", "link": "https://www.hkcert.org/tc/blog/eclass-cyberattack-exposes-data-from-around-50-schools-hkcert-warns-schools-and-parents-of-targeted-phishing-attacks", "checked": "2026-12-26" }
+  ]
+}

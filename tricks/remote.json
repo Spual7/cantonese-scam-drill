@@ -1,0 +1,14 @@
+{
+  "$schema": "../schema/trick.schema.json",
+  "id": "remote",
+  "order": 60,
+  "title": { "yue": "會偷睇嘅 App", "en": "The spying app" },
+  "see": { "yue": "佢叫你裝個 App，話幫到你。", "en": "They tell you to install an app that will “help”." },
+  "truth": { "yue": "裝咗之後，你撳乜佢都睇到。撳吓試吓！", "en": "After that, they can see what you tap. Try it!" },
+  "like": { "yue": "好似有人企喺你後面偷睇。", "en": "Like someone standing behind you, watching." },
+  "do": { "yue": "唔好裝。裝咗就即刻熄機，用第二部電話打畀銀行。", "en": "Don’t install it. If you did, turn the phone off and ring your bank from another phone." },
+  "sources": [
+    { "name": "Hong Kong Association of Banks: smart consumer advice on malicious apps", "link": "https://www.hkab.org.hk/en/useful-information/smart-consumer", "checked": "2026-12-26" },
+    { "name": "Hong Kong Police Anti-Deception Coordination Centre: malicious app alert, 28 August 2026", "link": "https://www.adcc.gov.hk/en-hk/alerts-detail/alerts-2093200333108506625.html", "checked": "2026-12-26" }
+  ]
+}

@@ -1,0 +1,19 @@
+# Recorded voices 真人錄音 · 電腦錄音
+
+**Who is speaking now?** The women callers and the voice that explains things are a ready-made computer voice: “Sulafat” from Google’s Gemini, made in [Google AI Studio](https://aistudio.google.com/generate-speech) in December 2026. It is not a copy of a real person. The two men, the “grandson” and the customs officer, still use the phone’s own Cantonese voice.
+
+呢把女聲係 Google Gemini 現成嘅電腦聲「Sulafat」，唔係抄任何真人把聲。
+
+## How the files work
+
+One folder for each call, one file for each line: `voices/parcel/2.mp3` is what the caller says in turn 2 of the parcel call. `2-doubted.mp3` is what she says if the person doubted her. WAV files work too.
+
+`voices/guide/` is the voice that explains things. `voices/guide/lines.json` says which sentence is in which file. If you change a sentence on the page, record it again, or the phone’s own voice reads it.
+
+`times.json` in each folder says when each sentence starts, in seconds: `"2": [0, 1.53]` means that the second sentence of `2.mp3` starts at 1.53. The page uses it to light up the words that are being said. If you record a line again, change its numbers too, or delete them, and the page works out a good guess.
+
+If a file is missing, the call uses the phone’s own Cantonese voice.
+
+## Lend your voice
+
+A real person still sounds best. Make the files on the [recording page](https://spual7.github.io/cantonese-scam-drill/record.html). Record only yourself, or someone who said yes. 淨係錄你自己把聲，或者應承咗嘅人。

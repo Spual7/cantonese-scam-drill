@@ -1,0 +1,45 @@
+{
+  "url": "https://spual7.github.io/cantonese-scam-drill/",
+  "repo": "https://github.com/Spual7/cantonese-scam-drill",
+  "linkedin": "https://www.linkedin.com/in/johnlamcw/",
+  "feedback": "",
+  "help": [
+    { "name": { "yue": "收線", "en": "Hang up" }, "how": { "yue": "唔好再同佢傾，唔好再畀錢。", "en": "Stop talking to them, and don’t pay any more." } },
+    { "name": { "yue": "打畀銀行", "en": "Ring your bank" }, "how": { "yue": "打銀行卡後面個電話，叫佢哋凍結戶口。", "en": "Ring the number on your card. Ask the bank to freeze your account." } },
+    { "name": { "yue": "報警", "en": "Report it" }, "how": { "yue": "去警署，或者搵屋企人幫你上網報案。緊急就打 999。", "en": "Go to a police station, or ask your family to help you report it online. In an emergency, ring 999." } },
+    { "name": { "yue": "裝咗佢個 App？", "en": "Installed their app?" }, "how": { "yue": "即刻熄機，用第二部電話打畀銀行。", "en": "Turn the phone off, and ring your bank from another phone." } },
+    { "name": { "yue": "唔肯定？打 18222", "en": "Not sure? Ring 18222" }, "how": { "yue": "警方防騙易熱線，廿四小時有人教你點做，但唔收報案。", "en": "The police Anti-Scam Helpline gives advice 24 hours a day. It doesn’t take crime reports." } }
+  ],
+  "helpSources": [
+    { "name": "Hong Kong Police: what to do after telling a fake bank caller, 1 April 2025 (Chinese)", "link": "https://www.police.gov.hk/offbeat120/scam/06_hk-fake-bank-staff-prevention.html" },
+    { "name": "Hong Kong Police Anti-Deception Coordination Centre: what 18222 does", "link": "https://www.adcc.gov.hk/en-hk/contact.php" }
+  ],
+  "socialSources": [
+    { "title": { "yue": "咩係社交工程", "en": "What it is" }, "sources": [
+      { "name": "InfoSec, Hong Kong Government: social engineering means getting secrets by lying, pretending or clever words (Chinese)", "link": "https://www.infosec.gov.hk/tc/useful-resources/glossary/s", "checked": "2026-12-26" }
+    ] },
+    { "title": { "yue": "佢講得出你個名", "en": "Knowing your name" }, "sources": [
+      { "name": "HKCERT: records of more than 56,000 hospital patients leaked, ID card numbers included, 5 April 2026 (Chinese)", "link": "https://www.hkcert.org/tc/blog/reports-unauthorised-access-and-leak-of-patient-data-over-56-000-individuals-affected-hkcert-urges-enhanced-protection-and-proactive-risk-management", "checked": "2026-12-26" },
+      { "name": "Hong Kong’s four financial regulators: a caller who knows your details still has to be checked, 2 December 2026", "link": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261202-3/", "checked": "2026-12-26" }
+    ] },
+    { "title": { "yue": "把聲", "en": "The voice" }, "sources": [
+      { "name": "RTHK: voice messages that sounded very much like his father, more than HK$10 million lost, 29 July 2026 (Chinese)", "link": "https://news.rthk.hk/rthk/ch/component/k2/1864225-20260729.htm", "checked": "2026-12-26" },
+      { "name": "RTHK: police suspect the voice was made with AI, 31 August 2026 (Chinese)", "link": "https://news.rthk.hk/rthk/ch/component/k2/1868181-20260831.htm", "checked": "2026-12-26" }
+    ] },
+    { "title": { "yue": "個樣", "en": "The face" }, "sources": [
+      { "name": "Hong Kong Government: about HK$200 million lost after a deepfake video meeting, 26 June 2024", "link": "https://www.info.gov.hk/gia/general/202406/26/P2024062600192.htm", "checked": "2026-12-26" }
+    ] },
+    { "title": { "yue": "張相，同埋暗號", "en": "The photo, and the secret word" }, "sources": [
+      { "name": "Investor and Financial Education Council, Hong Kong: pictures, sound and live video may not be true. Agree on a secret word, 20 May 2025", "link": "https://ifec.org.hk/web/en/blog/2025/05/ai-scams.page", "checked": "2026-12-26" }
+    ] },
+    { "title": { "yue": "唔好淨係信對眼同對耳", "en": "Don’t trust only your eyes and ears" }, "sources": [
+      { "name": "Hong Kong Police: no single thing you see or hear proves it is real, 16 January 2026 (Chinese)", "link": "https://www.police.gov.hk/offbeat120/scam4/5-ai-impersonation-of-celebrities.html", "checked": "2026-12-26" }
+    ] }
+  ],
+  "safe": [
+    { "name": { "yue": "你同意先會開始", "en": "You say yes first" }, "how": { "yue": "唔想練，隨時可以唔練。", "en": "No call starts without it." } },
+    { "name": { "yue": "隨時可以停", "en": "Stop at any time" }, "how": { "yue": "傾緊電話嗰陣，停止掣一直喺度。", "en": "The stop button stays on screen during the call." } },
+    { "name": { "yue": "唔會收你一蚊", "en": "Never any payment" }, "how": { "yue": "騙徒一叫你畀錢，電話就會完。", "en": "The call ends when the scammer asks for money." } },
+    { "name": { "yue": "唔會記低你嘅答案", "en": "Your answers aren’t saved" }, "how": { "yue": "唔使打字，亦唔會錄你把聲。", "en": "No typing, and your voice is never recorded." } }
+  ]
+}

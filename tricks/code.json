@@ -1,0 +1,14 @@
+{
+  "$schema": "../schema/trick.schema.json",
+  "id": "code",
+  "order": 20,
+  "title": { "yue": "驗證碼", "en": "The one-time code" },
+  "see": { "yue": "佢叫你讀個驗證碼畀佢聽。", "en": "They ask you to read out a code." },
+  "truth": { "yue": "驗證碼就係你戶口嘅鎖匙。", "en": "That code is the key to your account." },
+  "like": { "yue": "屋企鎖匙，你唔會畀陌生人。", "en": "You’d never give a stranger your door key." },
+  "do": { "yue": "唔好講出嚟。佢叫你撳「確認」，都唔好撳。銀行唔會問你攞。", "en": "Don’t say it, and don’t press “approve” for a caller. Your bank won’t ask for it." },
+  "sources": [
+    { "name": "Hong Kong Monetary Authority: banks never ask for passwords or one-time codes by phone, text or email, 15 October 2026", "link": "https://www.hkma.gov.hk/eng/news-and-media/scam-alert/2026/10/20261015-3/", "checked": "2026-12-26" },
+    { "name": "Hong Kong Monetary Authority: do not approve a transaction because a caller tells you to, 4 September 2026", "link": "https://www.info.gov.hk/gia/general/202609/04/P2026090400699.htm", "checked": "2026-12-26" }
+  ]
+}

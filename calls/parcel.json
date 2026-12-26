@@ -1,0 +1,88 @@
+{
+  "$schema": "../schema/call.schema.json",
+  "id": "parcel",
+  "order": 30,
+  "costume": "courier",
+  "title": { "yue": "海關扣咗包裹", "en": "The held parcel" },
+  "afterwards": { "yue": "冇包裹，海關亦冇搵你。", "en": "There is no parcel, and Customs is not looking for you." },
+  "madeFor": ["everyone", "older adults", "students"],
+  "places": ["Hong Kong"],
+  "basedOn": { "type": "first-hand", "note": "Written from parcel and fake-official calls the author has received" },
+  "trick": "caller-id",
+  "turns": [
+    {
+      "step": "trust",
+      "tactic": "problem",
+      "caller": { "yue": "你好，呢度係|速遞公司。你有個包裹|畀海關扣起咗。", "en": "Hello, this is the courier. Customs is holding your parcel." },
+      "gets": { "yue": "你屋企有咩人", "en": "Who is in your family" },
+      "loss": "knows",
+      "how": { "yue": "你講咗「我個女」", "en": "You said “my daughter”" },
+      "replies": [
+        { "type": "goes-along", "yue": "係咪我個女寄㗎？", "en": "Is it from my daughter?" },
+        { "type": "doubts", "yue": "我冇訂過嘢喎。", "en": "I didn’t order anything." }
+      ],
+      "lesson": {
+        "quote": { "yue": "你有個包裹畀海關扣起咗。", "en": "Customs is holding your parcel." },
+        "sign": { "yue": "話有個你唔知嘅包裹", "en": "A parcel you don’t know about" },
+        "why": { "yue": "唔使網購，都會收到呢種電話。", "en": "Even non-shoppers get this call." },
+        "do": { "yue": "諗唔起有訂過，就收線。", "en": "Don’t remember it? Hang up." }
+      }
+    },
+    {
+      "step": "trust",
+      "tactic": "authority",
+      "caller": { "yue": "應該係呀。不過入面|有違禁品，我幫你|轉駁去海關。", "en": "It should be. But it has banned items, so I’ll pass you to Customs." },
+      "callerIfDoubted": { "yue": "係用你個名寄嘅。入面有違禁品，我幫你|轉駁去海關。", "en": "It was sent in your name. It has banned items, so I’ll pass you to Customs." },
+      "gets": { "yue": "你信唔信佢", "en": "Your trust" },
+      "loss": "trust",
+      "replies": [
+        { "type": "goes-along", "yue": "好，你轉駁啦。", "en": "OK, put me through." },
+        { "type": "leaves", "yue": "我自己打去海關問。", "en": "I’ll ring Customs myself." }
+      ],
+      "lesson": {
+        "quote": { "yue": "入面有違禁品，我幫你轉駁去海關。", "en": "It has banned items, so I’ll pass you to Customs." },
+        "sign": { "yue": "嚇你，再轉駁去「官員」", "en": "A scare, then an “officer”" },
+        "why": { "yue": "嗰個「官員」係佢同黨。", "en": "The “officer” is their partner." },
+        "do": { "yue": "收線，自己搵官方電話打去問。", "en": "Hang up. Find the official number." }
+      }
+    },
+    {
+      "step": "details",
+      "tactic": "authority",
+      "voice": { "pitch": 0.7 },
+      "caller": { "yue": "我係海關職員。要核實身份，請講你個全名|同身份證號碼。", "en": "I’m a customs officer. I have to check who you are. Tell me your full name and ID number." },
+      "costume": "officer",
+      "gets": { "yue": "你個名同身份證號碼", "en": "Your name and ID" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "我會答佢。", "en": "I’d answer." },
+        { "type": "doubts", "yue": "你冇我資料㗎咩？", "en": "Don’t you have my details?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "請講你個全名同身份證號碼。", "en": "Tell me your full name and ID number." },
+        "sign": { "yue": "要你個身份證號碼", "en": "They wanted your ID number" },
+        "why": { "yue": "你冇辦法知道佢係咪真官員。", "en": "You can’t tell if they’re real." },
+        "do": { "yue": "話佢知你會自己打去海關。", "en": "Say you’ll ring Customs yourself." }
+      }
+    },
+    {
+      "step": "money",
+      "tactic": "fear",
+      "voice": { "pitch": 0.7 },
+      "caller": { "yue": "你今日就要|交罰款，如果唔係|會拉你。", "en": "Pay the fine today, or you’ll be arrested." },
+      "callerIfDoubted": { "yue": "你唔合作，後果好嚴重。今日就要|交罰款，如果唔係|會拉你。", "en": "This is very serious. Pay the fine today, or you’ll be arrested." },
+      "gets": { "yue": "你啲錢", "en": "Your money" },
+      "loss": "gone",
+      "replies": [
+        { "type": "goes-along", "yue": "罰幾多錢呀？", "en": "How much is the fine?" },
+        { "type": "leaves", "yue": "我要同屋企人商量先。", "en": "I’ll ask my family first." }
+      ],
+      "lesson": {
+        "quote": { "yue": "今日就要交罰款，如果唔係會拉你。", "en": "Pay the fine today, or you’ll be arrested." },
+        "sign": { "yue": "恐嚇你即刻交罰款", "en": "A threat to make you pay" },
+        "why": { "yue": "佢想你驚到即刻畀錢。", "en": "Fear makes people pay fast." },
+        "do": { "yue": "收線，打 18222。", "en": "Hang up and ring 18222." }
+      }
+    }
+  ]
+}

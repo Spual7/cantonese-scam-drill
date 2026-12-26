@@ -1,0 +1,19 @@
+name: Fix the wording 改善用字
+description: Something sounds unnatural or is hard to understand. 有啲字眼唔自然，或者難明。
+title: "Wording: "
+labels: [wording]
+body:
+  - type: input
+    id: now
+    attributes:
+      label: What does it say now? 而家寫咩？
+    validations: { required: true }
+  - type: input
+    id: better
+    attributes:
+      label: What would sound better? 點樣寫會好啲？
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes:
+      label: Why? 點解？

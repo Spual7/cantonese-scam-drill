@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: If you use this project or its calls, please cite it.
+title: "Cantonese scam drill: practice scam phone calls in Cantonese"
+type: software
+authors:
+  - family-names: Lam
+    given-names: John
+    alias: Spual7
+version: 1.0.0
+date-released: 2026-12-26
+license: MIT
+repository-code: https://github.com/Spual7/cantonese-scam-drill
+url: https://spual7.github.io/cantonese-scam-drill/
+keywords:
+  - Cantonese
+  - scam awareness
+  - social engineering
+  - older adults
+  - security education
+  - Hong Kong

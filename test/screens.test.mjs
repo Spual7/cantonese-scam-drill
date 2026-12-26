@@ -1,0 +1,392 @@
+// Opens the built page in Chrome and clicks through every possible path of every call, and every trick.
+// Each screen must work and must fit on the phone without scrolling, with English on and off.
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { chromium } from 'playwright-core';
+import { loadCalls, loadTricks } from '../scripts/check.mjs';
+
+const PAGE = new URL('../dist/index.html', import.meta.url).href, SOCIAL = new URL('../dist/social-engineering.html', import.meta.url).href;
+const { calls } = loadCalls(), { tricks } = loadTricks();
+let browser;
+// The same page with another list of recordings, or none: some tests are about the device's own voice
+const folder = mkdtempSync(join(tmpdir(), 'drill-'));
+function withRecordings(voices, name) {
+  const html = readFileSync(new URL(PAGE), 'utf8'), file = join(folder, name + '.html');
+  assert.match(html, /"voices":.*,"site":/); writeFileSync(file, html.replace(/"voices":.*?,"site":/, `"voices":${JSON.stringify(voices)},"site":`));
+  return pathToFileURL(file).href;
+}
+before(async () => { browser = await chromium.launch({ channel: 'chrome', args: process.env.CI || process.getuid?.() === 0 ? ['--no-sandbox'] : [] }); });
+after(async () => { await browser?.close(); rmSync(folder, { recursive: true }); });
+
+// A pretend Cantonese voice, so that the sound buttons show too
+const VOICE = () => {
+  window.SpeechSynthesisUtterance = function (text) { this.text = text; };
+  Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ name: 'Test', lang: 'zh-HK' }], addEventListener() {}, cancel() {}, speak(u) { (window.spoken ??= []).push(u.text); u.onstart?.(); } } });
+};
+async function open(options = {}, { setup, url = PAGE } = {}) {
+  const context = await browser.newContext({ viewport: { width: 1200, height: 820 }, ...options }), page = await context.newPage(), errors = [];
+  page.on('pageerror', e => errors.push(e.message)); page.on('console', m => m.type() === 'error' && errors.push(m.text()));
+  await page.addInitScript(VOICE); if (setup) await page.addInitScript(setup);
+  await page.goto(url);
+  return { page, errors, close: () => context.close() };
+}
+
+// Runs inside the page
+function walk([callNo, genuine]) {
+  const find = action => document.querySelector(`#screen [data-a="${action}"]`), view = () => document.querySelector('.view');
+  const problems = [], tooTall = new Set(); let paths = 0;
+  const cut = v => [...v.querySelectorAll('ol, ul, p, blockquote, .stack')].find(e => e.scrollHeight > e.clientHeight + 1 && getComputedStyle(e).overflowY === 'hidden');
+  const fits = () => { const v = view(), list = cut(v); if (list) tooTall.add(`"${list.className}" is cut off by ${list.scrollHeight - list.clientHeight}px: ${list.innerText.slice(0, 60).replace(/\s+/g, ' ')}`); if (v.scrollHeight > v.clientHeight + 1 || v.scrollWidth > v.clientWidth + 1) tooTall.add(`${v.className.split('-').pop()} (${v.scrollHeight - v.clientHeight}px): ${v.innerText.slice(0, 60).replace(/\s+/g, ' ')}`); };
+  const tap = action => { const el = find(action); if (!el) return void problems.push(`no "${action}" button`); el.click(); fits(); };
+  const go = replies => {
+    if (find('stop')) tap('stop');
+    if (find('home')) tap('home');
+    ['pick-' + callNo, 'start', 'answer', ...replies].forEach(tap);
+    if (view().classList.contains('v-call')) { for (const r of ['reply-0', 'reply-1', 'hangup']) go([...replies, r]); return; }
+    paths++;
+    // The call has ended, so the next screen must say at once that it was a scam practice
+    if (view().classList.contains('v-reveal') === genuine) problems.push('only a scam call ends with the scam message');
+    if (!genuine) tap('result');
+    // What the scammer got must match the replies, and hanging up earlier must save all of it
+    const got = () => document.querySelectorAll('.loot .got').length, expected = genuine ? 0 : replies.filter(r => r === 'reply-0').length;
+    if (got() !== expected) problems.push(`path ${replies.join(' > ')} shows ${got()} things taken, not ${expected}`);
+    for (let i = expected; i > 0; i--) { tap('rewind'); if (got() !== i - 1) problems.push('hanging up earlier did not save one thing'); }
+    if (find('rewind')) problems.push('there is nothing left to save, but the button is still there');
+    tap('signs');
+    let cards = 1; while (view().classList.contains('v-sign') && cards < 20) { tap('next'); cards++; }
+    if (!view().classList.contains('v-rule') || cards - 1 !== replies.length) problems.push(`path ${replies.join(' > ')} did not end properly`);
+  };
+  go([]);
+  ['line', 'mine-0', 'mine-2'].forEach(tap);
+  // The second round hides the words until someone asks for them
+  ['again', 'answer'].forEach(tap);
+  if (document.querySelector('.say .s') || !find('words')) problems.push('the second round should hide the words');
+  tap('words'); if (!document.querySelector('.say .s')) problems.push('the words did not come back');
+  return { paths, problems, tooTall: [...tooTall] };
+}
+// Taps through one trick. Works for the box in the phone and the box on the page.
+function play(boxSelector) {
+  const box = document.querySelector(boxSelector), problems = [], shown = () => [...box.querySelectorAll('.b')].filter(b => b.offsetParent);
+  for (const beat of ['1', '2', '0', '1', '2']) {
+    for (const extra of shown().filter(b => /stick|digit/.test(b.dataset.a))) extra.click();
+    shown().find(b => b.dataset.a === 'beat').click();
+    if (box.dataset.beat !== beat) problems.push(`expected step ${beat}, got ${box.dataset.beat}`);
+    const words = [...box.querySelectorAll('.words > div')].filter(d => getComputedStyle(d).visibility === 'visible');
+    if (words.length !== 1 || !words[0].innerText.trim()) problems.push(`step ${beat} should show one text`);
+    const v = box.closest('.view'); if (v && v.scrollHeight > v.clientHeight + 1) problems.push(`step ${beat} is ${v.scrollHeight - v.clientHeight}px too tall`);
+  }
+  return problems;
+}
+
+// 860 and 780 wide: a narrow side panel, where the phone and the words sit close together
+for (const [width, height] of [[1200, 640], [1200, 820], [1200, 1000], [860, 900], [780, 720]]) for (const english of [true, false])
+  test(`every path and trick fits, window ${width} x ${height}, English ${english ? 'on' : 'off'}`, async () => {
+    const { page, errors, close } = await open({ viewport: { width, height } });
+    if (!english) await page.click('#english');
+    const found = [];
+    for (const [i, call] of calls.entries()) {
+      const { paths, problems, tooTall } = await page.evaluate(walk, [i, Boolean(call.genuine)]);
+      found.push(...problems.map(text => `${call.id}: ${text}`), ...tooTall.map(text => `${call.id}: too big for the phone: ${text}`));
+      if (paths < call.turns.length) found.push(`${call.id}: only ${paths} paths`);
+    }
+    for (const [i, trick] of tricks.entries()) {
+      await page.evaluate(n => { document.querySelector('#screen [data-a=home]')?.click(); document.querySelector('#screen [data-a=stop]')?.click(); document.querySelector('#screen [data-a=home]')?.click(); document.querySelector('#screen [data-a=tools]').click(); document.querySelector(`#screen [data-a=tool-${n}]`).click(); }, i);
+      for (const box of ['#screen .trick', `#box [data-trick="${trick.id}"]`]) found.push(...(await page.evaluate(play, box)).map(text => `${trick.id} (${box}): ${text}`));
+    }
+    assert.deepEqual(found, []);
+    assert.deepEqual(errors, []);
+    await close();
+  });
+
+for (const big of [false, true]) test(`nothing is wider than a small phone, ${big ? 'big' : 'normal'} text`, async () => {
+  const { page, close } = await open({ viewport: { width: 360, height: 740 }, isMobile: true, hasTouch: true });
+  if (big) await page.click('#big');
+  for (const step of ['pick-2', 'start', 'answer', 'reply-0', 'reply-0', 'reply-0', 'reply-0', 'result', 'signs']) {
+    await page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), step);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), step);
+  }
+  await close();
+});
+
+test('the risky reply is not always in the same place', async () => {
+  const { page, close } = await open();
+  const first = await page.evaluate(() => {
+    const tap = a => document.querySelector(`#screen [data-a="${a}"]`).click(), seen = new Set();
+    for (let i = 0; i < 60; i++) { tap('pick-0'); tap('start'); tap('answer'); seen.add(document.querySelector('.v-call .end .b').dataset.a); tap('stop'); tap('home'); }
+    return [...seen].sort();
+  });
+  assert.deepEqual(first, ['reply-0', 'reply-1']);
+  await close();
+});
+
+test('each device uses its newest woman’s voice, and keeps the man’s voice for the men', async () => {
+  const hk = (name, localService = true, voiceURI = name) => ({ name, voiceURI, localService, lang: 'zh-HK' });
+  const tracy = hk('Microsoft Tracy - Chinese (Traditional, Hong Kong S.A.R.)'), danny = hk('Microsoft Danny - Chinese (Traditional, Hong Kong S.A.R.)'), google = hk('Google 粵語（香港）', false);
+  const cases = {
+    'Chrome on Windows': [[danny, tracy, google], { woman: google.name, man: danny.name }],
+    'Chrome on Windows, no internet': [[danny, tracy, google], { woman: tracy.name, man: danny.name }, { offline: true }],
+    'the online voice does not answer': [[danny, tracy, google], { woman: tracy.name, man: danny.name }, { broken: true }],
+    'Edge': [[danny, tracy, hk('Microsoft HiuMaan Online (Natural) - Chinese (Hong Kong)', false)], { woman: 'Microsoft HiuMaan Online (Natural) - Chinese (Hong Kong)', man: danny.name }],
+    'an iPhone in Chinese': [[hk('善怡', true, 'com.apple.voice.compact.zh-HK.Sinji'), hk('善怡 2', true, 'com.apple.voice.premium.zh-HK.Sinji')], { woman: '善怡 2', man: '善怡 2' }],
+    'one old voice only': [[tracy], { woman: tracy.name, man: tracy.name }]
+  };
+  for (const [device, [voices, expected, { offline, broken } = {}]] of Object.entries(cases)) {
+    const context = await browser.newContext({ viewport: { width: 1200, height: 820 } }), page = await context.newPage();
+    await page.addInitScript(({ voices, offline, broken }) => {
+      window.SpeechSynthesisUtterance = function (text) { this.text = text; }; window.heard = [];
+      if (offline) Object.defineProperty(Navigator.prototype, 'onLine', { get: () => false });
+      Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => voices, addEventListener() {}, cancel() {},
+        speak(u) { if (broken && !u.voice.localService) setTimeout(() => u.onerror?.({ error: 'network' })); else window.heard.push(u.voice.name); } } });
+    }, { voices, offline, broken });
+    await page.goto(withRecordings({}, 'none'));
+    const heard = async call => {
+      await page.evaluate(n => { const tap = a => document.querySelector(`#screen [data-a="${a}"]`)?.click(); tap('home'); tap('pick-' + n); tap('start'); window.heard.length = 0; tap('answer'); }, call);
+      await page.waitForTimeout(60);
+      const names = await page.evaluate(() => [...new Set(window.heard)]); await page.evaluate(() => document.querySelector('#screen [data-a="stop"]').click()); return names;
+    };
+    const man = calls.findIndex(c => c.costume === 'family'), woman = calls.findIndex(c => c.costume === 'service');
+    assert.deepEqual({ woman: await heard(woman), man: await heard(man) }, { woman: [expected.woman], man: [expected.man] }, device);
+    await context.close();
+  }
+});
+
+test('recorded voices play in order, and the device voice takes over if a file is missing', async () => {
+  const service = calls.findIndex(c => c.costume === 'service');
+  const consent = '你好，呢個係練習電話。我哋唔會收你錢，亦唔會記低你嘅答案。隨時可以停。你想唔想開始？'.match(/[^。？]+[。？]/g);
+  const voices = { guide: Object.fromEntries(consent.map((s, i) => [s, `${i + 1}.mp3`])), 'customer-service': ['1.mp3'] };
+  const recorded = withRecordings(voices, 'some');
+  const listen = async broken => {
+    const context = await browser.newContext(), page = await context.newPage(); await page.addInitScript(VOICE);
+    await page.addInitScript(broken => {
+      window.played = []; window.spoken = [];
+      window.Audio = function () { return { pause() {}, async play() { window.played.push(this.src); setTimeout(() => this.src.endsWith(broken) ? this.onerror?.() : (this.onplaying?.(), this.onended?.())); } }; };
+    }, broken);
+    await page.goto(recorded);
+    const tap = async a => { await page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), a); await page.waitForTimeout(80); };
+    await tap('pick-' + service); const first = await page.evaluate(() => [window.played.splice(0), window.spoken.splice(0)]);
+    await tap('start'); await tap('answer'); const second = await page.evaluate(() => [window.played.splice(0), window.spoken.splice(0)]);
+    await context.close(); return { first, second };
+  };
+  const all = consent.map((_, i) => `voices/guide/${i + 1}.mp3`);
+  assert.deepEqual(await listen('none'), { first: [all, []], second: [['voices/customer-service/1.mp3'], []] });
+  const broken = await listen('/3.mp3');
+  assert.deepEqual(broken.first, [all.slice(0, 3), consent]);
+});
+
+test('the start says it is a practice but gives nothing away, and the end says it was a scam practice', async () => {
+  const { page, close } = await open({}, { url: withRecordings({}, 'none') }), tap = a => page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), a);
+  const seen = () => page.evaluate(() => [document.querySelector('.view').innerText, window.spoken.splice(0).join('')].join(' '));
+  const starts = new Set();
+  for (const [i, call] of calls.entries()) {
+    await tap('pick-' + i); const start = await seen(); starts.add(start);
+    assert.match(start, /呢個係練習電話/); assert.doesNotMatch(start, /騙|扮|假|scam|pretend/i);
+    await tap('start'); await tap('answer'); await seen(); await tap('hangup'); const end = await seen();
+    if (!call.genuine) { assert.match(end, /防騙練習電話.*扮嘅/s); assert.match(end, /呢個係防騙練習電話。對方係扮嘅。全部係假。/, 'said out loud too'); assert.ok(end.includes(call.afterwards.yue), call.id); }
+    await tap('home'); await tap('pick-' + i); await tap('start'); await tap('answer'); await seen(); await tap('stop');
+    assert.equal((await seen()).includes(call.afterwards.yue), !call.genuine, `${call.id}: stopping halfway must also say what was not true`);
+    await tap('home');
+  }
+  assert.equal(starts.size, 1, 'every call starts with the same words, so the start gives no clue');
+  await close();
+});
+
+test('a surprise call gives no clue, and every call comes once before one comes again', async () => {
+  const { page, close } = await open();
+  const { screens, clues, order } = await page.evaluate(() => {
+    const find = a => document.querySelector(`#screen [data-a="${a}"]`), tap = a => find(a).click(), screens = new Set(), clues = [], order = [];
+    const look = () => { screens.add(document.querySelector('#screen').innerHTML); if (document.querySelector('#rail .worn')) clues.push('the wardrobe shows who is calling'); };
+    for (let i = 0; i < 30; i++) {
+      tap('surprise'); look(); tap('start'); look(); tap('answer'); order.push(document.querySelector('.say [lang=zh-HK]').textContent);
+      // Every other time, go all the way to the end, where the button offers another surprise
+      if (i % 2) { tap('hangup'); find('result')?.click(); tap('signs'); while (find('next')) tap('next'); tap('line'); if (!find('surprise')) clues.push('the end should offer another surprise call'); }
+      else { tap('stop'); tap('home'); }
+    }
+    return { screens: screens.size, clues: [...new Set(clues)], order };
+  });
+  assert.equal(screens, 2, 'the start and the ringing must look the same for every call'); assert.deepEqual(clues, []);
+  const names = order.map(line => calls.findIndex(c => c.turns[0].caller.yue.replaceAll('|', '') === line));
+  for (let i = 0; i < 30; i += calls.length) assert.equal(new Set(names.slice(i, i + calls.length)).size, calls.length, `round ${i / calls.length + 1}: ${names}`);
+  assert.ok(names.every((n, i) => n !== names[i - 1]), `the same call came twice in a row: ${names}`);
+  await close();
+});
+
+// ---------- Everything on the same track: the phone, the wardrobe, the voice, the words and the mouth ----------
+test('only the costume that he wears on the phone right now is missing from the wardrobe', async () => {
+  const { page, errors, close } = await open();
+  const wrong = await page.evaluate(calls => {
+    const wrong = [], find = a => document.querySelector(`#screen [data-a="${a}"]`), tap = a => find(a).click();
+    const look = (when, costume) => { const missing = [...document.querySelectorAll('#rail .worn')].map(b => b.dataset.costume).join(); if (missing !== (costume ?? '')) wrong.push(`${when}: "${missing}" is missing, not "${costume ?? ''}"`); };
+    const hangs = name => document.querySelector(`#rail [data-costume="${name}"]`) ? name : undefined;   // a genuine caller has nothing on this rail
+    for (const [n, call] of calls.entries()) {
+      tap('pick-' + n); look(`${call.id}, start`); tap('start'); look(`${call.id}, ringing`); tap('answer');
+      let costume = call.costume;
+      call.turns.forEach((turn, i) => { costume = turn.costume ?? costume; look(`${call.id}, line ${i + 1}`, hangs(costume)); tap(i < call.turns.length - 1 ? 'reply-0' : 'hangup'); });
+      look(`${call.id}, the call is over`, call.genuine ? undefined : costume);
+      if (find('result')) { tap('result'); look(`${call.id}, result`); tap('unmask'); look(`${call.id}, dressed again`, costume); }
+      tap('signs'); look(`${call.id}, signs`); tap('home');
+    }
+    return wrong;
+  }, calls);
+  assert.deepEqual(wrong, []); assert.deepEqual(errors, []);
+  await close();
+});
+
+test('the words light up in time with a recording, and the costume comes off when the voice says that he was pretending', async () => {
+  const parcel = calls.findIndex(c => c.id === 'parcel');
+  const { page, close } = await open({}, { setup: () => {   // a pretend player whose clock we move by hand
+    window.players = []; window.Audio = function () { const a = { paused: true, ended: false, currentTime: 0, pause() { a.paused = true; }, async play() { Object.assign(a, { paused: false, ended: false, currentTime: 0 }); window.playing = a; setTimeout(() => a.onplaying?.()); } }; window.players.push(a); return a; };
+  } });
+  const tap = a => page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), a), frame = () => page.waitForTimeout(60);
+  const at = async second => { await page.evaluate(t => { window.playing.currentTime = t; }, second); await frame(); return page.evaluate(() => [document.querySelector('.view').classList.contains('talking'), [...document.querySelectorAll('.say .s')].map(s => s.classList.contains('now'))]); };
+  const end = async () => { await page.evaluate(() => { Object.assign(window.playing, { paused: true, ended: true }); window.playing.onended(); }); await frame(); };
+  const [, second] = JSON.parse(readFileSync(new URL('../voices/parcel/times.json', import.meta.url), 'utf8'))['1'];
+  await tap('pick-' + parcel); await tap('start'); await tap('answer'); await frame();
+  assert.deepEqual(await at(0.1), [true, [true, false]]); assert.deepEqual(await at(second - .1), [true, [true, false]]); assert.deepEqual(await at(second + .1), [true, [false, true]]);
+  await page.evaluate(() => { window.playing.paused = true; }); await frame();
+  assert.equal(await page.evaluate(() => document.querySelector('.view').classList.contains('talking')), false, 'if the sound stops, the mouth stops');
+  await tap('hear'); await frame(); assert.deepEqual(await at(0.1), [true, [true, false]]);
+  await end(); assert.deepEqual(await page.evaluate(() => [document.querySelector('.view').classList.contains('talking'), document.querySelectorAll('.say .now').length]), [false, 0]);
+  await tap('hangup'); await frame();
+  const dressed = () => page.evaluate(() => !document.querySelector('.view .ava').classList.contains('off'));
+  await page.waitForTimeout(1300); assert.equal(await dressed(), true, 'he is still dressed while the voice says what this was');
+  await end(); assert.equal(await dressed(), false, 'the second sentence says that he was pretending');
+  await close();
+});
+
+test('without sound, the costume comes off by itself', async () => {
+  const { page, close } = await open(); await page.click('#voice');
+  await page.evaluate(() => { for (const a of ['pick-0', 'start', 'answer', 'hangup']) document.querySelector(`#screen [data-a="${a}"]`).click(); });
+  await page.waitForSelector('.v-reveal .ava.off', { timeout: 2500 });
+  await close();
+});
+
+test('the bell and the drawing ring together, also after coming back to the page', async () => {
+  const { page, close } = await open({}, { setup: () => { window.bells = []; const real = window.setInterval; window.setInterval = (f, ms, ...rest) => { if (ms > 1000) window.bells.push([ms, performance.now()]); return real(f, ms, ...rest); }; } });
+  const together = () => page.evaluate(async () => {
+    await new Promise(requestAnimationFrame); const [moving] = document.querySelector('.face').getAnimations(), { duration, iterations } = moving.effect.getTiming(), [every, since] = window.bells.at(-1);
+    return { duration, iterations, every, apart: Math.abs(performance.now() - moving.currentTime - since) < 120 };
+  });
+  await page.evaluate(() => { for (const a of ['pick-0', 'start']) document.querySelector(`#screen [data-a="${a}"]`).click(); });
+  const right = { duration: 3000, iterations: 12, every: 3000, apart: true };
+  assert.deepEqual(await together(), right); await page.waitForTimeout(400);
+  await page.evaluate(() => { for (const hidden of [true, false]) { Object.defineProperty(document, 'hidden', { value: hidden, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); } });
+  assert.deepEqual(await together(), right, 'after coming back'); await page.waitForTimeout(400);
+  await page.click('#voice'); await page.click('#voice'); assert.deepEqual(await together(), right, 'after switching the sound on again');
+  // Someone opens the toolbox on the page while it rings: the ringing stops
+  await page.evaluate(() => document.querySelector('#box [data-a=beat]').click()); assert.equal(await page.locator('.v-ring').count(), 0);
+  await close();
+});
+
+test('the toolbox: the key and the cards can be seen moving, and “Again” starts from the first picture', async () => {
+  const { page, close } = await open();
+  const seen = async (trick, part, step) => {   // how visible something becomes on its way
+    await page.evaluate(([t, s]) => document.querySelector(`#box [data-trick="${t}"] ${s}`).click(), [trick, step]);
+    return page.evaluate(([t, part]) => { const el = document.querySelector(`#box [data-trick="${t}"] ${part}`), a = el.getAnimations().find(a => a.animationName), { delay, duration } = a.effect.getTiming(); a.pause(); a.currentTime = delay + duration / 2; return +getComputedStyle(el).opacity; }, [trick, part]);
+  };
+  assert.equal(await seen('code', '.key', '.b0 [data-v=read]'), 1, 'the key flies to the lock'); assert.equal(await seen('leak', '.slip', '.b0 [data-a=beat]'), 1, 'the name cards fall out');
+  const label = await page.evaluate(() => { const box = document.querySelector('#box [data-trick=caller-id]'), tap = s => box.querySelector(s).click(), first = box.querySelector('.lab').textContent; tap('.b0 [data-a=beat]'); tap('[data-v=阿仔]'); const picked = box.querySelector('.lab').textContent; tap('.b1 [data-a=beat]'); tap('.b2 [data-a=beat]'); return [first, picked, box.querySelector('.lab').textContent]; });
+  assert.deepEqual(label, ['銀行', '阿仔', '銀行']);
+  await close();
+});
+
+test('a double tap goes one step, not two', async () => {
+  const service = calls.findIndex(c => c.id === 'customer-service'), line = page => page.locator('.say [lang=zh-HK]').textContent(), said = t => t.yue.replaceAll('|', '');
+  for (const options of [{}, { viewport: { width: 390, height: 844 } }]) {
+    const { page, close } = await open(options), press = async (a, twice = true) => { await page.waitForTimeout(400); await page[twice ? 'dblclick' : 'click'](`#screen [data-a=${a}]`); };
+    await press('pick-' + service); await press('start'); await press('answer'); assert.equal(await line(page), said(calls[service].turns[0].caller));
+    await press('reply-0'); assert.equal(await line(page), said(calls[service].turns[1].caller), 'the second tap must not answer the next question');
+    await press('hangup'); await press('result'); await press('signs'); await press('next'); await press('next'); assert.equal(await page.locator('.v-rule').count(), 1, 'the three steps must not be skipped');
+    await page.waitForTimeout(400); await page.dblclick('#big'); assert.equal(await page.evaluate(() => document.documentElement.classList.contains('big')), true); await page.waitForTimeout(400); await page.click('#big');
+    // Typing the same number twice still works
+    await press('home', false); await press('tools', false); await press('tool-' + tricks.findIndex(t => t.id === 'remote'), false); await press('beat', false); await page.waitForTimeout(400);
+    await page.dblclick('#screen .b1 [data-a=digit]'); assert.equal(await page.locator('#screen .dig').first().textContent(), '3 3');
+    await close();
+  }
+  const { page, close } = await open({}, { url: SOCIAL });
+  await page.dblclick('#facts button'); assert.equal(await page.locator('#facts button').first().getAttribute('aria-expanded'), 'true', 'a card stays open');
+  await close();
+});
+
+test('nothing moves for people who switch animation off', async () => {
+  const { page, close } = await open({ reducedMotion: 'reduce' });
+  const moving = await page.evaluate(() => {
+    const tap = a => document.querySelector(`#screen [data-a="${a}"]`).click(); tap('pick-0'); tap('start');
+    return document.getAnimations().length;
+  });
+  assert.equal(moving, 0);
+  await close();
+});
+
+for (const url of [PAGE, SOCIAL]) test(`no script can be added to ${url.split('/').pop()}`, async () => {
+  const { page, close } = await open({}, { url });
+  assert.equal(await page.evaluate(() => {   // the page's own rules must block a script that is added later
+    const s = document.createElement('script'); s.textContent = 'window.hacked = true'; document.body.append(s); return window.hacked ?? false;
+  }), false);
+  await close();
+});
+
+for (const url of [PAGE, SOCIAL]) test(`${url.split('/').pop()} contacts no other website`, async () => {
+  const context = await browser.newContext(), page = await context.newPage(), asked = []; page.on('request', r => asked.push(r.url()));
+  await page.goto(url); await page.waitForTimeout(300);
+  assert.deepEqual(asked.filter(u => !u.startsWith('file:') && !u.startsWith('data:')), []);
+  await context.close();
+});
+
+test('“Fact check” still shows when English is off, because people say it in Cantonese too', async () => {
+  const { page, close } = await open(); await page.click('#english');
+  assert.deepEqual((await page.locator('#mine b').allInnerTexts()).map(s => s.trim()), ['收線', '查證 Fact check', '搵人幫']);
+  await close();
+});
+
+// ---------- The page about social engineering ----------
+for (const [width, height] of [[360, 740], [780, 720], [1360, 860]]) for (const big of [false, true]) test(`social engineering page: everything fits and every tap works, ${width} wide, ${big ? 'big' : 'normal'} text`, async () => {
+  const { page, errors, close } = await open({ viewport: { width, height } }, { url: SOCIAL });
+  if (big) await page.click('#big');
+  for (const english of [true, false]) {
+    if (!english) await page.click('#english');
+    assert.deepEqual(await page.evaluate(() => {
+      const problems = [], shown = e => e.offsetParent && getComputedStyle(e).visibility === 'visible', all = s => [...document.querySelectorAll(s)];
+      const fits = when => { if (document.documentElement.scrollWidth > innerWidth + 1) problems.push(`wider than the window ${when}`);
+        for (const e of all('h1, h2, h3, p, small, button, .b')) if (shown(e) && e.scrollWidth > e.clientWidth + 1) problems.push(`cut off ${when}: ${e.innerText.slice(0, 30)}`); };
+      fits('at the start');
+      // The door: the words must match the button
+      for (const way of ['person', 'computer', 'computer', 'person']) {
+        document.querySelector(`#try button[data-way=${way}]`).click();
+        const words = all('.says p').filter(shown); if (words.length !== 1 || !words[0].classList.contains('on-' + way)) problems.push(`"${way}" shows the wrong words`);
+        if (document.querySelector('#try [aria-pressed=true]').dataset.way !== way) problems.push(`"${way}" is not marked as chosen`);
+      }
+      // Each card says where the detail came from, and closes again
+      for (const card of all('#facts button')) { const from = card.querySelector('.from-where'); for (const open of [true, false, true]) { card.click(); if (Boolean(shown(from)) !== open) problems.push(`card "${card.innerText.slice(0, 8)}" does not ${open ? 'open' : 'close'}`); } }
+      // The same scammer is behind the voice, the face and the photo
+      for (const box of all('.peek')) { box.querySelector('button').click(); if (!/又係佢/.test(box.querySelector('button').innerText)) problems.push(`${box.dataset.peek} does not open`); }
+      document.querySelector('details').open = true; fits('with everything open');
+      if (!shown(document.querySelector('.stays'))) problems.push('“Fact check” must always show');
+      // Next round starts from the beginning again
+      all('#facts button, .peek button').forEach(b => b.click()); document.querySelector('#try button').click(); document.querySelector('details').open = false;
+      return problems;
+    }), [], `English ${english ? 'on' : 'off'}`);
+  }
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('social engineering page: the door closes before he pushes against it, and the AI label comes after the reveal', async () => {
+  const { page, close } = await open({}, { url: SOCIAL }), way = w => page.click(`#try button[data-way=${w}]`), pushes = () => page.evaluate(() => document.querySelector('#try').classList.contains('push'));
+  await way('person'); await page.waitForTimeout(300); await way('computer'); await way('computer'); await page.waitForTimeout(100); assert.equal(await pushes(), false, 'also after a double tap');
+  await page.waitForSelector('#try.push', { timeout: 3000 }); await way('person'); assert.equal(await pushes(), false);
+  assert.ok(await page.evaluate(() => { const box = document.querySelector('.peek'), stamp = box.querySelector('.stamp'); box.querySelector('button').click(); const [a] = stamp.getAnimations(); return a && a.effect.getTiming().delay >= 400; }));
+  await close();
+});
+
+test('both pages lead to each other, and to official sources', async () => {
+  const { page, close } = await open(); await page.click('.named a'); assert.equal(page.url(), SOCIAL);
+  const links = await page.locator('a').evaluateAll(all => all.map(a => ({ href: a.getAttribute('href'), blank: a.target === '_blank' })));
+  for (const { href, blank } of links) assert.ok(blank ? href.startsWith('https://') : /^index\.html(#\w+)?$/.test(href), href);
+  assert.ok(links.filter(l => l.blank).length >= 7);
+  await page.click('.end-links .go'); assert.equal(page.url(), PAGE);
+  await close();
+});

@@ -1,0 +1,102 @@
+{
+  "$schema": "../schema/call.schema.json",
+  "id": "survey",
+  "order": 40,
+  "costume": "survey",
+  "title": { "yue": "長者問卷", "en": "The survey" },
+  "afterwards": { "yue": "冇禮券，呢份問卷係假嘅。", "en": "There is no voucher. The survey was fake." },
+  "madeFor": ["older adults"],
+  "places": ["Hong Kong"],
+  "basedOn": { "type": "first-hand", "note": "Written from survey calls the author has received" },
+  "trick": "code",
+  "turns": [
+    {
+      "step": "trust",
+      "tactic": "gift",
+      "caller": { "yue": "你好，我哋做緊|長者生活問卷，答完有超市禮券送。", "en": "Hello, it’s a survey on older people’s lives. You get a supermarket voucher." },
+      "gets": { "yue": "你嘅時間", "en": "Your time" },
+      "loss": "gone",
+      "replies": [
+        { "type": "goes-along", "yue": "好呀，你問啦。", "en": "Sure, go ahead." },
+        { "type": "doubts", "yue": "你係邊間機構？", "en": "Which organisation is this?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "答完有超市禮券送。", "en": "You get a supermarket voucher." },
+        "sign": { "yue": "話有禮券送", "en": "They offered a gift" },
+        "why": { "yue": "有禮物，你就會想傾落去。", "en": "A gift keeps you on the line." },
+        "do": { "yue": "問清楚係邊間機構，或者直接收線。", "en": "Ask who they are, or hang up." }
+      }
+    },
+    {
+      "step": "details",
+      "tactic": "routine",
+      "caller": { "yue": "請問你係咪|一個人住？", "en": "Do you live alone?" },
+      "callerIfDoubted": { "yue": "我哋係做調查嘅，好快㗎咋。請問你係咪|一個人住？", "en": "It’s only a survey, very quick. Do you live alone?" },
+      "gets": { "yue": "你係咪一個人住", "en": "If you live alone" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "我會答佢。", "en": "I’d answer." },
+        { "type": "doubts", "yue": "我唔答私人問題。", "en": "That’s private." }
+      ],
+      "lesson": {
+        "quote": { "yue": "請問你係咪一個人住？", "en": "Do you live alone?" },
+        "sign": { "yue": "問你係咪一個人住", "en": "They asked if you live alone" },
+        "why": { "yue": "佢想知有冇人會提醒你。", "en": "They check if anyone can warn you." },
+        "do": { "yue": "講：「我唔答私人問題。」", "en": "Say “That’s private.”" }
+      }
+    },
+    {
+      "step": "details",
+      "tactic": "care",
+      "caller": { "yue": "明白，咁你要好好|照顧自己呀。你平時用|邊間銀行？", "en": "I see. Take good care of yourself. Which bank do you use?" },
+      "callerIfDoubted": { "yue": "唔緊要，小心啲係啱嘅。咁你平時用|邊間銀行？", "en": "That’s fine, it’s good to be careful. Which bank do you use?" },
+      "gets": { "yue": "你用邊間銀行", "en": "Which bank you use" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "我會答佢。", "en": "I’d answer." },
+        { "type": "doubts", "yue": "點解要問銀行？", "en": "Why ask about my bank?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "你平時用邊間銀行？", "en": "Which bank do you use?" },
+        "sign": { "yue": "扮關心你，再問銀行", "en": "Kind words, then your bank" },
+        "why": { "yue": "知道咗，下次就可以扮你間銀行打嚟。", "en": "Next time, they’ll act as your bank." },
+        "do": { "yue": "銀行資料，一樣都唔好講。", "en": "Share nothing about your bank." }
+      }
+    },
+    {
+      "step": "details",
+      "tactic": "routine",
+      "caller": { "yue": "多謝你。請講你個全名|同身份證號碼，等我幫你|登記禮券。", "en": "Thank you. Tell me your full name and ID number for the voucher." },
+      "callerIfDoubted": { "yue": "公司規定嚟㗎，你放心。請講你個全名|同身份證號碼，等我幫你|登記禮券。", "en": "It’s company policy, don’t worry. Tell me your full name and ID number for the voucher." },
+      "gets": { "yue": "你個名同身份證號碼", "en": "Your name and ID" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "我會答佢。", "en": "I’d answer." },
+        { "type": "leaves", "yue": "身份證號碼我唔會講。", "en": "I won’t give my ID number." }
+      ],
+      "lesson": {
+        "quote": { "yue": "請講你個全名同身份證號碼", "en": "Tell me your full name and ID number" },
+        "sign": { "yue": "要你個身份證號碼", "en": "They wanted your ID number" },
+        "why": { "yue": "送禮券，唔需要身份證號碼。", "en": "A voucher doesn’t need your ID." },
+        "do": { "yue": "唔好講，直接收線。", "en": "Don’t say it. Hang up." }
+      }
+    },
+    {
+      "step": "details",
+      "tactic": "routine",
+      "caller": { "yue": "最後一步。我哋傳咗|個驗證碼|去你部電話，你讀畀我聽|就得。", "en": "Last step. We sent a code to your phone. Just read it to me." },
+      "gets": { "yue": "你個驗證碼", "en": "Your one-time code" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "我會讀畀佢聽。", "en": "I’d read it out." },
+        { "type": "leaves", "yue": "驗證碼我唔會講。", "en": "I never share codes." }
+      ],
+      "lesson": {
+        "quote": { "yue": "我哋傳咗個驗證碼|去你部電話，你讀畀我聽就得。", "en": "We sent a code to your phone. Just read it to me." },
+        "sign": { "yue": "要你讀出驗證碼", "en": "They wanted your code" },
+        "why": { "yue": "有咗個碼，佢就可能入到你個戶口。", "en": "The code may open your account." },
+        "do": { "yue": "無論邊個問，都唔好講。", "en": "Never share a code with anyone." }
+      }
+    }
+  ]
+}

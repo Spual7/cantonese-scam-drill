@@ -1,0 +1,84 @@
+/* ---------- Drawings ---------- */
+:root { --ink2: #14181f; --paper: #fff; --skin: #ffe2c2; --skin2: #f2c79a; --orange: #ff9f2e; --navy: #0b3b86; --blue2: #2563c4; --sky: #e6effb; --sky2: #9cc2f7; --brown: #7b4a2a; --box: #dcab70 }
+.fig { display: block; width: 100%; height: auto; overflow: visible }
+.o { stroke: var(--ink2); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round }
+.no { stroke: none }
+.l { stroke: var(--ink2); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; fill: none }
+.thin { stroke-width: 4 }
+.q { font-weight: 900; font-size: 54px; text-anchor: middle; fill: var(--ink2); stroke: none }
+.tx { font-weight: 800; text-anchor: middle; fill: var(--ink2); stroke: none }
+.tx.w { fill: #fff }
+/* The costume goes on quickly: clothes, mask, hat. It comes off slowly: hat, mask, then clothes. Nothing moves until someone taps. */
+.fig :is(.hat, .mask, .top, .prop) { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .4s ease-out, opacity .15s }
+.fig .mask { transition-delay: .1s } .fig .hat { transition-delay: .2s }
+.off :is(.hat, .mask, .top, .prop) { transition: transform .7s cubic-bezier(.5, 0, .7, .6), opacity .3s .4s }
+.off .mask { transition-delay: .18s, .6s } .off .top, .off .prop { transition-delay: .34s, .8s }
+.off .hat { transform: translate(90px, -40px) rotate(70deg); opacity: 0 }
+.off .mask { transform: translate(-80px, 90px) rotate(-50deg); opacity: 0 }
+.off .top { transform: translateY(120px); opacity: 0 }
+.off .prop { transform: translate(60px, 120px) rotate(20deg); opacity: 0 }
+/* The mouth moves only while the caller speaks */
+.mouth { transform-box: fill-box; transform-origin: 50% 0 }
+.talking .mouth { animation: chat .36s infinite alternate }
+@keyframes chat { from { transform: scaleY(.35) } to { transform: scaleY(1.1) } }
+
+/* ---------- The toolbox: three beats, one tap each ---------- */
+.scene { display: block; width: 100%; background: var(--sky); border-radius: 18px; overflow: hidden }
+.scene > .o, .scene g > .o, .scene .l { stroke-width: 3.200 } .scene .fig-in .o { stroke-width: 5 }
+.scene .thin { stroke-width: 2.600 }
+.scene .fx, .scene :is(.who, .stk, .card2, .door, .key, .lid, .crack, .slip, .list, .say2, .clip, .kid, .copier, .fake, .w1, .w2, .ask, .hi, .lost, .sign, .app, .ins, .pin, .dark, .cable, .m0, .m1, .ticked) { transform-box: fill-box; transition: transform .7s cubic-bezier(.3, 1.2, .5, 1), opacity .4s }
+.ticked { transform-origin: 50% 50% }
+.trick .ticked { transition-delay: .35s }                                            /* it comes last, and goes first */
+.trick:not([data-beat="2"]) .ticked { transform: scale(0); transition: transform .15s }
+.mon { fill: #39414f; transition: fill .4s }
+
+[data-trick=caller-id]:not([data-beat="1"]) .who { transform: translateX(120px) }
+[data-trick=caller-id]:not([data-beat="0"]):not([data-stuck]) .stk { transform: translate(-100px, 84px) rotate(-24deg) }
+[data-trick=caller-id][data-beat="2"]:not([data-stuck]) .stk { opacity: 0 }
+[data-trick=caller-id]:not([data-beat="2"]) .card2 { transform: translateX(-130px) }
+
+[data-trick=code] .door { transform-origin: 100% 50% }
+[data-trick=code] .key { transition-duration: 1s, .3s }
+[data-trick=code][data-beat="0"] .key { opacity: 0 }
+[data-trick=code][data-beat="1"][data-pick=read] .key { transform: translate(112px, -24px); opacity: 0; transition: none; animation: unlock 1.15s }
+@keyframes unlock { 0% { transform: none; opacity: 0 } 12%, 24% { transform: none; opacity: 1 } 80% { transform: translate(112px, -24px); opacity: 1 } 100% { transform: translate(112px, -24px); opacity: 0 } }
+[data-trick=code][data-beat="1"][data-pick=read] .door { transform: scaleX(.14); transition-delay: 1s }
+
+[data-trick=leak] .lid { transform-origin: 0 100% }
+[data-trick=leak]:not([data-beat="0"]) .broken .lid { transform: rotate(-16deg) translateY(-3px) }
+[data-trick=leak][data-beat="0"] .crack, [data-trick=leak] .slip, [data-trick=leak]:not([data-beat="1"]) .list, [data-trick=leak][data-beat="1"] .say2 { opacity: 0 }
+[data-trick=leak][data-beat="1"] .slip { animation: fall 1s calc(.15s + var(--i) * .25s) cubic-bezier(.5, 0, .8, .6) both }
+@keyframes fall { 0% { transform: translateY(8px); opacity: 0 } 18%, 80% { opacity: 1 } 100% { transform: translateY(76px); opacity: 0 } }
+[data-trick=leak][data-beat="1"] .list { transition-delay: .9s } [data-trick=leak][data-beat="2"] .list { transition-duration: .15s } [data-trick=leak][data-beat="2"] .say2 { transition-delay: .15s }
+
+[data-trick=voice]:not([data-beat="1"]) :is(.clip, .kid, .copier, .w1) { transform: translateX(-210px) }
+[data-trick=voice]:not([data-beat="0"]) .fake { transform: translate(30px, 150px) rotate(40deg); opacity: 0 }
+[data-trick=voice]:not([data-beat="0"]) .hi, [data-trick=voice]:not([data-beat="2"]) :is(.ask, .lost), [data-trick=voice][data-beat="2"] .w2 { opacity: 0 }
+[data-trick=voice] .w1 rect, [data-trick=voice] .w2 rect { transform-box: fill-box; transform-origin: 50% 50% }
+[data-trick=voice][data-beat="1"] :is(.w1, .w2) rect { animation: beat .5s calc(var(--i) * .07s) 6 alternate }
+@keyframes beat { to { transform: scaleY(.4) } }
+
+[data-trick=link] .door { transform-origin: 0 50% }
+[data-trick=link][data-beat="1"] .door { transform: scaleX(.1); transition-delay: .4s }
+[data-trick=link] .sign { transform-origin: 7% 20% }
+[data-trick=link]:not([data-beat="0"]) .sign { transform: rotate(13deg) translate(2px, 26px) }
+[data-trick=link]:not([data-beat="2"]) .app { transform: translateX(-110px) }
+
+[data-trick=remote]:not([data-beat="0"]) .ins, [data-trick=remote]:not([data-beat="1"]) :is(.pin, .m1, .cable), [data-trick=remote]:not([data-beat="2"]) :is(.dark, .m0) { opacity: 0 }
+[data-trick=remote][data-beat="1"] .mon { fill: var(--paper) }
+
+/* Words and buttons under the scene */
+.trick { display: flex; flex-direction: column; gap: 12px }
+.trick .words { display: grid }
+.trick .words > div { outline: 0; grid-area: 1 / 1; display: grid; gap: 8px; align-content: start; visibility: hidden }
+.trick[data-beat="0"] .w-0, .trick[data-beat="1"] .w-1, .trick[data-beat="2"] .w-2 { visibility: visible }
+.trick .words p { font-size: 21px; font-weight: 700; line-height: 1.38 }
+.trick .words p [lang=en] { font-size: 17px; line-height: 1.4 }
+.trick .words .like { font-weight: 500; color: var(--soft); font-size: 19px }
+.trick .words .do { font-size: 21px }
+.tctl { margin-top: auto } .tctl > div { display: grid; gap: 9px } .tctl > .row { grid-template-columns: 1fr 1fr }
+.chips { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px }
+.chips .b { justify-content: center; padding-inline: 6px; min-height: 52px }
+.chips .t { flex-direction: column; align-items: center; text-align: center }
+.chips .b[aria-pressed=true] { border-color: var(--ink); background: var(--tint) }
+.trick:not([data-beat="0"]) .b0, .trick:not([data-beat="1"]) .b1, .trick:not([data-beat="2"]) .b2 { display: none }

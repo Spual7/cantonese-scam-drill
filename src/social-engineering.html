@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<!-- build:csp -->
+<title>咩係社交工程？ What is social engineering?</title>
+<meta name="description" content="Scammers target people, not computers. How they know your name, how AI copies a voice, a face or a photo, and three things you can do. In Cantonese and English.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- build:card -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b4aa8'/%3E%3Cpath transform='translate(3.600 3.600) scale(.7)' fill='%23fff' d='M5 3h4l2 5-2.500 1.700a11.500 11.500 0 0 0 5.800 5.800L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z'/%3E%3C/svg%3E">
+<style>/* build:css */
+/* ---------- Only on this page ---------- */
+a.brand { color: inherit; text-decoration: none }
+.ctl a { display: flex; flex-wrap: wrap; column-gap: 8px; align-items: center; min-height: 48px; padding: 4px 14px; border: 2px solid var(--blue); border-radius: 12px; background: var(--blue); color: var(--onblue); font-weight: 700; text-decoration: none }
+main > section { padding: 48px max(4vw, 16px) }
+main h2 { font-size: clamp(27px, 3.1vw, 38px); line-height: 1.22; font-weight: 900; text-wrap: balance } main h2 [lang=en] { font-size: 20px; line-height: 1.35; font-weight: 700; margin-top: 4px }
+main .scene { border-radius: 24px }
+.say-it { font-size: 22px; line-height: 1.4; font-weight: 700; text-wrap: balance } .say-it [lang=en] { font-size: 17px }
+
+/* What it is: a door with bars, and a scammer who gets you to open it */
+.what { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(24px, 5vw, 72px); align-items: center; padding-top: 24px }
+.try { display: grid; gap: 14px; max-width: 700px } .try .hint { margin-bottom: -6px }
+.try .b { min-height: 64px } .try .b[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: var(--onblue) } .try .b[aria-pressed=true] [lang=en] { color: inherit }
+.says { display: grid } .says p { grid-area: 1 / 1; visibility: hidden } [data-way=computer] .on-computer, [data-way=person] .on-person { visibility: visible }
+.dr :is(.thief, .bars, .leaf, .bub, .bang, .bar1) { transform-box: fill-box; transition: transform .7s cubic-bezier(.4, 0, .3, 1), opacity .35s }
+.dr .leaf { transform-origin: 100% 50% }
+[data-way=person] .leaf { transform: scaleX(.13); transition-delay: 1.75s }
+.dr .bar1 { transform-origin: 0 50% } [data-way=person] .bar1 { transform: translateX(121px) scale(.62); transition-delay: calc(.95s + var(--i) * .16s) }
+[data-way=computer] .leaf { transition-duration: .5s } [data-way=computer] .bar1 { transition-duration: .5s; transition-delay: calc(.4s + var(--i) * .1s) }
+[data-way=person] .crow, [data-way=computer] .bub { opacity: 0 } [data-way=person] .bub { transition-delay: .55s }
+.dr .crow { transition: opacity .3s } [data-way=computer] .crow { transition-delay: 1s }
+.push .thief { animation: push .42s 3 } .push .leafwrap { animation: shake .14s 9 } .push .bang { animation: bang .42s 3 } .bang { opacity: 0 }
+@keyframes push { 40% { transform: translateX(12px) } } @keyframes shake { 50% { transform: translateX(2.5px) } } @keyframes bang { 30%, 70% { opacity: 1 } }
+
+.you-lock { display: flex; gap: 18px; align-items: center; justify-content: center; background: var(--warn); color: var(--onwarn) } main > .you-lock { padding-block: 26px }
+.you-lock svg { width: 58px; height: 58px } .you-lock p { font-size: clamp(25px, 2.8vw, 34px); font-weight: 900; line-height: 1.25; text-wrap: balance } .you-lock [lang=en] { color: inherit; font-size: 19px; font-weight: 700 }
+
+/* How he knows your name: four cards, and where each one came from */
+.knows { background: var(--field); color: var(--onfield); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 26px clamp(20px, 3vw, 40px) }
+.knows [lang=en] { color: inherit } .knows > .head { grid-column: 1 / -1 } .knows .lead { margin-top: 10px }
+.knows .scene { height: 100% }
+.facts2 { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px }
+.facts2 button { display: grid; align-content: center; min-height: 146px; padding: 12px 16px; border: 0; border-radius: 18px; background: #fff; color: var(--ink2); text-align: left; font-size: 22px; line-height: 1.3; font-weight: 700; transition: background .25s }
+.facts2 button:hover { box-shadow: 0 0 0 4px rgb(255 255 255 / .35) }
+.facts2 [lang] { display: block } .facts2 [lang=en] { font-size: 16px; line-height: 1.3; font-weight: 500 }
+.facts2 .from-where { display: none; margin-top: 8px; padding-top: 8px; border-top: 2px dashed var(--ink2); font-size: 20px }
+.facts2 [aria-expanded=true] { background: var(--warn); color: var(--onwarn) } .facts2 [aria-expanded=true] .from-where { display: block }
+.facts2 .hintline { display: flex; flex-wrap: wrap; column-gap: 8px; align-items: center; margin-top: 6px; color: #0b4aa8; font-size: 16px; font-weight: 700 } .facts2 [aria-expanded=true] .hintline { display: none } .facts2 .hintline [lang] { display: inline }
+.true { grid-column: 1 / -1; font-size: 18px; line-height: 1.45 } .true [lang] { display: block } .true [lang=en] { font-size: 16px }
+.knows :focus-visible { outline-color: #fff }
+
+/* AI: tap to see who is behind the voice, the face and the photo */
+.peeks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px clamp(18px, 2vw, 28px); margin-top: 24px }
+.peek { display: flex; flex-direction: column; gap: 12px } .peek h3 { font-size: 24px; line-height: 1.3; font-weight: 900 } .peek h3 > [lang] { display: inline } .peek h3 [lang=en] { font-size: 18px; font-weight: 700 }
+.peek > p { font-size: 19px; line-height: 1.42 } .peek > p [lang=en] { font-size: 16px } .peek .b { justify-content: center } .peek .t { justify-content: center; text-align: center }
+.peek :is(.cover, .stamp) { transform-box: fill-box; transition: transform .75s cubic-bezier(.4, 0, .25, 1.1), opacity .3s } .peek .cover { transform-origin: 0 100% }
+.peek .stamp { transform-origin: 50% 50%; transform: rotate(-5deg) scale(0); transition: transform .15s } .peek.open .stamp { transform: rotate(-5deg) scale(1); transition: transform .4s cubic-bezier(.3, 1.4, .5, 1) .5s }
+.peek.open .cover { transform: translate(var(--x), 2px) rotate(-4deg) scale(var(--s)) }
+.peek .after, .peek.open .before { display: none } .peek.open .after { display: flex; align-items: center }
+.peek .w3 rect { transform-box: fill-box; transform-origin: 50% 50% }
+.cant { margin-top: 30px; padding: 18px 22px; border-radius: 20px; background: var(--warntint) }
+
+/* What to do */
+.todo2 { background: var(--tint) }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px clamp(18px, 2.4vw, 34px); margin-top: 24px; counter-reset: n }
+.three li { counter-increment: n; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; font-size: 18px; line-height: 1.42 }
+.three li::before { content: counter(n); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--blue); color: var(--onblue); font-weight: 900; font-size: 24px }
+.three b { display: block; font-size: 27px; line-height: 1.25; font-weight: 900 } .three b [lang=en] { font-size: 19px; font-weight: 700; color: var(--ink) } .three small { margin-top: 4px } .three small [lang] { display: block } .three small [lang=en] { font-size: 16px }
+.word { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px 32px; align-items: center; margin-top: 34px; padding: 18px; border-radius: 26px; background: var(--bg) }
+.word h3 { font-size: 26px; line-height: 1.28; font-weight: 900; text-wrap: balance } .word h3 [lang=en] { font-size: 18px; font-weight: 700 } .word p { margin-top: 8px; font-size: 19px; line-height: 1.45 } .word p [lang=en] { font-size: 16px }
+.end-links { display: flex; flex-wrap: wrap; gap: 12px } .end-links .b { text-decoration: none } .end-links .go { background: var(--onfield); border-color: var(--onfield); color: var(--field) } .end-links .c { border-color: var(--onfield); color: var(--onfield) } .end-links [lang=en] { color: inherit; opacity: 1 }
+.srcs { padding-top: 0 } main > .srcs { padding-block: 6px 34px } .srcs .from { margin-top: 22px }
+
+@media (max-width: 759px) {
+  .what, .knows, .word, .peeks, .three { grid-template-columns: minmax(0, 1fr) } .try, .peek, .word .scene { max-width: 560px } .knows .scene { height: 230px }
+  main > section { padding-block: 34px } .what { padding-top: 8px; gap: 18px }
+  .ctl a { justify-content: center; min-height: 46px; padding: 3px 4px; font-size: 16px; line-height: 1.2; text-align: center } .ctl a [lang=en] { flex-basis: 100%; font-size: 14px }
+  .facts2 { gap: 9px } .facts2 button { min-height: 168px; padding: 10px 12px; font-size: 20px } .facts2 .from-where { font-size: 18px }
+}
+.big main > section, .big .about { zoom: 1.18 }
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 3h4l2 5-2.5 1.7a11.5 11.5 0 0 0 5.8 5.8L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
+    <span lang="zh-HK">防騙練習電話</span> <span lang="en">Cantonese scam drill</span>
+  </a>
+  <div class="ctl"><a href="index.html"><span lang="zh-HK">去練習</span> <span lang="en">Practise</span></a><button id="big"></button><button id="english"></button></div>
+</header>
+
+<main>
+  <section class="what">
+    <div>
+      <h1><span lang="zh-HK">咩係社交工程？</span> <span lang="en">What is social engineering?</span></h1>
+      <p class="lead"><span lang="zh-HK">即係呃人。騙徒嘅目標唔係電腦，係你。</span> <span lang="en">It means tricking people. The scammer’s target isn’t the computer. It’s you.</span></p>
+    </div>
+    <div class="try" id="try" data-way="computer">
+      <svg viewBox="0 0 400 270" class="scene dr" id="door" aria-hidden="true"></svg>
+      <p class="hint" id="ask"><span lang="zh-HK">佢點入嚟？撳吓睇吓。</span> <span lang="en">How does he get in? Tap to see.</span></p>
+      <div class="row" role="group" aria-labelledby="ask">
+        <button class="b" data-way="computer" aria-pressed="true"><span class="t"><span lang="zh-HK">攻擊電腦</span> <span lang="en">Attack the computer</span></span></button>
+        <button class="b" data-way="person" aria-pressed="false"><span class="t"><span lang="zh-HK">呃你開門</span> <span lang="en">Trick the person</span></span></button>
+      </div>
+      <div class="says" aria-live="polite">
+        <p class="say-it on-computer"><span lang="zh-HK">好似撬門：有密碼、有防毒軟件，好難入。</span> <span lang="en">Like breaking in. Passwords and antivirus make it hard.</span></p>
+        <p class="say-it on-person"><span lang="zh-HK">佢扮速遞，笑住拍門，你就自己開門畀佢。</span> <span lang="en">He poses as a courier and knocks with a smile. You open the door yourself.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="you-lock">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.500" width="16" height="10.500" rx="2.500"/><path d="M7.500 10.500V8a4.500 4.500 0 0 1 9 0v2.500M12 14.500v2.500"/></svg>
+    <p><span lang="zh-HK">所以，最緊要嗰把鎖，係你。</span> <span lang="en">So the most important lock is you.</span></p>
+  </section>
+
+  <section class="knows">
+    <div class="head">
+      <h2><span lang="zh-HK">佢講得出你個名，唔代表佢係真</span> <span lang="en">Knowing your name doesn’t make him real</span></h2>
+      <p class="lead"><span lang="zh-HK">佢點解知咁多？逐張撳開睇吓。</span> <span lang="en">How does he know so much? Tap each card.</span></p>
+    </div>
+    <svg viewBox="0 0 320 290" preserveAspectRatio="xMidYMax meet" class="scene" id="caller" aria-hidden="true"></svg>
+    <div class="facts2" id="facts">
+      <button aria-expanded="false"><span lang="zh-HK">你個名同電話</span> <span lang="en">Your name and number</span><span class="hintline"></span>
+        <span class="from-where"><span lang="zh-HK">有間網店<wbr>漏咗出去</span> <span lang="en">An online shop leaked them</span></span></button>
+      <button aria-expanded="false"><span lang="zh-HK">你身份證號碼</span> <span lang="en">Your ID card number</span><span class="hintline"></span>
+        <span class="from-where"><span lang="zh-HK">有間醫院嘅<wbr>資料漏咗出去</span> <span lang="en">A hospital’s records leaked</span></span></button>
+      <button aria-expanded="false"><span lang="zh-HK">你去咗邊度玩</span> <span lang="en">Where you went on holiday</span><span class="hintline"></span>
+        <span class="from-where"><span lang="zh-HK">你自己<wbr>放上網嘅相</span> <span lang="en">The photos you posted</span></span></button>
+      <button aria-expanded="false"><span lang="zh-HK">你有個孫</span> <span lang="en">You have a grandson</span><span class="hintline"></span>
+        <span class="from-where"><span lang="zh-HK">上次電話，你自己講㗎</span> <span lang="en">You said so, on the last call</span></span></button>
+    </div>
+    <p class="true"><span lang="zh-HK">真事：2026 年，香港有超過五萬六千個<wbr>病人嘅資料漏咗出去，包括身份證號碼。</span>
+      <span lang="en">It happens: in 2026, the records of more than 56,000 Hong Kong patients leaked, ID card numbers included.</span></p>
+  </section>
+
+  <section class="ai">
+    <h2><span lang="zh-HK">換把聲，換個樣，又係佢</span> <span lang="en">New voice, new face, same scammer</span></h2>
+    <p class="lead"><span lang="zh-HK">以前佢換件衫。而家有 AI，把聲、個樣、張相都扮到。</span> <span lang="en">He used to change his costume. Now AI can fake a voice, a face and a photo.</span></p>
+    <div class="peeks" id="peeks">
+      <article class="peek" data-peek="voice">
+        <h3><span lang="zh-HK">把聲</span> <span lang="en">The voice</span></h3>
+        <svg viewBox="0 0 320 240" class="scene" aria-hidden="true"></svg>
+        <p><span lang="zh-HK">真事：2026 年，有人收到錄音，把聲好似佢爸爸，過咗超過一千萬。警方懷疑係 AI 扮嘅。</span>
+          <span lang="en">In 2026, a man got voice messages that sounded just like his father. He sent over HK$10 million. Police suspect AI.</span></p>
+      </article>
+      <article class="peek" data-peek="face">
+        <h3><span lang="zh-HK">個樣</span> <span lang="en">The face</span></h3>
+        <svg viewBox="0 0 320 240" class="scene" aria-hidden="true"></svg>
+        <p><span lang="zh-HK">真事：2024 年，有職員同「老細」開視像會議，過咗大約兩億。條片係用 AI 整嘅，叫做 deepfake。</span>
+          <span lang="en">In 2024, an office worker met “the boss” in a video meeting, and sent about HK$200 million. The video was made with AI: a deepfake.</span></p>
+      </article>
+      <article class="peek" data-peek="photo">
+        <h3><span lang="zh-HK">張相</span> <span lang="en">The photo</span></h3>
+        <svg viewBox="0 0 320 240" class="scene" aria-hidden="true"></svg>
+        <p><span lang="zh-HK">以前話「有圖有真相」。而家 AI 畫得出冇發生過嘅事，有圖都未必有真相。</span>
+          <span lang="en">People say “a photo is proof”. But AI can make a photo of something that never happened.</span></p>
+      </article>
+    </div>
+    <p class="cant say-it"><span lang="zh-HK">AI 扮得好似，唔好淨係信對眼同對耳。</span> <span lang="en">AI is good at pretending. Don’t trust only your eyes and ears.</span></p>
+  </section>
+
+  <section class="todo2">
+    <h2><span lang="zh-HK">唔使識分真假，做三步就得</span> <span lang="en">You don’t have to spot the fake. Just do three things.</span></h2>
+    <ol class="three">
+      <li><span><b><span lang="zh-HK">收線</span> <span lang="en">Hang up</span></b><small><span lang="zh-HK">把聲啱、個樣啱，都可以收線。真係屋企人，唔會嬲你。</span> <span lang="en">Even if the voice and the face are right. Your real family won’t mind.</span></small></span></li>
+      <li><span><b><span lang="zh-HK">查證</span> <span lang="en" class="stays">Fact check</span></b><small><span lang="zh-HK">打返佢平時個號碼，問清楚先。</span> <span lang="en">Ring their usual number, and ask first.</span></small></span></li>
+      <li><span><b><span lang="zh-HK">搵人幫</span> <span lang="en">Get help</span></b><small><span lang="zh-HK">問屋企人，或者打&nbsp;18222。</span> <span lang="en">Ask family, or ring 18222, the Hong Kong police helpline.</span></small></span></li>
+    </ol>
+    <div class="word">
+      <svg viewBox="0 0 320 200" class="scene" id="word" aria-hidden="true"></svg>
+      <div>
+        <h3><span lang="zh-HK">今晚就同屋企人<wbr>夾個暗號</span> <span lang="en">Tonight, agree on a secret word with your family</span></h3>
+        <p><span lang="zh-HK">下次「屋企人」急住要錢，問佢暗號先。</span> <span lang="en">Next time “family” needs money in a hurry, ask for the word first.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="srcs">
+    <!-- build:sources -->
+  </section>
+</main>
+
+<footer class="about">
+  <div>
+    <h2><span lang="zh-HK">而家試吓接個電話</span> <span lang="en">Now try a practice call</span></h2>
+    <p class="fine"><span lang="zh-HK">呢個係獨立項目，同警方、海關、銀行或者任何公司都冇關係。</span>
+      <span lang="en">This is an independent project, not connected to the police, Customs, banks or any company.</span></p>
+  </div>
+  <p class="end-links"><a class="b go" href="index.html"><span class="t"><span lang="zh-HK">開始練習</span> <span lang="en">Start practising</span></span></a>
+    <a class="b c" href="index.html#toolbox"><span class="t"><span lang="zh-HK">騙徒工具箱</span> <span lang="en">The scammer’s toolbox</span></span></a></p>
+</footer>
+
+<script>/* build:js */</script>
+</body>
+</html>

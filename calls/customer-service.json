@@ -1,0 +1,84 @@
+{
+  "$schema": "../schema/call.schema.json",
+  "id": "customer-service",
+  "order": 20,
+  "costume": "service",
+  "title": { "yue": "假客服", "en": "Fake customer service" },
+  "afterwards": { "yue": "你冇買過嘢，唔使取消。", "en": "You bought nothing, so there is nothing to cancel." },
+  "madeFor": ["everyone", "older adults"],
+  "places": ["Hong Kong"],
+  "basedOn": { "type": "official-source", "note": "Hong Kong Police Anti-Deception Coordination Centre alert, 7 June 2024", "link": "https://www.adcc.gov.hk/en-hk/alerts-detail/alerts-1799017958615650305.html" },
+  "trick": "remote",
+  "turns": [
+    {
+      "step": "trust",
+      "tactic": "problem",
+      "caller": { "yue": "你好，我哋係|客戶服務部。你開通咗|一份保險，聽日開始|每個月會扣你八百蚊。", "en": "Hello, customer service here. You’ve joined an insurance plan. We’ll charge you $800 a month from tomorrow." },
+      "gets": { "yue": "你想取消", "en": "That you want to cancel" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "我冇買過，點樣取消呀？", "en": "I never bought it. How do I cancel?" },
+        { "type": "doubts", "yue": "你係邊間公司？", "en": "Which company is this?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "聽日開始每個月會扣你八百蚊。", "en": "We’ll charge you $800 a month from tomorrow." },
+        "sign": { "yue": "話你買咗啲嘢，要扣錢", "en": "A charge you never agreed to" },
+        "why": { "yue": "你心急想取消，就會跟住佢做。", "en": "You rush to cancel, so you obey." },
+        "do": { "yue": "收線，自己打官方熱線問。", "en": "Hang up. Ring the official hotline." }
+      }
+    },
+    {
+      "step": "details",
+      "tactic": "false-help",
+      "caller": { "yue": "唔使擔心，我即刻|幫你取消。你平時用|邊間銀行㗎？", "en": "Don’t worry, I’ll cancel it now. Which bank do you use?" },
+      "callerIfDoubted": { "yue": "我哋係你用開|嗰個付款 App。我即刻|幫你取消。你平時用|邊間銀行㗎？", "en": "We run the payment app you use. I’ll cancel it now. Which bank do you use?" },
+      "gets": { "yue": "你用邊間銀行", "en": "Which bank you use" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "我會答佢。", "en": "I’d answer." },
+        { "type": "doubts", "yue": "取消點解要問銀行？", "en": "Why do you need my bank?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "你平時用邊間銀行㗎？", "en": "Which bank do you use?" },
+        "sign": { "yue": "扮幫你手，再問銀行", "en": "They “help”, then ask your bank" },
+        "why": { "yue": "佢唔係幫你，係想要你啲資料。", "en": "The help is fake. They want details." },
+        "do": { "yue": "銀行資料，一樣都唔好講。", "en": "Share nothing about your bank." }
+      }
+    },
+    {
+      "step": "details",
+      "tactic": "routine",
+      "caller": { "yue": "取消要用|我哋個 App。我傳條連結畀你，你撳入去|下載就得。", "en": "You need our app to cancel. I’ll send you a link. Just tap it and download." },
+      "callerIfDoubted": { "yue": "呢個係公司嘅|安全程序。我傳條連結畀你，你撳入去|下載就得。", "en": "It’s our security procedure. I’ll send you a link. Just tap it and download." },
+      "gets": { "yue": "你部電話嘅控制權", "en": "Control of your phone" },
+      "loss": "gone",
+      "replies": [
+        { "type": "goes-along", "yue": "好，你傳嚟啦。", "en": "OK, send it." },
+        { "type": "leaves", "yue": "我唔會下載。", "en": "I won’t download it." }
+      ],
+      "lesson": {
+        "quote": { "yue": "我傳條連結畀你，你撳入去下載就得。", "en": "I’ll send you a link. Just tap it and download." },
+        "sign": { "yue": "叫你撳連結，下載 App", "en": "They told you to install an app" },
+        "why": { "yue": "個 App 可能會偷睇你部電話。", "en": "The app may spy on your phone." },
+        "do": { "yue": "唔好撳，唔好裝。", "en": "Don’t tap it. Don’t install it." }
+      }
+    },
+    {
+      "step": "money",
+      "tactic": "routine",
+      "caller": { "yue": "最後一步，你要轉|五千蚊嚟核實戶口。取消咗，我哋之後會|退返畀你。", "en": "Last step. Transfer $5,000 to verify your account. You’ll get it back after we cancel." },
+      "gets": { "yue": "你啲錢", "en": "Your money" },
+      "loss": "gone",
+      "replies": [
+        { "type": "goes-along", "yue": "要轉去邊度？", "en": "Where do I send it?" },
+        { "type": "leaves", "yue": "我自己打去銀行問。", "en": "I’ll ring my bank myself." }
+      ],
+      "lesson": {
+        "quote": { "yue": "你要轉五千蚊嚟核實戶口。", "en": "Transfer $5,000 to verify your account." },
+        "sign": { "yue": "要你先轉錢，話會退返", "en": "Pay first, refund later" },
+        "why": { "yue": "核實戶口，唔使你轉錢。", "en": "Checking an account costs nothing." },
+        "do": { "yue": "收線，打 18222。", "en": "Hang up and ring 18222." }
+      }
+    }
+  ]
+}

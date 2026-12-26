@@ -1,0 +1,47 @@
+{
+  "$schema": "../schema/call.schema.json",
+  "id": "clinic",
+  "order": 50,
+  "costume": "clinic",
+  "genuine": true,
+  "title": { "yue": "診所來電", "en": "The clinic call" },
+  "afterwards": { "yue": "就算你收咗線，都冇做錯。唔放心，就自己打去診所問。", "en": "Hanging up was fine too. Not sure? Ring the clinic yourself." },
+  "madeFor": ["everyone", "older adults"],
+  "places": ["Hong Kong"],
+  "basedOn": { "type": "first-hand", "note": "Written as an ordinary clinic reminder, so that people also practise a call that is not a scam" },
+  "turns": [
+    {
+      "step": "trust",
+      "tactic": "none",
+      "caller": { "yue": "你好，呢度係李醫生診所。提提你，星期三|朝早十點要嚟覆診。", "en": "Hello, this is Dr Li’s clinic. A reminder: your appointment is on Wednesday at 10 in the morning." },
+      "gets": { "yue": "乜都冇問你攞", "en": "Nothing" },
+      "replies": [
+        { "type": "goes-along", "yue": "好，我記得。", "en": "Yes, I remember." },
+        { "type": "doubts", "yue": "我點知你係咪真㗎？", "en": "How do I know it’s really you?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "提提你，星期三朝早十點要嚟覆診。", "en": "your appointment is on Wednesday at 10 in the morning" },
+        "sign": { "yue": "冇問你攞資料，冇叫你畀錢", "en": "No questions, and no payment" },
+        "why": { "yue": "佢淨係提你，冇問你攞任何嘢。", "en": "They only remind you. They want nothing." },
+        "do": { "yue": "聽完就得，唔使講你啲資料。", "en": "Just listen. No need to give details." }
+      }
+    },
+    {
+      "step": "trust",
+      "tactic": "none",
+      "caller": { "yue": "唔該晒。如果改期，打返覆診卡上面|個電話就得。", "en": "Thank you. To change it, just ring the number on your appointment card." },
+      "callerIfDoubted": { "yue": "你問得啱。你收線先，打返覆診卡上面|個電話問就得。", "en": "Good question. Hang up first, then ring the number on your appointment card." },
+      "gets": { "yue": "乜都冇問你攞", "en": "Nothing" },
+      "replies": [
+        { "type": "goes-along", "yue": "好，唔該你。", "en": "OK, thank you." },
+        { "type": "leaves", "yue": "我打返張卡上面個電話問。", "en": "I’ll ring the number on my card." }
+      ],
+      "lesson": {
+        "quote": { "yue": "打返覆診卡上面個電話", "en": "ring the number on your appointment card" },
+        "sign": { "yue": "唔怕你收線查證", "en": "Happy for you to hang up and check" },
+        "why": { "yue": "真嘅唔怕你查，騙徒先驚你收線。", "en": "Real callers don’t mind. Scammers do." },
+        "do": { "yue": "唔肯定，就打返你本身識嘅號碼。", "en": "Not sure? Ring the number you know." }
+      }
+    }
+  ]
+}
