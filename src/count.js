@@ -17,6 +17,8 @@ const count = (() => {
   // No cookies, and no error if the counter is blocked or the internet is off
   return (path, more) => { fetch(`${counter}?${new URLSearchParams({ p: path, ...more })}`, { mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store', keepalive: true }).catch(() => {}); };
 })();
+// Works too if the page is already open
+addEventListener('hashchange', () => { if (location.hash === '#toggle-goatcounter') location.reload(); });
 // A visit: which page, and which website the person came from. A tab in the background waits until someone looks at it.
 (function visit() {
   if (document.hidden) return document.addEventListener('visibilitychange', visit, { once: true });

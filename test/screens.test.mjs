@@ -461,10 +461,13 @@ counting('the page about social engineering is counted under its own name, and c
 });
 
 counting('people can leave themselves out, and come back', async () => {
-  const { told, heard, popups, go, close } = await visit(HOME + '#toggle-goatcounter');
+  const { page, told, heard, popups, go, close } = await visit(HOME + '#toggle-goatcounter');
   assert.equal(popups.length, 1); assert.match(popups[0], /not counted any more/);
   await go(HOME); await go(HOME + 'social-engineering.html'); assert.deepEqual(told, []);
   await go(HOME + '#toggle-goatcounter'); assert.match(popups[1], /counted again/); assert.equal((await heard(1)).length, 1);
+  await go(HOME); await heard(2); await page.evaluate(() => { location.hash = '#toggle-goatcounter'; });   // the page is already open
+  for (let i = 0; i < 100 && popups.length < 3; i++) await page.waitForTimeout(50);
+  assert.match(popups[2], /not counted any more/); assert.equal(told.length, 2);
   await close();
 });
 
