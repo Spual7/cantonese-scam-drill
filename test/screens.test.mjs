@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { loadCalls, loadTricks } from '../scripts/check.mjs';
 
@@ -390,7 +390,7 @@ for (const url of [PAGE, SOCIAL]) test(`no script can be added to ${url.split('/
   await close();
 });
 
-for (const url of [PAGE, SOCIAL]) test(`${url.split('/').pop()} contacts no other website`, async () => {
+for (const url of [PAGE, SOCIAL]) test(`a copy of ${url.split('/').pop()} contacts no other website`, async () => {
   const context = await browser.newContext(), page = await context.newPage(), asked = []; page.on('request', r => asked.push(r.url()));
   await page.goto(url); await page.waitForTimeout(300);
   assert.deepEqual(asked.filter(u => !u.startsWith('file:') && !u.startsWith('data:')), []);
@@ -401,6 +401,89 @@ test('“Fact check” still shows when English is off, because people say it in
   const { page, close } = await open(); await page.click('#english');
   assert.deepEqual((await page.locator('#mine b').allInnerTexts()).map(s => s.trim()), ['收線', '查證 Fact check', '搵人幫']);
   await close();
+});
+
+// ---------- Counting ----------
+// Opens the built page at a web address. A pretend counter writes down what it is told, so these tests are never counted.
+const { url: HOME, counter: COUNTER } = JSON.parse(readFileSync(new URL('../src/site.json', import.meta.url), 'utf8'));
+const counting = COUNTER ? test : test.skip;
+async function visit(address = HOME, { from, robot = false, blocked = false } = {}) {
+  const context = await browser.newContext({ viewport: { width: 1200, height: 820 } }), page = await context.newPage(), told = [], headers = [], other = [], errors = [], popups = [];
+  page.on('pageerror', e => errors.push(e.message)); page.on('dialog', d => { popups.push(d.message()); d.accept(); });
+  await page.addInitScript(VOICE); if (!robot) await page.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+  const base = new URL('./', address);
+  await context.route('**/*', async route => {
+    const to = new URL(route.request().url());
+    if (to.href.startsWith(base.href)) return route.fulfill({ path: fileURLToPath(new URL(`../dist/${to.pathname.slice(base.pathname.length) || 'index.html'}`, import.meta.url)) });
+    if (to.origin + to.pathname !== COUNTER) { other.push(to.href); return route.abort(); }
+    told.push(Object.fromEntries(to.searchParams)); headers.push(await route.request().allHeaders());
+    return blocked ? route.abort() : route.fulfill({ contentType: 'image/gif', body: '' });
+  });
+  const go = async to => { await page.goto('about:blank'); await page.goto(to, { referer: from }); await page.waitForTimeout(150); };
+  // Taps like a person, because the page ignores a second tap that comes too fast
+  const tap = async (...actions) => { for (const a of actions) { await page.click(`#screen [data-a="${a}"]`); await page.waitForTimeout(400); } };
+  // Waits until the counter has heard this many things. A busy computer can be slow, so a fixed wait is not enough.
+  const heard = async n => { for (let i = 0; i < 100 && told.length < n; i++) await page.waitForTimeout(50); return told; };
+  await go(address);
+  return { page, told, heard, headers, other, errors, popups, go, tap, close: () => context.close() };
+}
+const parcel = calls.findIndex(c => c.id === 'parcel'), started = { p: 'started-parcel', t: 'Started: The held parcel', e: 'true', ns: 'true' }, finished = { p: 'finished-parcel', t: 'Finished: The held parcel', e: 'true', ns: 'true' };
+
+counting('the counter hears about a visit, a started call and a finished call, and about nothing else', async () => {
+  const { told, heard, headers, other, errors, tap, close } = await visit(HOME, { from: 'https://www.threads.com/' }), home = new URL(HOME).pathname;
+  assert.deepEqual(await heard(1), [{ p: home, t: '防騙練習電話 Cantonese scam drill', r: 'https://www.threads.com/' }]);
+  await tap(`pick-${parcel}`); assert.equal(told.length, 1, 'choosing a call is not counted');
+  await tap('start'); assert.deepEqual((await heard(2)).slice(1), [started]);
+  await tap('answer', 'reply-1', 'reply-0', 'reply-0'); assert.equal(told.length, 2, 'the replies are not counted');
+  await tap('reply-0'); assert.deepEqual((await heard(3)).slice(2), [finished]);
+  await tap('result', 'rewind', 'signs'); assert.equal(told.length, 3, 'what the scammer got is not counted');
+  for (const h of headers) { assert.equal(h.cookie, undefined); assert.equal(h.referer, undefined); }
+  assert.deepEqual([other, errors], [[], []]);
+  await close();
+});
+
+counting('hanging up and not answering both finish a call, and stopping does not', async () => {
+  const { page, told, heard, tap, close } = await visit(); await heard(1); told.length = 0;
+  const events = async n => { await heard(n); return told.splice(0).map(t => t.p); };
+  await tap(`pick-${parcel}`, 'start', 'answer', 'hangup'); assert.deepEqual(await events(2), [started.p, finished.p]);
+  await tap('home', `pick-${parcel}`, 'start', 'ignore'); assert.deepEqual(await events(2), [started.p, finished.p]);
+  await tap('home', `pick-${parcel}`, 'start', 'answer', 'reply-0', 'stop'); assert.deepEqual(await events(1), [started.p]);
+  await close();
+});
+
+counting('the page about social engineering is counted under its own name, and coming from our own page is not a source', async () => {
+  const { page, told, heard, close } = await visit(); await heard(1); told.length = 0;
+  await page.click('a[href="social-engineering.html"]');
+  assert.deepEqual(await heard(1), [{ p: new URL('social-engineering.html', HOME).pathname, t: '咩係社交工程？ What is social engineering?' }]);
+  await page.click('a[href="index.html"]');
+  assert.equal((await heard(2))[1].p, new URL(HOME).pathname, 'index.html is the same page as the front page');
+  await close();
+});
+
+counting('people can leave themselves out, and come back', async () => {
+  const { told, heard, popups, go, close } = await visit(HOME + '#toggle-goatcounter');
+  assert.equal(popups.length, 1); assert.match(popups[0], /not counted any more/);
+  await go(HOME); await go(HOME + 'social-engineering.html'); assert.deepEqual(told, []);
+  await go(HOME + '#toggle-goatcounter'); assert.match(popups[1], /counted again/); assert.equal((await heard(1)).length, 1);
+  await close();
+});
+
+for (const [who, address, options] of [['a copy on another website', 'https://someone.github.io/cantonese-scam-drill/', {}], ['a test robot', HOME, { robot: true }]]) counting(`${who} is not counted`, async () => {
+  const { told, other, tap, close } = await visit(address, options); await tap(`pick-${parcel}`, 'start', 'ignore');
+  assert.deepEqual([told, other], [[], []]);
+  await close();
+});
+
+counting('everything works when the counter is blocked, and the page can contact nobody but the counter', async () => {
+  const { page, other, errors, tap, close } = await visit(HOME, { blocked: true });
+  await tap(`pick-${parcel}`, 'start', 'answer', 'hangup'); assert.ok(await page.isVisible('.v-reveal'));
+  assert.equal(await page.evaluate(() => fetch('https://example.com/', { mode: 'no-cors' }).then(() => 'sent', () => 'blocked')), 'blocked');
+  assert.deepEqual([other, errors], [[], []]);
+  await close();
+});
+
+for (const url of [PAGE, SOCIAL]) counting(`${url.split('/').pop()} tells people that visits are counted`, async () => {
+  const { page, close } = await open({}, { url }); assert.match(await page.locator('footer').innerText(), /This website counts how many people visit/); await close();
 });
 
 // ---------- The page about social engineering ----------

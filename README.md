@@ -68,7 +68,8 @@ flowchart LR
 | Choice | Reason |
 | --- | --- |
 | Files, not a database server | Free to run, nothing to break into, and everyone can review each change. A server would only be needed to store people’s answers, and this project stores none. |
-| Contributed text is not trusted | It is checked before the build and escaped on the page. A content security policy lets the page run only its own script and contact no other website. See [SECURITY.md](SECURITY.md). |
+| Contributed text is not trusted | It is checked before the build and escaped on the page. A content security policy lets the page run only its own script, and contact no other website except the visitor counter. See [SECURITY.md](SECURITY.md). |
+| Visits are counted, people are not | The website counts visits, started calls and finished calls with [GoatCounter](https://www.goatcounter.com/), so we know whether anyone uses it. No cookies, and never an answer. If you copy the project, put your own counter in `src/site.json`, or delete that line. |
 | No source, no lesson | The checker rejects a trick that has no official source and date. The page about social engineering lists its sources too. |
 | No framework, no image files | The drawings are code. Each page is one file of less than 200 KB, so it can be copied to a USB stick and used without internet. Copy the `voices` folder too, or the phone’s own voice speaks. |
 | Cantonese first, English below | The calls are for Cantonese speakers. English helps family, teachers and reviewers, and can be switched off. |

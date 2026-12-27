@@ -38,20 +38,23 @@ const link = (href, yue, en) => `<a class="b" href="${esc(href)}" target="_blank
 const font = readFileSync(at('src/fonts/atkinson-hyperlegible-next.woff2')).toString('base64');
 const css = `@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap; src: url(data:font/woff2;base64,${font}) format("woff2") }\n` + read('src/style.css') + read('src/art.css');
 const script = names => `{\n${names.map(name => read(`src/${name}.js`)).join('\n')}}`;
-const js = script(['art', 'tricks', 'taps', 'voice', 'app']);
+const js = script(['art', 'tricks', 'taps', 'voice', 'count', 'app']);
 // Only the parts that the page needs, with < escaped so that text can never close the data block
 const shown = calls.map(({ $schema, basedOn, madeFor, places, order, ...rest }) => rest);
 const lessons = tricks.map(({ $schema, order, sources, ...rest }) => rest);
 const safe = value => JSON.stringify(value).replaceAll('<', '\\u003c');
-const data = safe({ calls: shown, tricks: lessons, voices, times, site: { url: site.url, feedback: site.feedback } });
-// The browser may run this exact script and nothing else, and may not contact any other site
-const csp = (code, media) => `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${createHash('sha256').update(code).digest('base64')}'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src ${media}; base-uri 'none'; form-action 'none'">`;
+const { url, counter } = site;
+const data = safe({ calls: shown, tricks: lessons, voices, times, site: { url, counter, feedback: site.feedback } });
+// The browser may run this exact script and nothing else, and may not contact any other site, except the counter
+const csp = (code, media, counts) => `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${createHash('sha256').update(code).digest('base64')}'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src ${media};${counts && counter ? ` connect-src ${counter};` : ''} base-uri 'none'; form-action 'none'">`;
+// Where there is a counter, the page says so
+const counted = counter ? `<p class="fine">${two({ yue: '呢個網站會數吓有幾多人嚟過同練過，但唔會知道你係邊個，亦唔會記低你嘅答案。', en: 'This website counts how many people visit and practise. It never knows who you are, and it never saves your answers.' })}</p>` : '';
 const card = (file, title, description) => [['og:type', 'website'], ['og:url', site.url + file], ['og:title', title], ['og:description', description], ['og:image', site.url + 'card.png'], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', 'Five costumes with smiling masks on a rail: the scammer’s wardrobe'], ['og:locale', 'zh_HK']]
   .map(([name, value]) => `<meta property="${name}" content="${esc(value)}">`).join('\n') + '\n<meta name="twitter:card" content="summary_large_image">';
 const from = groups => `<details class="from"><summary>${two({ yue: '資料來源', en: 'Where the facts come from' })}</summary><ul>\n      ${groups.map(([title, list]) => `<li><b>${two(title)}</b> ${list.map(s => `<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('<br>')}</li>`).join('\n      ')}\n    </ul></details>`;
 const me = link(site.linkedin, '喺 LinkedIn 搵我', 'Find me on LinkedIn') + link(site.repo, '睇原始碼', 'See the code on GitHub');
 const fill = {
-  '<!-- build:csp -->': csp(js, "'self'"),
+  '<!-- build:csp -->': csp(js, "'self'", true), '<!-- build:counted -->': counted,
   '<!-- build:card -->': card('', '防騙練習電話 · Practise the scam call before the real one', '聽騙徒點講，揀你會點答，再學識佢哋技倆。A free practice call in Cantonese, with English under every line.'),
   '/* build:css */': css, '/* build:data */': data, '/* build:js */': js,
   '<!-- build:help -->': `<ol class="todo">\n      ${items(site.help)}\n    </ol>`,
@@ -59,14 +62,14 @@ const fill = {
   '<!-- build:safe -->': `<ul>\n      ${items(site.safe).replaceAll('<li>', `<li>${TICK}`)}\n    </ul>`,
   '<!-- build:links -->': (site.feedback ? link(site.feedback, '畀意見（Google 問卷）', 'Give feedback (Google Form)') : '') + me
 };
-const put = (file, parts) => read(file).replace(/<!-- build:(csp|card|sources|help|safe|links) -->|\/\* build:(css|data|js) \*\//g, mark => parts[mark]);
+const put = (file, parts) => read(file).replace(/<!-- build:(csp|card|sources|help|safe|links|counted) -->|\/\* build:(css|data|js) \*\//g, mark => parts[mark]);
 const page = put('src/index.html', fill);
 // The page that explains social engineering
-const socialJs = script(['art', 'taps', 'voice', 'social-engineering']);
+const socialJs = script(['art', 'taps', 'voice', 'count', 'social-engineering']);
 const social = put('src/social-engineering.html', {
-  '<!-- build:csp -->': csp(socialJs, "'self'"),
+  '<!-- build:csp -->': csp(socialJs, "'self'", true), '<!-- build:counted -->': counted,
   '<!-- build:card -->': card('social-engineering.html', '咩係社交工程？ · What is social engineering?', '騙徒嘅目標唔係電腦，係你。Scammers target people, not computers. How they do it, and three things you can do.'),
-  '/* build:css */': css, '/* build:data */': safe({ voices: { guide: voices.guide } }), '/* build:js */': socialJs, '<!-- build:links -->': me, '<!-- build:sources -->': from(site.socialSources.map(g => [g.title, g.sources]))
+  '/* build:css */': css, '/* build:data */': safe({ voices: { guide: voices.guide }, site: { url, counter } }), '/* build:js */': socialJs, '<!-- build:links -->': me, '<!-- build:sources -->': from(site.socialSources.map(g => [g.title, g.sources]))
 });
 // The page where people record a voice for the caller
 const recordJs = script(['art', 'taps', 'record']);

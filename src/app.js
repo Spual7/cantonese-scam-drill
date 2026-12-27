@@ -1,4 +1,4 @@
-// The practice calls. No framework, and it contacts no other website.
+// The practice calls. No framework, and it contacts no other website, except to count visits and calls (count.js).
 // It remembers three settings in this browser (sound, English, big text). Answers are never saved.
 const { calls: CALLS, tricks: TRICKS, voices: VOICES, times: TIMES = {}, site: SITE } = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id), root = document.documentElement, screen = $('screen');
@@ -362,8 +362,11 @@ function go(change) {
   screen.querySelector('[data-focus]').focus({ preventScroll: true });
   talk(); keepInView();
 }
+// Counts which call was started or finished, and never what the person chose
+const tally = what => count(`${what.toLowerCase()}-${call().id}`, { t: `${what}: ${call().title.en}`, e: true, ns: true });
 function reply(type) {
   const picks = [...S.picks, type], over = type === 'leaves' || S.turn === turns().length - 1;
+  if (over) tally('Finished');
   go(over ? { view: call().genuine ? 'result' : 'reveal', card: 0, picks, cut: picks.length } : { turn: S.turn + 1, picks });
 }
 // A surprise call: each one comes once before any comes again, and never the same one twice in a row
@@ -379,9 +382,9 @@ const prepare = (call, surprise) => go({ view: 'consent', call, surprise, turn: 
 const ACTIONS = {
   pick: i => prepare(i, false),
   surprise: () => prepare(draw(), true),
-  start: () => go({ view: 'ring' }),
+  start: () => { tally('Started'); go({ view: 'ring' }); },
   answer: () => go({ view: 'call', turn: 0, picks: [], started: Date.now() }),
-  ignore: () => go({ view: 'result', picks: [], cut: 0 }),
+  ignore: () => { tally('Finished'); go({ view: 'result', picks: [], cut: 0 }); },
   hear: () => S.view === 'call' ? speakLine(true) : talk(),
   reply: i => reply(turns()[S.turn].replies[i].type),
   hangup: () => reply('leaves'),
@@ -400,7 +403,7 @@ const ACTIONS = {
   next: () => go(S.card < heard().length - 1 ? { card: S.card + 1 } : { view: 'rule' }),
   back: () => go(S.card ? { card: S.card - 1 } : { view: 'result' }),
   // The second round has no words on the screen, like a real call
-  again: () => go({ view: 'ring', turn: 0, card: 0, picks: [], listen: canHear() }),
+  again: () => { tally('Started'); go({ view: 'ring', turn: 0, card: 0, picks: [], listen: canHear() }); },
   words: () => go({ listen: false }),
   line: () => go({ view: 'line' }),
   mine: i => { S.line = i; screen.querySelectorAll('.lines .b').forEach((b, n) => { b.classList.toggle('mine', n === i); b.setAttribute('aria-pressed', n === i); }); $('said').innerHTML = two(SAY_IT); fit(); speak(LINES[i].yue + SAY_IT.yue + AGAIN_LATER.yue); },
