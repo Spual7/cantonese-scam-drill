@@ -17,7 +17,7 @@ The phone rings. You choose a reply, or hang up. When the call ends, it says tha
 | Five calls | Four scams, and one real caller. People also need to practise trusting the right call. |
 | 隨機來電 Surprise call | Rings without saying which call it is, or whether it is real |
 | 騙徒衣櫃 The scammer’s wardrobe | Officer, courier, grandson: a new costume, but the same scammer every time |
-| 佢想知、想攞嘅嘢 What he was after | Shows what the caller learned and took, and which words gave it away. Then you can hang up one step earlier. |
+| 佢想知、想攞嘅嘢 What he was after | Shows what the caller learned and took, and which words gave it away. Then you can hang up one step earlier. Every row is read aloud and lights up, for people who hear better than they see. |
 | 騙徒工具箱 The scammer’s toolbox | Six short scenes explain fake caller ID, one-time codes, leaked details, copied voices, fake links and spying apps, with no technical words |
 | 咩係社交工程？ What is social engineering? | One page in plain words. Scammers target people, not computers. How they know your name, and how AI copies a voice, a face or a photo. |
 | Your own words | Choose how you will hang up and say it out loud. The second round has no words on the screen, like a real call. |

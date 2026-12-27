@@ -78,7 +78,13 @@ const player = new Audio(), ahead = new Audio();                                
 setTimeout(() => { voicesLoaded = true; showOptions(); }, 2500);                    // some browsers load voices late
 synth?.addEventListener?.('voiceschanged', () => showOptions());
 
+// The row of the list that is being read aloud. With big text it may be below the window, so bring it in, unless the person has moved on to another part of the page.
+function light(row) {
+  const { top, bottom } = screen.getBoundingClientRect(), here = top < innerHeight / 2 && bottom > innerHeight / 2;
+  screen.querySelectorAll('.loot li').forEach((li, i) => { li.classList.toggle('now', i === row); if (i === row && here) li.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' }); });
+}
 function talking(on, sentence) {
+  if (!on) light();
   screen.querySelector('.v-call')?.classList.toggle('talking', on);
   screen.querySelectorAll('.say .s').forEach((s, i) => s.classList.toggle('now', on && i === sentence));
 }
@@ -99,13 +105,13 @@ function guessTimes(line, length) {
 }
 function hush() { said++; synth?.cancel(); player.onplaying = player.onended = player.onerror = null; player.pause(); talking(false); }
 // Plays recordings one after another. If one of them can't play, orElse takes over.
-// each(i) is called when sentence i starts, so that a drawing can change at the right word. live: the caller's line, with its words and mouth.
-function playClips(files, orElse, { speed = 1, live, each } = {}) {
+// each(i) is called when sentence i starts, so that a drawing can change at the right word. then() is called after the last one. live: the caller's line, with its words and mouth.
+function playClips(files, orElse, { speed = 1, live, each, then } = {}) {
   hush();
   const me = said, fail = () => { if (me === said) orElse(); };
   const next = i => {
     if (me !== said) return;
-    if (!files[i]) return talking(false);
+    if (!files[i]) { talking(false); return then?.(); }
     player.src = `voices/${files[i]}`; player.playbackRate = speed;
     if (files[i + 1]) { ahead.preload = 'auto'; ahead.src = `voices/${files[i + 1]}`; }
     player.onplaying = () => { if (me !== said) return; each?.(i); if (live) follow(live.starts ?? guessTimes(live.line, player.duration), me); };
@@ -119,8 +125,14 @@ function speak(text, options = {}) {
   let { pitch = 1 } = options;
   // One sentence at a time: some browser voices cut off long speech
   const parts = sentences(text.replaceAll('|', '').replace(/18222/g, '一八二二二').replace(/999/g, '九九九')).map(s => s.trim());
-  const clips = live || device ? [] : parts.map(part => VOICES.guide?.[part]);
-  if (opts.voice && clips.length && clips.every(Boolean)) return playClips(clips.map(file => `guide/${file}`), () => speak(text, { ...options, device: true }), { each });
+  const clips = live || device ? [] : parts.map(part => VOICES.guide?.[part]), gap = clips.findIndex(file => !file), ready = gap < 0 ? clips.length : gap;
+  if (opts.voice && ready) {
+    // From the first sentence without a recording, the device's own voice goes on
+    const rest = ready < parts.length ? () => speak(parts.slice(ready).join(''), { ...options, each: i => each?.(i + ready) }) : undefined;
+    playClips(clips.slice(0, ready).map(file => `guide/${file}`), () => speak(text, { ...options, device: true }), { each, then: rest });
+    if (rest && synth) synth.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 }));   // an iPhone lets its voice speak later only if it was used during a tap
+    return;
+  }
   hush();
   const me = said, voice = opts.voice && findVoice(man);
   if (!voice) return;
@@ -129,7 +141,7 @@ function speak(text, options = {}) {
     const u = new SpeechSynthesisUtterance(part);
     Object.assign(u, { voice, lang: voice.lang, pitch, rate });
     u.onstart = () => { if (me !== said) return; each?.(i); if (live) talking(true, i); };
-    if (live) u.onend = () => me === said && i === parts.length - 1 && talking(false);
+    u.onend = () => me === said && i === parts.length - 1 && talking(false);
     // An online voice that can't be reached: say it again with the device's own voice
     if (!voice.localService) u.onerror = e => { if (me === said && /network|voice|synthesis/.test(e.error)) { onlineFails = true; speak(text, options); } };
     synth.speak(u);
@@ -194,6 +206,17 @@ const lootRow = i => {
   return `${got ? ICON.alert : ICON.tick}<span>${two(t.gets)}${got && t.how ? `<small>${two(t.how)}</small>` : ''}</span><b>${two(LOSS[t.loss][got ? 0 : 1])}</b>`;
 };
 
+// The same row, said out loud
+const SAID = {
+  knows: [thing => `佢知咗${thing}。`, thing => `佢唔知${thing}。`],
+  trust: [() => '你信咗佢。', () => '你冇信佢。'],
+  gone: [thing => `${thing}，冇咗。`, thing => `${thing}，保住咗。`]
+};
+const sayRow = i => { const t = turns()[i], got = taken(i); return SAID[t.loss][got ? 0 : 1](t.gets.yue) + (got && t.how ? `${t.how.yue}。` : ''); };
+// The list after a genuine call: what the caller did and didn't do
+const realRows = () => [p('冇問你攞資料，冇叫你畀錢', 'They asked for no details and no money'), p('冇催你', 'They didn’t rush you'),
+  ...(S.picks.length > 1 ? [p('叫你打返覆診卡上面個電話', 'They told you to ring the number on your own card')] : [])];
+
 // People who have finished can say what they think. The words say where the link goes, because this page teaches people to check links.
 const ASK = SITE.feedback ? `<a class="survey-link" href="${SITE.feedback}" target="_blank" rel="noopener">${two(p('畀意見（Google 問卷）', 'Give feedback (Google Form)'))}</a>` : '';
 
@@ -234,8 +257,7 @@ const VIEWS = {
     return `<div class="unmask">${genuine ? `<span class="ava">${figure(costumeAt(0))}</span>`
         : `<button data-a="unmask" class="ava off" aria-label="再睇一次佢除衫 See the costume come off again">${figure(costumeAt(Math.max(0, S.picks.length - 1)))}</button>`}
       <div>${h2(praise())}<p>${two(genuine ? REAL_LINE : S.picks.length ? COSTUME_LINE : p('你唔接，佢咩都攞唔到。', 'You didn’t answer, so he got nothing.'))}</p></div></div>` + (genuine
-      ? `<ol class="loot">${[p('冇問你攞資料，冇叫你畀錢', 'They asked for no details and no money'), p('冇催你', 'They didn’t rush you'),
-          ...(S.picks.length > 1 ? [p('叫你打返覆診卡上面個電話', 'They told you to ring the number on your own card')] : [])].map(t => `<li class="wide">${ICON.tick}<span>${two(t)}</span></li>`).join('')}</ol>
+      ? `<ol class="loot">${realRows().map(t => `<li class="wide">${ICON.tick}<span>${two(t)}</span></li>`).join('')}</ol>
         <p class="why">${two(call().afterwards)}</p>`
       : `<p class="lh">${two(p('佢想知、想攞嘅嘢：', 'What he was after:'))}</p>
         <ol class="loot">${turns().map((t, i) => `<li class="${taken(i) ? 'got' : ''}" style="--i:${i}">${lootRow(i)}</li>`).join('')}</ol>`) +
@@ -320,7 +342,9 @@ function clock() {
 function render() {
   const live = ['consent', 'ring', 'call'].includes(S.view), away = ['reveal', 'result', 'sign', 'rule', 'line', 'tools', 'trick'].includes(S.view);
   const corner = live ? `<button data-a="stop">${two(p('停止', 'Stop'))}</button>` : away ? `<button data-a="home">${two(p('主頁', 'Home'))}</button>` : '';
-  screen.innerHTML = `<div class="top"><span class="mark">${two(p('練習', 'Practice'))}</span>${corner}</div><div class="view v-${S.view}">${VIEWS[S.view]()}</div>`;
+  // Every screen that explains something can be heard again
+  const again = ['consent', 'reveal', 'result', 'sign', 'rule', 'line', 'trick', 'stopped'].includes(S.view) ? `<button data-a="hear" class="hear">${ICON.again}<span class="stack">${two(p('再聽', 'Again'))}</span></button>` : '';
+  screen.innerHTML = `<div class="top${again && ' trio'}"><span class="mark">${two(p('練習', 'Practice'))}</span>${again}${corner}</div><div class="view v-${S.view}">${VIEWS[S.view]()}</div>`;
   wardrobe(S.view === 'call' ? costumeAt(S.turn) : S.view === 'reveal' ? lastCostume() : undefined);
   clearInterval(ticking); clearTimeout(dropping);
   if (S.view === 'call') { clock(); ticking = setInterval(clock, 1000); }
@@ -357,20 +381,30 @@ function talk() {
   ringOff();
   if (S.view === 'ring') { hush(); return ringOn(); }
   if (S.view === 'call') return speakLine();
-  const lesson = S.view === 'sign' && heard()[S.card].lesson, lost = turns().filter((t, i) => taken(i)).length;
-  const truth = '呢個係防騙練習電話。對方係扮嘅。全部係假。';
+  if (S.view === 'result') return review();
+  const lesson = S.view === 'sign' && heard()[S.card].lesson;
+  // The most important words come in one voice: if this call's own ending has no recording, a general one that has a recording is said
+  const own = call().afterwards.yue, truth = `呢個係防騙練習電話。對方係扮嘅。${VOICES.guide?.['全部係假。'] && !VOICES.guide[own] ? '全部係假。' : own}`;
   const words = {
     consent: () => '你好，呢個係練習電話。我哋唔會收你錢，亦唔會記低你嘅答案。隨時可以停。你想唔想開始？',
     reveal: () => truth,
-    stopped: () => S.tell ? truth : '',
-    result: () => call().genuine ? praise().yue + REAL_LINE.yue : praise().yue.replace(/([^。！？])$/, '$1。') + (S.picks.length ? COSTUME_LINE.yue : '') + (lost ? `佢攞到你${'零一兩三四五六'[lost]}樣嘢。` : '佢咩都攞唔到。'),
+    stopped: () => `${S.tell ? truth : '練習停咗。'}冇問題，隨時可以再試。`,
     sign: () => `${lesson.sign.yue}。${lesson.why.yue}${lesson.do.yue}`,
     rule: () => '記住三步。收線。查證，fact check，即係自己打去問清楚。搵人幫。',
     line: () => '揀一句，大聲講一次。',
-    trick: () => `${TRICKS[S.trick].title.yue}。${TRICKS[S.trick].see.yue}`
+    trick: () => { const t = TRICKS[S.trick], beat = +screen.querySelector('.trick').dataset.beat; return beat ? beatWords(t, beat) : `${t.title.yue}。${t.see.yue}`; }
   }[S.view]?.();
   // “He was pretending” is the second sentence, and that is when the costume comes off
   words ? speak(words, S.view === 'reveal' ? { each: i => i === 1 && takeOff() } : {}) : hush();
+}
+
+// Reads the whole list aloud, because many older people hear better than they see. Each row lights up while it is read.
+function review() {
+  const { genuine, afterwards } = call(), lost = turns().filter((t, i) => taken(i)).length;
+  const start = genuine ? praise().yue + REAL_LINE.yue : praise().yue.replace(/([^。！？])$/, '$1。') + (S.picks.length ? COSTUME_LINE.yue : '') + (lost ? `佢攞到你${'零一兩三四五六'[lost]}樣嘢。` : '佢咩都攞唔到。');
+  const rows = genuine ? realRows().map(row => `${row.yue}。`) : turns().map((t, i) => sayRow(i));
+  const all = [[start], ...rows.map((text, i) => [text, i]), ...(genuine ? [[afterwards.yue]] : [])], rowOf = all.flatMap(([text, row]) => sentences(text).map(() => row));
+  speak(all.map(([text]) => text).join(''), { each: i => light(rowOf[i]) });
 }
 
 // Keep the whole phone in view after a tap, on phones and on short laptop windows
@@ -408,7 +442,7 @@ const ACTIONS = {
   start: () => go({ view: 'ring' }),
   answer: () => go({ view: 'call', turn: 0, picks: [], started: Date.now() }),
   ignore: () => go({ view: 'result', picks: [], cut: 0 }),
-  hear: () => speakLine(true),
+  hear: () => S.view === 'call' ? speakLine(true) : talk(),
   reply: i => reply(turns()[S.turn].replies[i].type),
   hangup: () => reply('leaves'),
   unmask: (i, el) => { el.classList.remove('off'); wardrobe(lastCostume()); takeOff(1200); },
@@ -417,10 +451,9 @@ const ACTIONS = {
     const last = turns().map((t, i) => taken(i)).lastIndexOf(true), row = screen.querySelectorAll('.loot li')[last];
     S.cut = last;
     row.className = 'saved'; row.innerHTML = lootRow(last); fit();
-    if (turns().some((t, i) => taken(i))) return speak('呢樣保住咗。');
-    $('earlier').innerHTML = `<p class="why" tabindex="-1">${two(NOTHING_LEFT)}</p>`; fit();
-    $('earlier').firstChild.focus({ preventScroll: true });
-    speak(NOTHING_LEFT.yue);
+    const more = turns().some((t, i) => taken(i));
+    if (!more) { $('earlier').innerHTML = `<p class="why" tabindex="-1">${two(NOTHING_LEFT)}</p>`; fit(); $('earlier').firstChild.focus({ preventScroll: true }); }
+    speak(sayRow(last) + (more ? '' : NOTHING_LEFT.yue), { each: i => light(i ? undefined : last) });
   },
   result: () => go({ view: 'result' }),
   signs: () => go({ view: 'sign', card: 0 }),
@@ -430,7 +463,7 @@ const ACTIONS = {
   again: () => go({ view: 'ring', turn: 0, card: 0, picks: [], listen: canHear() }),
   words: () => go({ listen: false }),
   line: () => go({ view: 'line' }),
-  mine: i => { S.line = i; screen.querySelectorAll('.lines .b').forEach((b, n) => { b.classList.toggle('mine', n === i); b.setAttribute('aria-pressed', n === i); }); $('said').innerHTML = two(SAY_IT); fit(); speak(LINES[i].yue); },
+  mine: i => { S.line = i; screen.querySelectorAll('.lines .b').forEach((b, n) => { b.classList.toggle('mine', n === i); b.setAttribute('aria-pressed', n === i); }); $('said').innerHTML = two(SAY_IT); fit(); speak(LINES[i].yue + SAY_IT.yue + AGAIN_LATER.yue); },
   how: () => go({ view: 'trick', trick: TRICKS.findIndex(t => t.id === call().trick) }),
   tools: () => go({ view: 'tools' }),
   tool: i => go({ view: 'trick', trick: i }),

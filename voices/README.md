@@ -8,7 +8,7 @@
 
 One folder for each call, one file for each line: `voices/parcel/2.mp3` is what the caller says in turn 2 of the parcel call. `2-doubted.mp3` is what she says if the person doubted her. WAV files work too.
 
-`voices/guide/` is the voice that explains things. `voices/guide/lines.json` says which sentence is in which file. If you change a sentence on the page, record it again, or the phone’s own voice reads it.
+`voices/guide/` is the voice that explains things. `voices/guide/lines.json` says which sentence is in which file. If you change a sentence on the page, record it again, or the phone’s own voice reads it, and everything after it on that screen.
 
 `times.json` in each folder says when each sentence starts, in seconds: `"2": [0, 1.53]` means that the second sentence of `2.mp3` starts at 1.53. The page uses it to light up the words that are being said. If you record a line again, change its numbers too, or delete them, and the page works out a good guess.
 

@@ -185,7 +185,7 @@ test('the start says it is a practice but gives nothing away, and the end says i
     await tap('pick-' + i); const start = await seen(); starts.add(start);
     assert.match(start, /呢個係練習電話/); assert.doesNotMatch(start, /騙|扮|假|scam|pretend/i);
     await tap('start'); await tap('answer'); await seen(); await tap('hangup'); const end = await seen();
-    if (!call.genuine) { assert.match(end, /防騙練習電話.*扮嘅/s); assert.match(end, /呢個係防騙練習電話。對方係扮嘅。全部係假。/, 'said out loud too'); assert.ok(end.includes(call.afterwards.yue), call.id); }
+    if (!call.genuine) { assert.match(end, /防騙練習電話.*扮嘅/s); assert.ok(end.includes(`呢個係防騙練習電話。對方係扮嘅。${call.afterwards.yue}`), 'said out loud too'); assert.ok(end.includes(call.afterwards.yue), call.id); }
     await tap('home'); await tap('pick-' + i); await tap('start'); await tap('answer'); await seen(); await tap('stop');
     assert.equal((await seen()).includes(call.afterwards.yue), !call.genuine, `${call.id}: stopping halfway must also say what was not true`);
     await tap('home');
@@ -308,6 +308,55 @@ test('a double tap goes one step, not two', async () => {
   }
   const { page, close } = await open({}, { url: SOCIAL });
   await page.dblclick('#facts button'); assert.equal(await page.locator('#facts button').first().getAttribute('aria-expanded'), 'true', 'a card stays open');
+  await close();
+});
+
+test('the review reads every row aloud, and lights up the row that is being read', async () => {
+  const { page, close } = await open({}, { url: withRecordings({}, 'none'), setup: () => {   // a voice that stops after every sentence until we go on
+    window.queue = []; window.goOn = () => { const u = window.queue.shift(); u?.onstart?.(); window.last = u; return u?.text; }; window.finish = () => window.last?.onend?.();
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [{ name: 'Test', lang: 'zh-HK', localService: true }], addEventListener() {}, cancel() { window.queue = []; }, speak(u) { window.queue.push(u); } } });
+  } });
+  const tap = a => page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), a);
+  const listen = () => page.evaluate(() => {   // [sentence, the row that is lit]
+    const heard = []; while (window.queue.length) { const text = window.goOn(); heard.push([text, [...document.querySelectorAll('.loot li')].findIndex(li => li.classList.contains('now'))]); if (document.querySelectorAll('.loot .now').length > 1) heard.push('two rows are lit'); }
+    window.finish(); return { heard, after: document.querySelectorAll('.loot .now').length };
+  });
+  const parcel = calls.findIndex(c => c.id === 'parcel');
+  for (const a of ['pick-' + parcel, 'start', 'answer', 'reply-0', 'reply-0', 'hangup', 'result']) await tap(a);
+  const expected = [['好嘢，停得切！', -1], ['換件衫，又係佢。', -1], ['佢攞到你兩樣嘢。', -1], ['佢知咗你屋企有咩人。', 0], ['你講咗「我個女」。', 0], ['你信咗佢。', 1], ['佢唔知你個名同身份證號碼。', 2], ['你啲錢，保住咗。', 3]];
+  assert.deepEqual(await listen(), { heard: expected, after: 0 });
+  await tap('hear'); assert.deepEqual((await listen()).heard, expected, 'the button reads it all again');
+  await tap('rewind'); assert.deepEqual((await listen()).heard, [['你冇信佢。', 1]]);
+  await tap('rewind'); assert.deepEqual((await listen()).heard, [['佢唔知你屋企有咩人。', 0], ['越早收線，佢攞到嘅越少。', -1]]);
+  // Every row of every call has words that sound right, and they match the row on the screen
+  for (const [i, call] of calls.entries()) for (const reply of ['reply-0', 'hangup']) {
+    await tap('home'); for (const a of ['pick-' + i, 'start', 'answer']) await tap(a);
+    if (reply === 'reply-0') for (const _ of call.turns) await tap(reply); else await tap(reply);
+    if (!call.genuine) await tap('result');
+    const { heard } = await listen(), rows = await page.evaluate(() => [...document.querySelectorAll('.loot li')].map(li => li.className)), read = new Set(heard.map(([, row]) => row).filter(row => row >= 0));
+    assert.equal(read.size, rows.length, `${call.id}: every row is read`);
+    if (!call.genuine) for (const [text, row] of heard) if (row >= 0 && !text.startsWith('你講咗')) assert.equal(/佢知咗|你信咗|，冇咗/.test(text), rows[row].includes('got'), `${call.id}: “${text}” does not match its row`);
+    else if (row < 0) continue;
+  }
+  await close();
+});
+
+test('every screen that explains something can be heard again, and a sentence without a recording is said by the device', async () => {
+  const url = withRecordings({ guide: { '做得好！': '1.mp3' } }, 'one');
+  const { page, close } = await open({}, { url, setup: () => {
+    window.said = []; window.Audio = function () { const a = { pause() {}, async play() { window.said.push('recording'); setTimeout(() => { a.onplaying?.(); a.onended?.(); }); } }; return a; };
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [{ name: 'Test', lang: 'zh-HK', localService: true }], addEventListener() {}, cancel() {}, speak(u) { if (u.volume !== 0) { window.said.push(u.text); u.onstart?.(); } } } });
+  } });
+  const tap = async a => { await page.evaluate(a => { window.said = []; document.querySelector(`#screen [data-a="${a}"]`).click(); }, a); await page.waitForTimeout(40); return page.evaluate(() => window.said); };
+  const again = {};
+  for (const a of ['pick-1', 'start', 'answer', 'hangup', 'result', 'signs', 'next', 'line', 'how', 'beat']) {
+    const said = await tap(a), view = await page.evaluate(() => document.querySelector('.view').className.split('v-')[1].split(' ')[0]);
+    if (['ring', 'call'].includes(view)) continue;
+    assert.ok(said.length, `${view} says nothing`); assert.deepEqual(await tap('hear'), said, `${view}: “Again” must say the same`); again[view] = said;
+  }
+  assert.deepEqual(Object.keys(again), ['consent', 'reveal', 'result', 'sign', 'rule', 'line', 'trick']);
+  assert.equal(again.result[0], 'recording'); assert.equal(again.result[1], '換件衫，又係佢。', 'the device goes on where the recordings stop');
+  await page.click('#voice'); assert.equal(await page.locator('.top .hear').isVisible(), false, 'no such button when the sound is off');
   await close();
 });
 
