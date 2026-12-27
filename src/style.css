@@ -232,6 +232,7 @@ blockquote [lang=en] { font-size: 16px } blockquote [lang=zh-HK] { word-break: n
 #said:empty { display: none }
 .later { margin-top: auto; line-height: 1.3 } .later + .end { margin-top: 0 }
 .lines .b { min-height: 62px }
+.survey-link { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 .5em; min-height: 44px; font-weight: 700; color: var(--blue); text-underline-offset: 4px }
 
 /* ---------- The toolbox on the page ---------- */
 .toolbox { border-top: 2px solid var(--line) }

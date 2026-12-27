@@ -194,6 +194,9 @@ const lootRow = i => {
   return `${got ? ICON.alert : ICON.tick}<span>${two(t.gets)}${got && t.how ? `<small>${two(t.how)}</small>` : ''}</span><b>${two(LOSS[t.loss][got ? 0 : 1])}</b>`;
 };
 
+// People who have finished can say what they think. The words say where the link goes, because this page teaches people to check links.
+const ASK = SITE.feedback ? `<a class="survey-link" href="${SITE.feedback}" target="_blank" rel="noopener">${two(p('畀意見（Google 問卷）', 'Give feedback (Google Form)'))}</a>` : '';
+
 const VIEWS = {
   home: () => h2(p('揀一個練習', 'Choose a call')) +
     `<button class="card surprise" data-a="surprise"><span class="ava">${ICON.unknown}</span><span class="stack">${two(p('隨機來電', 'Surprise call'))}</span></button>` +
@@ -264,7 +267,7 @@ const VIEWS = {
     <p class="why" id="said" aria-live="polite">${S.line < 0 ? '' : two(SAY_IT)}</p>
     <p class="hint later">${two(AGAIN_LATER)}</p>
     <div class="end"><div class="row">${button('again', canHear() ? p('再練，淨係聽', 'Again, just listen') : p('再練一次', 'Try again'))}${call().trick ? button('how', p('佢點做到？', 'How they did it')) : button('tools', p('騙徒工具箱', 'The toolbox'))}</div>
-      ${S.surprise ? button('surprise', p('再嚟一個隨機來電', 'Another surprise call'), 'go') : button('home', p('揀另一個練習', 'Choose another call'), 'go')}</div>`,
+      ${S.surprise ? button('surprise', p('再嚟一個隨機來電', 'Another surprise call'), 'go') : button('home', p('揀另一個練習', 'Choose another call'), 'go')}${ASK}</div>`,
 
   tools: () => h2(p('騙徒工具箱', 'The scammer’s toolbox')) + `<p class="hint">${two(p('唔使識電腦都明。', 'No tech knowledge needed.'))}</p>
     <div class="tools">${TRICKS.map((t, i) => `<button data-a="tool-${i}">${svg(line(TRICK_ICONS[t.id]))}<span>${two(t.title)}</span></button>`).join('')}</div>`,

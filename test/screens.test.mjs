@@ -311,6 +311,18 @@ test('a double tap goes one step, not two', async () => {
   await close();
 });
 
+test('the feedback form is offered after the practice, never during a call', async () => {
+  const { feedback } = JSON.parse(readFileSync(new URL('../src/site.json', import.meta.url), 'utf8')); if (!feedback) return;
+  const { page, close } = await open(), ask = () => page.locator('#screen .survey-link').count();
+  for (const a of ['pick-0', 'start', 'answer', 'hangup', 'result', 'signs', 'next', 'line']) {
+    assert.equal(await ask(), 0, `not before ${a}`); await page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), a);
+  }
+  for (const link of [page.locator('#screen .survey-link'), page.locator('.links a').first()]) {
+    assert.equal(await link.getAttribute('href'), feedback); assert.equal(await link.getAttribute('target'), '_blank'); assert.match(await link.textContent(), /Google/, 'the words say where the link goes');
+  }
+  await close();
+});
+
 test('nothing moves for people who switch animation off', async () => {
   const { page, close } = await open({ reducedMotion: 'reduce' });
   const moving = await page.evaluate(() => {

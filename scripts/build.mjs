@@ -43,7 +43,7 @@ const js = script(['art', 'tricks', 'taps', 'app']);
 const shown = calls.map(({ $schema, basedOn, madeFor, places, order, ...rest }) => rest);
 const lessons = tricks.map(({ $schema, order, sources, ...rest }) => rest);
 const safe = value => JSON.stringify(value).replaceAll('<', '\\u003c');
-const data = safe({ calls: shown, tricks: lessons, voices, times, site: { url: site.url } });
+const data = safe({ calls: shown, tricks: lessons, voices, times, site: { url: site.url, feedback: site.feedback } });
 // The browser may run this exact script and nothing else, and may not contact any other site
 const csp = (code, media) => `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${createHash('sha256').update(code).digest('base64')}'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src ${media}; base-uri 'none'; form-action 'none'">`;
 const card = (file, title, description) => [['og:type', 'website'], ['og:url', site.url + file], ['og:title', title], ['og:description', description], ['og:image', site.url + 'card.png'], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', 'Five costumes with smiling masks on a rail: the scammer’s wardrobe'], ['og:locale', 'zh_HK']]
@@ -56,7 +56,7 @@ const fill = {
   '<!-- build:help -->': `<ol class="todo">\n      ${items(site.help)}\n    </ol>`,
   '<!-- build:sources -->': from([...tricks.map(t => [t.title, t.sources]), [{ yue: '已經中咗招', en: 'If it already happened' }, [...site.helpSources, tricks.find(t => t.id === 'remote').sources[0]]]]),
   '<!-- build:safe -->': `<ul>\n      ${items(site.safe).replaceAll('<li>', `<li>${TICK}`)}\n    </ul>`,
-  '<!-- build:links -->': (site.feedback ? link(site.feedback, '畀意見', 'Give feedback') : '') + link(site.linkedin, '喺 LinkedIn 搵我', 'Find me on LinkedIn') + link(site.repo, '睇原始碼', 'See the code on GitHub')
+  '<!-- build:links -->': (site.feedback ? link(site.feedback, '畀意見（Google 問卷）', 'Give feedback (Google Form)') : '') + link(site.linkedin, '喺 LinkedIn 搵我', 'Find me on LinkedIn') + link(site.repo, '睇原始碼', 'See the code on GitHub')
 };
 const put = (file, parts) => read(file).replace(/<!-- build:(csp|card|sources|help|safe|links) -->|\/\* build:(css|data|js) \*\//g, mark => parts[mark]);
 const page = put('src/index.html', fill);
