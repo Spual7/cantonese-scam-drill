@@ -382,9 +382,7 @@ function talk() {
   if (S.view === 'ring') { hush(); return ringOn(); }
   if (S.view === 'call') return speakLine();
   if (S.view === 'result') return review();
-  const lesson = S.view === 'sign' && heard()[S.card].lesson;
-  // The most important words come in one voice: if this call's own ending has no recording, a general one that has a recording is said
-  const own = call().afterwards.yue, truth = `呢個係防騙練習電話。對方係扮嘅。${VOICES.guide?.['全部係假。'] && !VOICES.guide[own] ? '全部係假。' : own}`;
+  const lesson = S.view === 'sign' && heard()[S.card].lesson, truth = `呢個係防騙練習電話。對方係扮嘅。${call().afterwards.yue}`;
   const words = {
     consent: () => '你好，呢個係練習電話。我哋唔會收你錢，亦唔會記低你嘅答案。隨時可以停。你想唔想開始？',
     reveal: () => truth,
