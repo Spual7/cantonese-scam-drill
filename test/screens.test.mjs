@@ -522,6 +522,15 @@ test('social engineering page: the door closes before he pushes against it, and 
   await close();
 });
 
+test('both pages say who made them, with a link to LinkedIn and to the code', async () => {
+  const { linkedin, repo } = JSON.parse(readFileSync(new URL('../src/site.json', import.meta.url), 'utf8'));
+  for (const url of [PAGE, SOCIAL]) {
+    const { page, close } = await open({}, { url });
+    for (const [href, name] of [[linkedin, 'LinkedIn'], [repo, 'GitHub']]) { const link = page.locator(`.about .links a[href="${href}"]`); assert.equal(await link.isVisible(), true, `${name} on ${url.split('/').pop()}`); assert.match(await link.textContent(), new RegExp(name)); }
+    await close();
+  }
+});
+
 test('both pages lead to each other, and to official sources', async () => {
   const { page, close } = await open(); await page.click('.named a'); assert.equal(page.url(), SOCIAL);
   const links = await page.locator('a').evaluateAll(all => all.map(a => ({ href: a.getAttribute('href'), blank: a.target === '_blank' })));

@@ -49,6 +49,7 @@ const csp = (code, media) => `<meta http-equiv="Content-Security-Policy" content
 const card = (file, title, description) => [['og:type', 'website'], ['og:url', site.url + file], ['og:title', title], ['og:description', description], ['og:image', site.url + 'card.png'], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', 'Five costumes with smiling masks on a rail: the scammer’s wardrobe'], ['og:locale', 'zh_HK']]
   .map(([name, value]) => `<meta property="${name}" content="${esc(value)}">`).join('\n') + '\n<meta name="twitter:card" content="summary_large_image">';
 const from = groups => `<details class="from"><summary>${two({ yue: '資料來源', en: 'Where the facts come from' })}</summary><ul>\n      ${groups.map(([title, list]) => `<li><b>${two(title)}</b> ${list.map(s => `<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('<br>')}</li>`).join('\n      ')}\n    </ul></details>`;
+const me = link(site.linkedin, '喺 LinkedIn 搵我', 'Find me on LinkedIn') + link(site.repo, '睇原始碼', 'See the code on GitHub');
 const fill = {
   '<!-- build:csp -->': csp(js, "'self'"),
   '<!-- build:card -->': card('', '防騙練習電話 · Practise the scam call before the real one', '聽騙徒點講，揀你會點答，再學識佢哋技倆。A free practice call in Cantonese, with English under every line.'),
@@ -56,7 +57,7 @@ const fill = {
   '<!-- build:help -->': `<ol class="todo">\n      ${items(site.help)}\n    </ol>`,
   '<!-- build:sources -->': from([...tricks.map(t => [t.title, t.sources]), [{ yue: '已經中咗招', en: 'If it already happened' }, [...site.helpSources, tricks.find(t => t.id === 'remote').sources[0]]]]),
   '<!-- build:safe -->': `<ul>\n      ${items(site.safe).replaceAll('<li>', `<li>${TICK}`)}\n    </ul>`,
-  '<!-- build:links -->': (site.feedback ? link(site.feedback, '畀意見（Google 問卷）', 'Give feedback (Google Form)') : '') + link(site.linkedin, '喺 LinkedIn 搵我', 'Find me on LinkedIn') + link(site.repo, '睇原始碼', 'See the code on GitHub')
+  '<!-- build:links -->': (site.feedback ? link(site.feedback, '畀意見（Google 問卷）', 'Give feedback (Google Form)') : '') + me
 };
 const put = (file, parts) => read(file).replace(/<!-- build:(csp|card|sources|help|safe|links) -->|\/\* build:(css|data|js) \*\//g, mark => parts[mark]);
 const page = put('src/index.html', fill);
@@ -65,7 +66,7 @@ const socialJs = script(['art', 'taps', 'voice', 'social-engineering']);
 const social = put('src/social-engineering.html', {
   '<!-- build:csp -->': csp(socialJs, "'self'"),
   '<!-- build:card -->': card('social-engineering.html', '咩係社交工程？ · What is social engineering?', '騙徒嘅目標唔係電腦，係你。Scammers target people, not computers. How they do it, and three things you can do.'),
-  '/* build:css */': css, '/* build:data */': safe({ voices: { guide: voices.guide } }), '/* build:js */': socialJs, '<!-- build:sources -->': from(site.socialSources.map(g => [g.title, g.sources]))
+  '/* build:css */': css, '/* build:data */': safe({ voices: { guide: voices.guide } }), '/* build:js */': socialJs, '<!-- build:links -->': me, '<!-- build:sources -->': from(site.socialSources.map(g => [g.title, g.sources]))
 });
 // The page where people record a voice for the caller
 const recordJs = script(['art', 'taps', 'record']);
