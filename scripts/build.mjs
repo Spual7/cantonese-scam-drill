@@ -38,7 +38,7 @@ const link = (href, yue, en) => `<a class="b" href="${esc(href)}" target="_blank
 const font = readFileSync(at('src/fonts/atkinson-hyperlegible-next.woff2')).toString('base64');
 const css = `@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap; src: url(data:font/woff2;base64,${font}) format("woff2") }\n` + read('src/style.css') + read('src/art.css');
 const script = names => `{\n${names.map(name => read(`src/${name}.js`)).join('\n')}}`;
-const js = script(['art', 'tricks', 'taps', 'app']);
+const js = script(['art', 'tricks', 'taps', 'voice', 'app']);
 // Only the parts that the page needs, with < escaped so that text can never close the data block
 const shown = calls.map(({ $schema, basedOn, madeFor, places, order, ...rest }) => rest);
 const lessons = tricks.map(({ $schema, order, sources, ...rest }) => rest);
@@ -61,11 +61,11 @@ const fill = {
 const put = (file, parts) => read(file).replace(/<!-- build:(csp|card|sources|help|safe|links) -->|\/\* build:(css|data|js) \*\//g, mark => parts[mark]);
 const page = put('src/index.html', fill);
 // The page that explains social engineering
-const socialJs = script(['art', 'taps', 'social-engineering']);
+const socialJs = script(['art', 'taps', 'voice', 'social-engineering']);
 const social = put('src/social-engineering.html', {
-  '<!-- build:csp -->': csp(socialJs, "'none'"),
+  '<!-- build:csp -->': csp(socialJs, "'self'"),
   '<!-- build:card -->': card('social-engineering.html', '咩係社交工程？ · What is social engineering?', '騙徒嘅目標唔係電腦，係你。Scammers target people, not computers. How they do it, and three things you can do.'),
-  '/* build:css */': css, '/* build:js */': socialJs, '<!-- build:sources -->': from(site.socialSources.map(g => [g.title, g.sources]))
+  '/* build:css */': css, '/* build:data */': safe({ voices: { guide: voices.guide } }), '/* build:js */': socialJs, '<!-- build:sources -->': from(site.socialSources.map(g => [g.title, g.sources]))
 });
 // The page where people record a voice for the caller
 const recordJs = script(['art', 'taps', 'record']);

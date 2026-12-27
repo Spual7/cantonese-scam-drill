@@ -174,7 +174,7 @@ test('recorded voices play in order, and the device voice takes over if a file i
   const all = consent.map((_, i) => `voices/guide/${i + 1}.mp3`);
   assert.deepEqual(await listen('none'), { first: [all, []], second: [['voices/customer-service/1.mp3'], []] });
   const broken = await listen('/3.mp3');
-  assert.deepEqual(broken.first, [all.slice(0, 3), consent]);
+  assert.deepEqual(broken.first, [all.slice(0, 3), consent.slice(2)], 'it goes on from the sentence that could not be played');
 });
 
 test('the start says it is a practice but gives nothing away, and the end says it was a scam practice', async () => {
@@ -433,6 +433,85 @@ for (const [width, height] of [[360, 740], [780, 720], [1360, 860]]) for (const 
   }
   assert.deepEqual(errors, []);
   await close();
+});
+
+// A voice that stops after every sentence until we go on, and nothing is recorded
+const SLOW_VOICE = () => {
+  window.queue = []; window.goOn = () => { const u = window.queue.shift(); u?.onstart?.(); window.last = u; return u?.text; }; window.finish = () => window.last?.onend?.();
+  window.Audio = function () { return { pause() {}, async play() { throw new Error('no recording'); } }; };
+  Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [{ name: 'Test', lang: 'zh-HK', localService: true }], addEventListener() {}, cancel() { window.queue = []; }, speak(u) { if (u.volume !== 0) window.queue.push(u); } } });
+};
+const reading = page => page.evaluate(() => ({ lit: document.querySelectorAll('.now').length, stop: !document.getElementById('stop').hidden, left: window.queue.length, on: document.querySelectorAll('.listen[data-on]').length }));
+const QUIET = { lit: 0, stop: false, left: 0, on: 0 };
+for (const [width, height, big] of [[1360, 860], [390, 844], [390, 844, true], [360, 640]]) test(`social engineering page: it reads itself aloud, and what is read is lit and in view, ${width} x ${height}${big ? ', big text' : ''}`, async () => {
+  const { page, errors, close } = await open({ viewport: { width, height }, reducedMotion: 'reduce' }, { url: SOCIAL, setup: SLOW_VOICE });
+  if (big) await page.click('#big');
+  // Someone has already opened things: the reading starts with everything closed again
+  await page.evaluate(() => document.querySelectorAll('#facts button, .peek button').forEach(b => b.click()));
+  await page.click('.listen[data-read=all]'); await page.waitForTimeout(50);
+  const heard = [];
+  while ((await reading(page)).left) heard.push(await page.evaluate(() => {
+    const text = window.goOn(), lit = [...document.querySelectorAll('.now')], words = lit.map(e => e.innerText.replace(/\s+/g, ' ')).join(''), last = lit.at(-1).getBoundingClientRect();
+    return { text, words, inView: lit[0].getBoundingClientRect().top >= 0 && last.bottom <= document.getElementById('stop').getBoundingClientRect().top, door: document.getElementById('try').dataset.way, cards: document.querySelectorAll('#facts [aria-expanded=true]').length, behind: [...document.querySelectorAll('.peek.open')].map(b => b.dataset.peek).join() };
+  }));
+  await page.evaluate(() => window.finish()); assert.deepEqual(await reading(page), QUIET, 'at the end nothing is lit');
+  assert.deepEqual(heard.filter(h => !h.inView).map(h => h.text), [], 'these were out of view, or under the stop button');
+  const when = start => { const h = heard.find(h => h.text.startsWith(start)); assert.ok(h, `“${start}” is not read`); return h; };
+  assert.equal(heard[0].text, '咩係社交工程？'); assert.equal(heard.at(-1).text, '而家試吓接個電話。'); assert.equal(new Set(heard.map(h => h.text)).size, heard.length, 'nothing is said twice');
+  // The pictures move at the right words
+  assert.deepEqual(['攻擊電腦', '呃你開門', '佢扮速遞'].map(s => when(s).door), ['computer', 'computer', 'person']);
+  assert.deepEqual(['佢講得出', '佢知道你個名', '佢知道你身份證', '佢知道你去咗', '佢知道你有個孫'].map(s => when(s).cards), [0, 1, 2, 3, 4]);
+  assert.deepEqual(['換把聲', '二零二六年，有人', '警方懷疑', '二零二四年', '條片係用', '以前話', '而家 AI 畫'].map(s => when(s).behind), ['', '', 'voice', 'voice', 'voice,face', 'voice,face', 'voice,face,photo']);
+  // It says what is written: the lit words and the spoken words are the same, apart from the numbers and the small words in between
+  for (const start of ['即係呃人', '騙徒嘅目標', '所以，最緊要', '警方懷疑', 'AI 扮得好似', '把聲啱', '真係屋企人', '打返佢平時', '今晚就同', '下次「屋企人」']) assert.equal(when(start).words.replace(/([^。！？])$/, '$1。'), when(start).text);
+  // Every sentence that is shown is read, except the ones that only tell people to tap
+  assert.deepEqual(await page.evaluate(heard => [...document.querySelectorAll('main .s')].map(s => s.textContent).filter(s => !heard.some(h => h.words.includes(s.replace(/\s+/g, ' ')))), heard), ['大約兩分鐘，圖會跟住郁。', '呢個瀏覽器讀唔到廣東話，請睇字。', '撳吓睇吓。', '逐張撳開睇吓。']);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('social engineering page: the reading can be stopped, one part can be heard alone, and a tap reads what appears', async () => {
+  const { page, close } = await open({}, { url: SOCIAL, setup: SLOW_VOICE }), start = async part => { await page.waitForTimeout(400); await page.click(`.listen[data-read=${part}]`); await page.waitForTimeout(50); return page.evaluate(() => window.goOn()); };
+  const all = async () => { await page.waitForTimeout(50); const said = []; for (let text; (text = await page.evaluate(() => window.goOn()));) said.push(text); return said; };
+  const stops = { 'the stop button': () => page.click('#stop'), 'the same button': () => page.click('.listen[data-on]'), Escape: () => page.keyboard.press('Escape'), 'another tab': () => page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }) };
+  for (const [way, stop] of Object.entries(stops)) {
+    assert.equal(await start('all'), '咩係社交工程？'); assert.deepEqual(await reading(page), { lit: 1, stop: true, left: 40, on: 1 }); await page.waitForTimeout(400);
+    await stop(); assert.deepEqual(await reading(page), QUIET, `${way} stops it`);
+  }
+  // Someone scrolls by hand: the page stays there until the next part starts
+  assert.equal(await start('all'), '咩係社交工程？'); const where = () => page.evaluate(() => Math.round(scrollY)), next = async () => { const text = await page.evaluate(() => window.goOn()); await page.waitForTimeout(700); return text; };
+  await page.evaluate(() => { scrollTo({ top: document.body.scrollHeight, behavior: 'instant' }); dispatchEvent(new WheelEvent('wheel')); }); const bottom = await where();
+  for (let text = ''; !text.startsWith('佢講得出');) { assert.equal(await where(), bottom, `the page moved at “${text}”`); text = await next(); }
+  assert.ok(await where() < bottom, 'the next part comes into view again'); await page.keyboard.press('Escape');
+  // One part
+  assert.equal(await start('todo'), '唔使識分真假，做三步就得。'); const todo = await all(); assert.equal(todo[0], '第一步，收線。'); assert.equal(todo.at(-1), '下次「屋企人」急住要錢，問佢暗號先。'); await page.keyboard.press('Escape');
+  // A tap
+  const tap = async (selector, n = 0) => { await page.evaluate(([s, n]) => document.querySelectorAll(s)[n].click(), [selector, n]); return all(); };
+  assert.deepEqual(await tap('#facts button', 2), ['佢知道你去咗邊度玩，因為你自己放咗啲相上網。']); assert.equal((await reading(page)).stop, false, 'one sentence needs no stop button');
+  assert.deepEqual(await tap('#facts button', 2), [], 'closing a card says nothing'); assert.deepEqual(await reading(page), QUIET);
+  assert.deepEqual(await tap('#try .b[data-way=person]'), ['呃你開門，就易好多。', '佢扮速遞，笑住拍門，你就自己開門畀佢。']);
+  assert.deepEqual(await tap('[data-peek=face] button'), ['又係佢！', '二零二四年，有職員同「老細」開視像會議，過咗大約兩億。', '條片係用 AI 整嘅，叫做 deepfake。']);
+  // Sound off: taps are silent, but someone who asks to hear the page hears it
+  await page.keyboard.press('Escape'); await page.click('#voice'); assert.deepEqual(await tap('#facts button', 0), []); assert.match(await page.textContent('#voice'), /聲音：關/);
+  assert.equal(await start('all'), '咩係社交工程？'); assert.match(await page.textContent('#voice'), /聲音：開/);
+  await page.click('#voice'); assert.deepEqual(await reading(page), QUIET, 'switching the sound off stops it');
+  await close();
+});
+
+test('social engineering page: a recording plays with a pause before each step, and a browser without any voice says so', async () => {
+  const PLAYER = () => { window.played = []; window.Audio = function () { const a = { pause() {}, async play() { window.played.push([a.src, performance.now()]); setTimeout(() => { a.onplaying?.(); setTimeout(() => a.onended?.(), 5); }); } }; return a; }; };
+  const { page, close } = await open({}, { url: SOCIAL, setup: PLAYER });
+  const files = Object.entries(JSON.parse(readFileSync(new URL('../voices/guide/lines.json', import.meta.url), 'utf8'))), name = file => files.find(([, f]) => 'voices/guide/' + f === file)?.[0];
+  if (files.some(([sentence]) => sentence === '第一步，收線。')) {
+    await page.click('.listen[data-read=todo]'); await page.waitForFunction(() => window.played.length === 10, null, { timeout: 8000 });
+    const played = await page.evaluate(() => window.played), waits = Object.fromEntries(played.map(([file, at], i) => [name(file), i ? at - played[i - 1][1] : 0]));
+    assert.ok(waits['第一步，收線。'] >= 240, 'a pause before a step'); assert.ok(waits['把聲啱、個樣啱，都可以收線。'] < 200, 'no pause inside a step');
+  }
+  await close();
+  const silent = await open({}, { url: SOCIAL, setup: () => { window.Audio = function () { return { pause() {}, async play() { throw new Error('no file'); } }; }; Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [], addEventListener() {}, cancel() {}, speak() {} } }); } });
+  assert.equal(await silent.page.locator('#vmsg').isVisible(), false); await silent.page.click('.listen[data-read=all]'); await silent.page.waitForSelector('#vmsg:visible');
+  assert.deepEqual(await silent.page.evaluate(() => [document.querySelectorAll('.now').length, document.getElementById('stop').hidden]), [0, true]);
+  await silent.close();
 });
 
 test('social engineering page: the door closes before he pushes against it, and the AI label comes after the reveal', async () => {

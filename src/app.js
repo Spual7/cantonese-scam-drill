@@ -11,7 +11,6 @@ const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 const breaks = s => esc(s).replaceAll('|', '<wbr>');
 // `stays` marks English that Hong Kong people say in Cantonese too, so it still shows when English is off.
 const two = t => `<span lang="zh-HK">${breaks(t.yue)}</span> <span lang="en"${t.stays ? ' class="stays"' : ''}>${esc(t.en)}</span>`;
-const sentences = s => s.match(/(?:「[^」]*」|[^。！？「])+[。！？]?/g) ?? [s];                // a quote stays in one piece
 // The caller's line, cut into sentences, so the one being spoken can light up
 const spoken = t => `<span lang="zh-HK">${sentences(t.yue).map(s => `<span class="s">${breaks(s)}</span>`).join('')}</span> <span lang="en">${esc(t.en)}</span>`;
 
@@ -58,23 +57,9 @@ const costumeAt = i => turns().slice(0, i + 1).reduce((now, t) => t.costume ?? n
 const taken = i => !call().genuine && S.picks[i] === 'goes-along' && i < S.cut;       // did the scammer get this?
 const canHear = () => opts.voice && Boolean(findVoice() || VOICES[call().id]);
 
-// ---------- Voice: a recording if there is one, or else a real Hong Kong voice. Never a Mandarin one. ----------
-const synth = window.speechSynthesis;
+// ---------- Voice: the parts that only the calls need. The rest is in voice.js. ----------
 const isMan = i => ['family', 'officer'].includes(costumeAt(i));                    // these two callers are men
-const has = names => v => names.test(`${v.name} ${v.voiceURI}`);                    // a Chinese iPhone shows the name in Chinese, but not the URI
-const manly = has(/wanlung|danny|aasing/i);                                         // men's voices on Edge, Windows and Apple devices
-// A computer's old built-in voice sounds like a robot, so look for a newer woman's voice first
-const NEWER = [has(/natural|premium/i), has(/enhanced|google/i)];
-const age = v => { const i = NEWER.findIndex(newer => newer(v)); return i < 0 ? NEWER.length : i; };
-let onlineFails = false;                                                            // some newer voices need the internet
-function findVoice(man = false) {
-  const all = synth?.getVoices().filter(v => /^(zh[-_]HK|yue)/i.test(v.lang)) ?? [];
-  const ready = all.filter(v => v.localService || navigator.onLine && !onlineFails);
-  const women = ready.filter(v => !manly(v)).sort((a, b) => age(a) - age(b));
-  return (man && ready.find(manly)) || women[0] || ready[0];
-}
-let voicesLoaded = false, said = 0;
-const player = new Audio(), ahead = new Audio();                                   // one player only: an iPhone lets it play on after the first tap. The other one loads the next file.
+let voicesLoaded = false;
 setTimeout(() => { voicesLoaded = true; showOptions(); }, 2500);                    // some browsers load voices late
 synth?.addEventListener?.('voiceschanged', () => showOptions());
 
@@ -103,56 +88,13 @@ function guessTimes(line, length) {
   const parts = sentences(line).map(s => s.length), total = parts.reduce((a, b) => a + b);
   return parts.map((_, i) => length * parts.slice(0, i).reduce((a, b) => a + b, 0) / total);
 }
-function hush() { said++; synth?.cancel(); player.onplaying = player.onended = player.onerror = null; player.pause(); talking(false); }
-// Plays recordings one after another. If one of them can't play, orElse takes over.
-// each(i) is called when sentence i starts, so that a drawing can change at the right word. then() is called after the last one. live: the caller's line, with its words and mouth.
-function playClips(files, orElse, { speed = 1, live, each, then } = {}) {
-  hush();
-  const me = said, fail = () => { if (me === said) orElse(); };
-  const next = i => {
-    if (me !== said) return;
-    if (!files[i]) { talking(false); return then?.(); }
-    player.src = `voices/${files[i]}`; player.playbackRate = speed;
-    if (files[i + 1]) { ahead.preload = 'auto'; ahead.src = `voices/${files[i + 1]}`; }
-    player.onplaying = () => { if (me !== said) return; each?.(i); if (live) follow(live.starts ?? guessTimes(live.line, player.duration), me); };
-    player.onended = () => next(i + 1); player.onerror = fail;
-    player.play().catch(fail);
-  };
-  next(0);
-}
-function speak(text, options = {}) {
-  const { rate = .9, man = false, live = false, device = false, each } = options;
-  let { pitch = 1 } = options;
-  // One sentence at a time: some browser voices cut off long speech
-  const parts = sentences(text.replaceAll('|', '').replace(/18222/g, '一八二二二').replace(/999/g, '九九九')).map(s => s.trim());
-  const clips = live || device ? [] : parts.map(part => VOICES.guide?.[part]), gap = clips.findIndex(file => !file), ready = gap < 0 ? clips.length : gap;
-  if (opts.voice && ready) {
-    // From the first sentence without a recording, the device's own voice goes on
-    const rest = ready < parts.length ? () => speak(parts.slice(ready).join(''), { ...options, each: i => each?.(i + ready) }) : undefined;
-    playClips(clips.slice(0, ready).map(file => `guide/${file}`), () => speak(text, { ...options, device: true }), { each, then: rest });
-    if (rest && synth) synth.speak(Object.assign(new SpeechSynthesisUtterance(' '), { volume: 0 }));   // an iPhone lets its voice speak later only if it was used during a tap
-    return;
-  }
-  hush();
-  const me = said, voice = opts.voice && findVoice(man);
-  if (!voice) return;
-  if (manly(voice)) pitch = Math.max(pitch, .9);                                    // already a low voice
-  parts.forEach((part, i) => {
-    const u = new SpeechSynthesisUtterance(part);
-    Object.assign(u, { voice, lang: voice.lang, pitch, rate });
-    u.onstart = () => { if (me !== said) return; each?.(i); if (live) talking(true, i); };
-    u.onend = () => me === said && i === parts.length - 1 && talking(false);
-    // An online voice that can't be reached: say it again with the device's own voice
-    if (!voice.localService) u.onerror = e => { if (me === said && /network|voice|synthesis/.test(e.error)) { onlineFails = true; speak(text, options); } };
-    synth.speak(u);
-  });
-}
 function speakLine(slower) {
   const t = turns()[S.turn], key = `${S.turn + 1}${doubted(S.turn) ? '-doubted' : ''}.`;
   const recording = VOICES[call().id]?.find(file => file.startsWith(key));
   const computer = () => speak(lineAt(S.turn).yue, { ...t.voice, rate: (t.voice?.rate ?? .9) * (slower ? .78 : 1), man: isMan(S.turn), live: true });
   if (!opts.voice || !recording) return computer();
-  playClips([`${call().id}/${recording}`], computer, { speed: slower ? .85 : 1, live: { line: lineAt(S.turn).yue.replaceAll('|', ''), starts: TIMES[call().id]?.[key.slice(0, -1)] } });
+  const starts = () => TIMES[call().id]?.[key.slice(0, -1)] ?? guessTimes(lineAt(S.turn).yue.replaceAll('|', ''), player.duration);
+  playClips([`${call().id}/${recording}`], computer, { speed: slower ? .85 : 1, playing: me => follow(starts(), me) });
 }
 
 // ---------- Ringtone: made in the browser, so there is no sound file ----------

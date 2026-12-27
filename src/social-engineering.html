@@ -17,6 +17,15 @@ main h2 { font-size: clamp(27px, 3.1vw, 38px); line-height: 1.22; font-weight: 9
 main .scene { border-radius: 24px }
 .say-it { font-size: 22px; line-height: 1.4; font-weight: 700; text-wrap: balance } .say-it [lang=en] { font-size: 17px }
 
+/* The voice: one button for the whole page, one for each part, and one that stops it. What is being read lights up. */
+.head { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between } .head > :first-child { flex: 1 1 320px }
+.what .listen { margin-top: 22px; min-height: 68px; padding-inline: 26px } .what .listen svg { width: 32px; height: 32px } .what .listen .t { font-size: 24px } .what .listen [lang=en] { font-size: 18px } .what .listen + .hint { margin-top: 10px } .what .listen + .hint > [lang] { display: block }
+.head .listen { min-height: 54px; padding-inline: 18px; border-color: currentColor } .listen [lang], #stop [lang] { white-space: nowrap } .listen .t { text-align: left; justify-content: start }
+#vmsg { margin-top: 10px; font-weight: 700 } #stop { position: fixed; z-index: 5; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; min-height: 64px; padding: 8px 32px; border: 3px solid #fff; border-radius: 99px; background: var(--ink2); color: #fff; box-shadow: 0 6px 22px rgb(0 0 0 / .4) }
+#stop .t { font-size: 24px } #stop [lang=en] { color: inherit; font-size: 18px } [hidden] { display: none !important }
+.s { border-radius: 5px; transition: background .2s; -webkit-box-decoration-break: clone; box-decoration-break: clone } .s.now { --lit: var(--warn); background: var(--lit); color: var(--onwarn); box-shadow: 4px 0 var(--lit), -4px 0 var(--lit) } .you-lock .now { --lit: #fff }
+button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 button.now { outline-color: #fff }
+
 /* What it is: a door with bars, and a scammer who gets you to open it */
 .what { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(24px, 5vw, 72px); align-items: center; padding-top: 24px }
 .try { display: grid; gap: 14px; max-width: 700px } .try .hint { margin-bottom: -6px }
@@ -37,7 +46,7 @@ main .scene { border-radius: 24px }
 
 /* How he knows your name: four cards, and where each one came from */
 .knows { background: var(--field); color: var(--onfield); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 26px clamp(20px, 3vw, 40px) }
-.knows [lang=en] { color: inherit } .knows > .head { grid-column: 1 / -1 } .knows .lead { margin-top: 10px }
+.knows [lang=en] { color: inherit } .knows > .head { grid-column: 1 / -1 } .knows .listen { border-color: var(--onfield) } .knows .listen:hover { background: rgb(255 255 255 / .14) } .knows .lead { margin-top: 10px }
 .knows .scene { height: 100% }
 .facts2 { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 12px }
 .facts2 button { display: grid; align-content: center; min-height: 146px; padding: 12px 16px; border: 0; border-radius: 18px; background: #fff; color: var(--ink2); text-align: left; font-size: 22px; line-height: 1.3; font-weight: 700; transition: background .25s }
@@ -72,9 +81,10 @@ main .scene { border-radius: 24px }
 .srcs { padding-top: 0 } main > .srcs { padding-block: 6px 34px } .srcs .from { margin-top: 22px }
 
 @media (max-width: 759px) {
+  .try .hint > [lang] { display: block }
   .what, .knows, .word, .peeks, .three { grid-template-columns: minmax(0, 1fr) } .try, .peek, .word .scene { max-width: 560px } .knows .scene { height: 230px }
   main > section { padding-block: 34px } .what { padding-top: 8px; gap: 18px }
-  .ctl a { justify-content: center; min-height: 46px; padding: 3px 4px; font-size: 16px; line-height: 1.2; text-align: center } .ctl a [lang=en] { flex-basis: 100%; font-size: 14px }
+  .ctl { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 5px } .ctl :is(a, button) { padding-inline: 1px } .ctl [lang] { white-space: nowrap } .ctl a { justify-content: center; min-height: 46px; padding: 3px 4px; font-size: 16px; line-height: 1.2; text-align: center } .ctl a [lang=en] { flex-basis: 100%; font-size: 14px }
   .facts2 { gap: 9px } .facts2 button { min-height: 168px; padding: 10px 12px; font-size: 20px } .facts2 .from-where { font-size: 18px }
 }
 .big main > section, .big .about { zoom: 1.18 }
@@ -87,7 +97,7 @@ main .scene { border-radius: 24px }
     <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 3h4l2 5-2.5 1.7a11.5 11.5 0 0 0 5.8 5.8L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
     <span lang="zh-HK">防騙練習電話</span> <span lang="en">Cantonese scam drill</span>
   </a>
-  <div class="ctl"><a href="index.html"><span lang="zh-HK">去練習</span> <span lang="en">Practise</span></a><button id="big"></button><button id="english"></button></div>
+  <div class="ctl"><a href="index.html"><span lang="zh-HK">去練習</span> <span lang="en">Practise</span></a><button id="big"></button><button id="english"></button><button id="voice"></button></div>
 </header>
 
 <main>
@@ -95,6 +105,9 @@ main .scene { border-radius: 24px }
     <div>
       <h1><span lang="zh-HK">咩係社交工程？</span> <span lang="en">What is social engineering?</span></h1>
       <p class="lead"><span lang="zh-HK">即係呃人。騙徒嘅目標唔係電腦，係你。</span> <span lang="en">It means tricking people. The scammer’s target isn’t the computer. It’s you.</span></p>
+      <button class="b go listen" data-read="all"></button>
+      <p class="hint"><span lang="zh-HK">大約兩分鐘，圖會跟住郁。</span> <span lang="en">About two minutes. The pictures move along.</span></p>
+      <p id="vmsg" role="status" hidden><span lang="zh-HK">呢個瀏覽器讀唔到廣東話，請睇字。</span> <span lang="en">This browser can’t read Cantonese aloud. Please read the words.</span></p>
     </div>
     <div class="try" id="try" data-way="computer">
       <svg viewBox="0 0 400 270" class="scene dr" id="door" aria-hidden="true"></svg>
@@ -117,8 +130,9 @@ main .scene { border-radius: 24px }
 
   <section class="knows">
     <div class="head">
-      <h2><span lang="zh-HK">佢講得出你個名，唔代表佢係真</span> <span lang="en">Knowing your name doesn’t make him real</span></h2>
-      <p class="lead"><span lang="zh-HK">佢點解知咁多？逐張撳開睇吓。</span> <span lang="en">How does he know so much? Tap each card.</span></p>
+      <div><h2><span lang="zh-HK">佢講得出你個名，唔代表佢係真</span> <span lang="en">Knowing your name doesn’t make him real</span></h2>
+      <p class="lead"><span lang="zh-HK">佢點解知咁多？逐張撳開睇吓。</span> <span lang="en">How does he know so much? Tap each card.</span></p></div>
+      <button class="b listen" data-read="knows"></button>
     </div>
     <svg viewBox="0 0 320 290" preserveAspectRatio="xMidYMax meet" class="scene" id="caller" aria-hidden="true"></svg>
     <div class="facts2" id="facts">
@@ -136,8 +150,11 @@ main .scene { border-radius: 24px }
   </section>
 
   <section class="ai">
-    <h2><span lang="zh-HK">換把聲，換個樣，又係佢</span> <span lang="en">New voice, new face, same scammer</span></h2>
-    <p class="lead"><span lang="zh-HK">以前佢換件衫。而家有 AI，把聲、個樣、張相都扮到。</span> <span lang="en">He used to change his costume. Now AI can fake a voice, a face and a photo.</span></p>
+    <div class="head">
+      <div><h2><span lang="zh-HK">換把聲，換個樣，又係佢</span> <span lang="en">New voice, new face, same scammer</span></h2>
+      <p class="lead"><span lang="zh-HK">以前佢換件衫。而家有 AI，把聲、個樣、張相都扮到。</span> <span lang="en">He used to change his costume. Now AI can fake a voice, a face and a photo.</span></p></div>
+      <button class="b listen" data-read="ai"></button>
+    </div>
     <div class="peeks" id="peeks">
       <article class="peek" data-peek="voice">
         <h3><span lang="zh-HK">把聲</span> <span lang="en">The voice</span></h3>
@@ -162,7 +179,10 @@ main .scene { border-radius: 24px }
   </section>
 
   <section class="todo2">
-    <h2><span lang="zh-HK">唔使識分真假，做三步就得</span> <span lang="en">You don’t have to spot the fake. Just do three things.</span></h2>
+    <div class="head">
+      <h2><span lang="zh-HK">唔使識分真假，做三步就得</span> <span lang="en">You don’t have to spot the fake. Just do three things.</span></h2>
+      <button class="b listen" data-read="todo"></button>
+    </div>
     <ol class="three">
       <li><span><b><span lang="zh-HK">收線</span> <span lang="en">Hang up</span></b><small><span lang="zh-HK">把聲啱、個樣啱，都可以收線。真係屋企人，唔會嬲你。</span> <span lang="en">Even if the voice and the face are right. Your real family won’t mind.</span></small></span></li>
       <li><span><b><span lang="zh-HK">查證</span> <span lang="en" class="stays">Fact check</span></b><small><span lang="zh-HK">打返佢平時個號碼，問清楚先。</span> <span lang="en">Ring their usual number, and ask first.</span></small></span></li>
@@ -192,6 +212,9 @@ main .scene { border-radius: 24px }
     <a class="b c" href="index.html#toolbox"><span class="t"><span lang="zh-HK">騙徒工具箱</span> <span lang="en">The scammer’s toolbox</span></span></a></p>
 </footer>
 
+<button class="b" id="stop" hidden></button>
+
+<script type="application/json" id="data">/* build:data */</script>
 <script>/* build:js */</script>
 </body>
 </html>
