@@ -66,7 +66,7 @@
     {
       "step": "money",
       "tactic": "routine",
-      "caller": { "yue": "最後一步，你要轉|五千蚊嚟核實戶口。取消咗，我哋之後會|退返畀你。", "en": "Last step. Transfer $5,000 to verify your account. You’ll get it back after we cancel." },
+      "caller": { "yue": "最後一步，你要轉|五千蚊嚟核實戶口。取消咗，我哋之後會|退返畀你㗎喇。", "en": "Last step. Transfer $5,000 to verify your account. You’ll get it back after we cancel." },
       "gets": { "yue": "你啲錢", "en": "Your money" },
       "loss": "gone",
       "replies": [

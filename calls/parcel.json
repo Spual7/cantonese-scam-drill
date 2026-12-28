@@ -31,8 +31,8 @@
     {
       "step": "trust",
       "tactic": "authority",
-      "caller": { "yue": "應該係呀。不過入面|有違禁品，我幫你|轉駁去海關。", "en": "It should be. But it has banned items, so I’ll pass you to Customs." },
-      "callerIfDoubted": { "yue": "係用你個名寄嘅。入面有違禁品，我幫你|轉駁去海關。", "en": "It was sent in your name. It has banned items, so I’ll pass you to Customs." },
+      "caller": { "yue": "應該係呀。不過入邊|有違禁品，我幫你|轉駁去海關。", "en": "It should be. But it has banned items, so I’ll pass you to Customs." },
+      "callerIfDoubted": { "yue": "係用你個名寄嘅。入邊有違禁品，我幫你|轉駁去海關。", "en": "It was sent in your name. It has banned items, so I’ll pass you to Customs." },
       "gets": { "yue": "你信唔信佢", "en": "Your trust" },
       "loss": "trust",
       "replies": [
@@ -40,7 +40,7 @@
         { "type": "leaves", "yue": "我自己打去海關問。", "en": "I’ll ring Customs myself." }
       ],
       "lesson": {
-        "quote": { "yue": "入面有違禁品，我幫你轉駁去海關。", "en": "It has banned items, so I’ll pass you to Customs." },
+        "quote": { "yue": "入邊有違禁品，我幫你轉駁去海關。", "en": "It has banned items, so I’ll pass you to Customs." },
         "sign": { "yue": "嚇你，再轉駁去「官員」", "en": "A scare, then an “officer”" },
         "why": { "yue": "嗰個「官員」係佢同黨。", "en": "The “officer” is their partner." },
         "do": { "yue": "收線，自己搵官方電話打去問。", "en": "Hang up. Find the official number." }

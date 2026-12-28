@@ -29,15 +29,15 @@
     {
       "step": "trust",
       "tactic": "none",
-      "caller": { "yue": "唔該晒。如果改期，打返覆診卡上面|個電話就得。", "en": "Thank you. To change it, just ring the number on your appointment card." },
-      "callerIfDoubted": { "yue": "你問得啱。你收線先，打返覆診卡上面|個電話問就得。", "en": "Good question. Hang up first, then ring the number on your appointment card." },
+      "caller": { "yue": "唔該晒。如果改期，打返覆診卡上面|嘅電話就得。", "en": "Thank you. To change it, just ring the number on your appointment card." },
+      "callerIfDoubted": { "yue": "你問得啱。你收線先，打返覆診卡上面|嘅電話問就得。", "en": "Good question. Hang up first, then ring the number on your appointment card." },
       "gets": { "yue": "乜都冇問你攞", "en": "Nothing" },
       "replies": [
         { "type": "goes-along", "yue": "好，唔該你。", "en": "OK, thank you." },
         { "type": "leaves", "yue": "我打返張卡上面個電話問。", "en": "I’ll ring the number on my card." }
       ],
       "lesson": {
-        "quote": { "yue": "打返覆診卡上面個電話", "en": "ring the number on your appointment card" },
+        "quote": { "yue": "打返覆診卡上面嘅電話", "en": "ring the number on your appointment card" },
         "sign": { "yue": "唔怕你收線查證", "en": "Happy for you to hang up and check" },
         "why": { "yue": "真嘅唔怕你查，騙徒先驚你收線。", "en": "Real callers don’t mind. Scammers do." },
         "do": { "yue": "唔肯定，就打返你本身識嘅號碼。", "en": "Not sure? Ring the number you know." }

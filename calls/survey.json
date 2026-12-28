@@ -13,7 +13,7 @@
     {
       "step": "trust",
       "tactic": "gift",
-      "caller": { "yue": "你好，我哋做緊|長者生活問卷，答完有超市禮券送。", "en": "Hello, it’s a survey on older people’s lives. You get a supermarket voucher." },
+      "caller": { "yue": "你好，我哋做緊|長者生活問卷，答完有超市禮券送㗎。", "en": "Hello, it’s a survey on older people’s lives. You get a supermarket voucher." },
       "gets": { "yue": "你嘅時間", "en": "Your time" },
       "loss": "gone",
       "replies": [
@@ -21,7 +21,7 @@
         { "type": "doubts", "yue": "你係邊間機構？", "en": "Which organisation is this?" }
       ],
       "lesson": {
-        "quote": { "yue": "答完有超市禮券送。", "en": "You get a supermarket voucher." },
+        "quote": { "yue": "答完有超市禮券送㗎。", "en": "You get a supermarket voucher." },
         "sign": { "yue": "話有禮券送", "en": "They offered a gift" },
         "why": { "yue": "有禮物，你就會想傾落去。", "en": "A gift keeps you on the line." },
         "do": { "yue": "問清楚係邊間機構，或者直接收線。", "en": "Ask who they are, or hang up." }
@@ -30,8 +30,8 @@
     {
       "step": "details",
       "tactic": "routine",
-      "caller": { "yue": "請問你係咪|一個人住？", "en": "Do you live alone?" },
-      "callerIfDoubted": { "yue": "我哋係做調查嘅，好快㗎咋。請問你係咪|一個人住？", "en": "It’s only a survey, very quick. Do you live alone?" },
+      "caller": { "yue": "請問你係咪|一個人住呀？", "en": "Do you live alone?" },
+      "callerIfDoubted": { "yue": "我哋係做調查㗎，好快㗎咋。請問你係咪|一個人住？", "en": "It’s only a survey, very quick. Do you live alone?" },
       "gets": { "yue": "你係咪一個人住", "en": "If you live alone" },
       "loss": "knows",
       "replies": [
