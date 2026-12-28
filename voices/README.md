@@ -1,8 +1,12 @@
 # Recorded voices 真人錄音 · 電腦錄音
 
-**Who is speaking now?** The women callers and the voice that explains things are a ready-made computer voice: “Sulafat” from Google’s Gemini, made in [Google AI Studio](https://aistudio.google.com/generate-speech) in December 2026. It is not a copy of a real person. The men, the “grandson”, the customs officer and the “police officer”, still use the phone’s own Cantonese voice.
+**Who is speaking now?** Ready-made computer voices from Google’s Gemini, made in [Google AI Studio](https://aistudio.google.com/generate-speech) in December 2026. They are not copies of real people. 全部都係 Google Gemini 現成嘅電腦聲，唔係抄任何真人把聲。
 
-呢把女聲係 Google Gemini 現成嘅電腦聲「Sulafat」，唔係抄任何真人把聲。
+| Who 邊個 | Voice 聲音 |
+|---|---|
+| The voice that explains things, and the women callers 旁白同埋女來電者 | Sulafat |
+| The customs officer and the “police officer” 「海關」同「警察」 | Cruz |
+| The “grandson” 「孫仔」 | the phone’s own Cantonese voice 電話自己把聲 |
 
 ## How the files work
 
@@ -14,12 +18,14 @@ One folder for each call, one file for each line: `voices/parcel/2.mp3` is what 
 
 If a file is missing, the call uses the phone’s own Cantonese voice.
 
-## Make a new sentence in her voice
+## Make a new sentence in the same voice
 
-1. In [Google AI Studio](https://aistudio.google.com/generate-speech), choose **Create new dialog**, the model **Gemini 3.8 Flash TTS** and the voice **Sulafat**.
-2. Put this in the style box: “A native Hong Kong Cantonese speaker: a kind woman in her thirties, explaining things to an older person. Natural, warm, clear and patient. Everyday spoken Hong Kong Cantonese with correct tones, never Mandarin. Calm pace that older people can follow.”
+1. In [Google AI Studio](https://aistudio.google.com/generate-speech), choose **Create new dialog**, the model **Gemini 3.8 Flash TTS** and the voice from the table above.
+2. Put the style of that person in the style box:
+   - **Sulafat:** “A native Hong Kong Cantonese speaker: a kind woman in her thirties, explaining things to an older person. Natural, warm, clear and patient. Everyday spoken Hong Kong Cantonese with correct tones, never Mandarin. Calm pace that older people can follow.”
+   - **Cruz:** “A native Hong Kong man in his forties: a police officer talking on the phone. Calm, official and confident, like a real person on a call and not a newsreader. Everyday spoken Hong Kong Cantonese with correct tones, never Mandarin. Clear, at a normal speaking pace.”
 3. Write one sentence on each line with ` <long pause>` after it, and the whole list two or three times. Run it and download the file.
-4. Listen to every word. Keep the best version of each sentence as its own file, and add it to `lines.json`.
+4. Listen to every word. Keep the best version of each sentence as its own file. Sentences that explain something also go into `lines.json`.
 
 ## Lend your voice
 

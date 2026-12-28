@@ -33,7 +33,7 @@
       "tactic": "urgency",
       "voice": { "pitch": 0.7 },
       "caller": { "yue": "好消息！你嗰筆錢，|我哋幫你追返咗。|今日唔辦手續，|就當你放棄。", "en": "Good news! We got your money back. If you don’t claim it today, you lose it." },
-      "callerIfDoubted": { "yue": "如果我唔係警察，|點會知你啲事？你嗰筆錢，|我哋幫你追返咗。|今日唔辦手續，|就當你放棄。", "en": "If I weren’t the police, how would I know? We got your money back. If you don’t claim it today, you lose it." },
+      "callerIfDoubted": { "yue": "如果我唔係警察，|點會知你啲事呀？你嗰筆錢，|我哋幫你追返咗。|今日唔辦手續，|就當你放棄。", "en": "If I weren’t the police, how would I know? We got your money back. If you don’t claim it today, you lose it." },
       "gets": { "yue": "諗清楚嘅機會", "en": "Your chance to think" },
       "loss": "gone",
       "replies": [
@@ -71,7 +71,7 @@
       "tactic": "false-help",
       "voice": { "pitch": 0.7 },
       "caller": { "yue": "最後一步，你交咗|三千蚊保證金，我哋就|退返筆錢畀你。", "en": "Last step. Pay a $3,000 deposit, and we’ll send your money back." },
-      "callerIfDoubted": { "yue": "唔講都得。咁你交咗|三千蚊保證金，我哋就|退返筆錢畀你。", "en": "Fine, don’t tell me. Pay a $3,000 deposit, and we’ll send your money back." },
+      "callerIfDoubted": { "yue": "唔講都得嘅。咁你交咗|三千蚊保證金，我哋就|退返筆錢畀你。", "en": "Fine, don’t tell me. Pay a $3,000 deposit, and we’ll send your money back." },
       "gets": { "yue": "你啲錢", "en": "Your money" },
       "loss": "gone",
       "replies": [

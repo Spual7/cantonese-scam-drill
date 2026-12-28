@@ -36,7 +36,7 @@ The design follows other studies too: see [why it works this way](docs/RESEARCH.
 ## Help make it better
 
 - **You received a scam call?** Use the **Suggest a call** form under [Issues](https://github.com/Spual7/cantonese-scam-drill/issues/new/choose). No code needed.
-- **You have a voice?** The women callers have a [natural computer voice](voices/README.md). The men still use the phone’s own voice, until a man lends his. The [recording page](https://spual7.github.io/cantonese-scam-drill/record.html) does the rest.
+- **You have a voice?** Most callers have a [natural computer voice](voices/README.md). The “grandson” still uses the phone’s own voice, until a young man lends his. The [recording page](https://spual7.github.io/cantonese-scam-drill/record.html) does the rest.
 - **You write code?** Every call is one file in [`calls/`](calls). Copy `calls/survey.json`, write your call and run `npm run check`. It tells you in plain words what to fix.
 
 The full guide is in [CONTRIBUTING.md](CONTRIBUTING.md), and the rules that keep people safe are in [SAFETY.md](SAFETY.md).
