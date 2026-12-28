@@ -44,7 +44,7 @@ button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 butto
 .you-lock { display: flex; gap: 18px; align-items: center; justify-content: center; background: var(--warn); color: var(--onwarn) } main > .you-lock { padding-block: 26px }
 .you-lock svg { width: 58px; height: 58px } .you-lock p { font-size: clamp(25px, 2.8vw, 34px); font-weight: 900; line-height: 1.25; text-wrap: balance } .you-lock [lang=en] { color: inherit; font-size: 19px; font-weight: 700 }
 
-/* How he knows your name: four cards, and where each one came from */
+/* How they know your name: four cards, and where each one came from */
 .knows { background: var(--field); color: var(--onfield); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 26px clamp(20px, 3vw, 40px) }
 .knows [lang=en] { color: inherit } .knows > .head { grid-column: 1 / -1 } .knows .listen { border-color: var(--onfield) } .knows .listen:hover { background: rgb(255 255 255 / .14) } .knows .lead { margin-top: 10px }
 .knows .scene { height: 100% }
@@ -111,14 +111,14 @@ button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 butto
     </div>
     <div class="try" id="try" data-way="computer">
       <svg viewBox="0 0 400 270" class="scene dr" id="door" aria-hidden="true"></svg>
-      <p class="hint" id="ask"><span lang="zh-HK">佢點入嚟？撳吓睇吓。</span> <span lang="en">How does he get in? Tap to see.</span></p>
+      <p class="hint" id="ask"><span lang="zh-HK">佢點入嚟？撳吓睇吓。</span> <span lang="en">How does a scammer get in? Tap to see.</span></p>
       <div class="row" role="group" aria-labelledby="ask">
         <button class="b" data-way="computer" aria-pressed="true"><span class="t"><span lang="zh-HK">攻擊電腦</span> <span lang="en">Attack the computer</span></span></button>
         <button class="b" data-way="person" aria-pressed="false"><span class="t"><span lang="zh-HK">呃你開門</span> <span lang="en">Trick the person</span></span></button>
       </div>
       <div class="says" aria-live="polite">
         <p class="say-it on-computer"><span lang="zh-HK">好似撬門：有密碼、有防毒軟件，好難入。</span> <span lang="en">Like breaking in. Passwords and antivirus make it hard.</span></p>
-        <p class="say-it on-person"><span lang="zh-HK">佢扮速遞，笑住拍門，你就自己開門畀佢。</span> <span lang="en">He poses as a courier and knocks with a smile. You open the door yourself.</span></p>
+        <p class="say-it on-person"><span lang="zh-HK">佢扮速遞，笑住拍門，你就自己開門畀佢。</span> <span lang="en">A scammer poses as a courier and knocks with a smile. You open the door yourself.</span></p>
       </div>
     </div>
   </section>
@@ -130,8 +130,8 @@ button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 butto
 
   <section class="knows">
     <div class="head">
-      <div><h2><span lang="zh-HK">佢講得出你個名，唔代表佢係真</span> <span lang="en">Knowing your name doesn’t make him real</span></h2>
-      <p class="lead"><span lang="zh-HK">佢點解知咁多？逐張撳開睇吓。</span> <span lang="en">How does he know so much? Tap each card.</span></p></div>
+      <div><h2><span lang="zh-HK">佢講得出你個名，唔代表佢係真</span> <span lang="en">Knowing your name doesn’t make them real</span></h2>
+      <p class="lead"><span lang="zh-HK">佢點解知咁多？逐張撳開睇吓。</span> <span lang="en">How do they know so much? Tap each card.</span></p></div>
       <button class="b listen" data-read="knows"></button>
     </div>
     <svg viewBox="0 0 320 290" preserveAspectRatio="xMidYMax meet" class="scene" id="caller" aria-hidden="true"></svg>
@@ -152,7 +152,7 @@ button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 butto
   <section class="ai">
     <div class="head">
       <div><h2><span lang="zh-HK">換把聲，換個樣，又係佢</span> <span lang="en">New voice, new face, same scammer</span></h2>
-      <p class="lead"><span lang="zh-HK">以前佢換件衫。而家有 AI，把聲、個樣、張相都扮到。</span> <span lang="en">He used to change his costume. Now AI can fake a voice, a face and a photo.</span></p></div>
+      <p class="lead"><span lang="zh-HK">以前佢換件衫。而家有 AI，把聲、個樣、張相都扮到。</span> <span lang="en">It used to be a change of costume. Now AI can fake a voice, a face and a photo.</span></p></div>
       <button class="b listen" data-read="ai"></button>
     </div>
     <div class="peeks" id="peeks">

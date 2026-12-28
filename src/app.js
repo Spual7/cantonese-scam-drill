@@ -136,10 +136,10 @@ const SAY_IT = p('大聲講一次，下次自然識講。', 'Say it out loud now
 const AGAIN_LATER = p('三個月後，再練一次。', 'Practise again in three months.');
 const COSTUME_LINE = p('換件衫，又係佢。', 'New costume, same scammer.');
 const REAL_LINE = p('真嘅|唔怕你查證。', 'Real callers don’t mind.');
-const NOTHING_LEFT = p('越早收線，佢攞到嘅越少。', 'The sooner you hang up, the less he gets.');
+const NOTHING_LEFT = p('越早收線，佢攞到嘅越少。', 'The sooner you hang up, the less they get.');
 // What happened to each thing: if the scammer got it, and if you hung up in time
 const LOSS = {
-  knows: [p('佢知咗', 'He knows'), p('佢唔知', 'He doesn’t')],
+  knows: [p('佢知咗', 'They know'), p('佢唔知', 'They don’t')],
   trust: [p('信咗', 'Given'), p('冇信', 'Kept')],
   gone: [p('冇咗', 'Gone'), p('保住咗', 'Safe')]
 };
@@ -198,10 +198,10 @@ const VIEWS = {
     const { genuine } = call(), some = turns().some((t, i) => taken(i));
     return `<div class="unmask">${genuine ? `<span class="ava">${figure(costumeAt(0))}</span>`
         : `<button data-a="unmask" class="ava off" aria-label="再睇一次佢除衫 See the costume come off again">${figure(costumeAt(Math.max(0, S.picks.length - 1)))}</button>`}
-      <div>${h2(praise())}<p>${two(genuine ? REAL_LINE : S.picks.length ? COSTUME_LINE : p('你唔接，佢咩都攞唔到。', 'You didn’t answer, so he got nothing.'))}</p></div></div>` + (genuine
+      <div>${h2(praise())}<p>${two(genuine ? REAL_LINE : S.picks.length ? COSTUME_LINE : p('你唔接，佢咩都攞唔到。', 'You didn’t answer, so they got nothing.'))}</p></div></div>` + (genuine
       ? `<ol class="loot">${realRows().map(t => `<li class="wide">${ICON.tick}<span>${two(t)}</span></li>`).join('')}</ol>
         <p class="why">${two(call().afterwards)}</p>`
-      : `<p class="lh">${two(p('佢想知、想攞嘅嘢：', 'What he was after:'))}</p>
+      : `<p class="lh">${two(p('佢想知、想攞嘅嘢：', 'What they were after:'))}</p>
         <ol class="loot">${turns().map((t, i) => `<li class="${taken(i) ? 'got' : ''}" style="--i:${i}">${lootRow(i)}</li>`).join('')}</ol>`) +
       `<div class="end"><div id="earlier">${some ? button('rewind', p('如果早啲收線呢？', 'If I’d hung up sooner?'), 'c', ICON.again) : ''}</div>
       ${button('signs', genuine ? p('點樣分得出？', 'How can you tell?') : S.picks.length ? p('睇吓有咩警號', 'See the warning signs') : p('睇吓佢會講咩', 'See what they would say'), 'go')}</div>`;
@@ -272,7 +272,7 @@ function nextBeat(el) {
 }
 
 let ticking, dropping;
-// The wardrobe on the page: only the costume that he wears on the phone right now is missing from the rail
+// The wardrobe on the page: only the costume worn on the phone right now is missing from the rail
 const wardrobe = (costume, wait = 0) => { $('rail').style.setProperty('--wait', wait + 's'); for (const b of $('rail').children) b.classList.toggle('worn', b.dataset.costume === costume); };
 const lastCostume = () => costumeAt(Math.max(0, S.picks.length - 1));
 // First everything falls off, and then it hangs on the rail again

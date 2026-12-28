@@ -22,6 +22,7 @@ function thief() {
 }
 
 // ---------- Costumes: top (clothes), hat (anything on the head) and prop (in front) ----------
+// The hair goes with the voice: customer service, the courier, the survey caller and the clinic are women.
 // name: how the costume is labelled on the rail
 const COSTUMES = {
   family: {
@@ -32,12 +33,12 @@ const COSTUMES = {
   service: {
     name: { yue: '客服', en: 'Support' },
     top: `<path d="${TORSO}" fill="var(--blue2)"/><path d="M82 147l18 24-27 2zM118 147l-18 24 27 2z" fill="var(--paper)"/><rect x="116" y="184" width="42" height="22" rx="4" fill="var(--paper)"/><path d="M124 195h26" class="l thin"/>`,
-    hat: `<path d="M59 90C54 26 146 26 141 90" fill="none" stroke-width="9"/><rect x="47" y="78" width="19" height="32" rx="8" fill="var(--orange)"/><rect x="134" y="78" width="19" height="32" rx="8" fill="var(--orange)"/><path d="M145 110c-2 16-14 20-26 18" fill="none"/><circle cx="117" cy="128" r="5" fill="var(--ink2)"/>`
+    hat: `<path d="M57 138C34 14 166 14 143 138l-15-3C140 92 132 64 100 64S60 92 72 135z" fill="var(--ink2)"/><path d="M59 90C54 26 146 26 141 90" fill="none" stroke-width="9"/><rect x="47" y="78" width="19" height="32" rx="8" fill="var(--orange)"/><rect x="134" y="78" width="19" height="32" rx="8" fill="var(--orange)"/><path d="M145 110c-2 16-14 20-26 18" fill="none"/><circle cx="117" cy="128" r="5" fill="var(--ink2)"/>`
   },
   courier: {
     name: { yue: '速遞', en: 'Courier' },
     top: `<path d="${TORSO}" fill="var(--orange)"/><path d="M100 150v72M82 147l18 14 18-14" fill="none"/>`,
-    hat: `<path d="M62 76C60 28 140 28 138 76z" fill="var(--orange)"/><path d="M60 76c24-10 68-12 96 4-26 5-72 6-96 1z" fill="var(--ink2)"/>`,
+    hat: `<path d="M139 84c26 2 30 34 15 54-1-16-7-27-18-34zM61 74c-3 14-3 26 1 36l7-3c-2-12-1-22 3-32zM139 74c3 14 3 26-1 36l-7-3c2-12 1-22-3-32z" fill="var(--brown)"/><path d="M62 76C60 28 140 28 138 76z" fill="var(--orange)"/><path d="M60 76c24-10 68-12 96 4-26 5-72 6-96 1z" fill="var(--ink2)"/>`,
     prop: `<path d="M108 168h76v54h-76z" fill="var(--box)"/><path d="M138 168v16h16v-16" fill="var(--paper)"/>`
   },
   officer: {
