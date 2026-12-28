@@ -5,6 +5,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:   # the “Run workflow” button on the Actions page
+    inputs:
+      version:
+        description: To go back, type a saved version, such as v1.0. Leave it empty for the newest one.
+        type: string
 
 permissions:
   contents: read
@@ -21,6 +25,7 @@ jobs:
       # Each action is locked to an exact commit, so a changed tag can't change what runs here
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ inputs.version }}   # empty means the change that started this
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -31,7 +36,11 @@ jobs:
       - name: Check the calls, the tricks and the rules
         run: npm test
       - name: Click through every path
+        if: ${{ !inputs.version }}
         run: npm run test:screens
+      - name: Build the saved version, which was tested when it was new
+        if: ${{ inputs.version }}
+        run: npm run build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:

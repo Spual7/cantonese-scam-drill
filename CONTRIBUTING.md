@@ -70,6 +70,14 @@ The words are in `tricks/`, one file for each scene, and the drawings are in `sr
 
 Scams differ between communities, so please don't only translate these calls. Write new ones with people who speak the language and get those calls. Open an issue first, so we can plan it together.
 
+## Save a version, and go back to it
+
+For the owner. GitHub keeps every change, and a name such as `v1.0` marks a version that works well.
+
+- **Save one:** on the main page, open **Releases**, then **Draft a new release**. In **Choose a tag**, type the next name, such as `v1.1`, and press **Create new tag**. Then press **Publish release**.
+- **Go back to one:** open **Actions**, **Check and publish**, **Run workflow**. Type the name of the saved version and run it. The website shows it a few minutes later.
+- **After that, repair the newest version.** The next change to `main` puts the newest version online again.
+
 ## Licence
 
 By contributing you agree that your code is shared under [MIT](LICENSE), and your calls and guides under [CC BY 4.0](LICENSE-CONTENT.md).
