@@ -55,7 +55,7 @@ const from = groups => `<details class="from"><summary>${two({ yue: '資料來�
 const me = link(site.linkedin, '喺 LinkedIn 搵我', 'Find me on LinkedIn') + link(site.repo, '睇原始碼', 'See the code on GitHub');
 const fill = {
   '<!-- build:csp -->': csp(js, "'self'", true), '<!-- build:counted -->': counted,
-  '<!-- build:card -->': card('', '防騙練習電話 · Practise the scam call before the real one', '聽騙徒點講，揀你會點答，再學識佢哋技倆。A free practice call in Cantonese, with English under every line.'),
+  '<!-- build:card -->': card('', '防騙練習電話 · Practise the scam call before the real one', '聽騙徒點講，揀你會點答。手機、電腦都用得，唔使裝 App。Free practice calls in Cantonese, on a phone or a computer, with English under every line.'),
   '/* build:css */': css, '/* build:data */': data, '/* build:js */': js,
   '<!-- build:help -->': `<ol class="todo">\n      ${items(site.help)}\n    </ol>`,
   '<!-- build:sources -->': from([...tricks.map(t => [t.title, t.sources]), [{ yue: '已經中咗招', en: 'If it already happened' }, [...site.helpSources, tricks.find(t => t.id === 'remote').sources[0]]]]),

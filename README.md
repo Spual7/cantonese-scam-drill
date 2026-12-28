@@ -1,6 +1,6 @@
 # 防騙練習電話 · Cantonese scam drill
 
-Practise a scam phone call in Cantonese before a real one.
+Practise a scam phone call in Cantonese before a real one. It is free and runs in the browser of your phone or computer, with nothing to install.
 
 ![Three phone screens. A caller dressed as a customs officer asks for an ID number. Then the costume is off, and a list shows what the scammer took. Then a short scene shows that a one-time code is a key.](docs/images/screens.png)
 
@@ -8,7 +8,7 @@ Practise a scam phone call in Cantonese before a real one.
 
 The phone rings. You choose a reply, or hang up. When the call ends, it says that this was a practice scam call. Then the costume comes off, and you see what the caller got from you. Asking “Is it from my daughter?” already tells a stranger that you have a daughter.
 
-**中文簡介：** 呢個係廣東話防騙練習。你會接到扮嘅騙徒電話，揀你會點答，或者直接收線，再睇吓佢知咗啲咩、攞咗啲咩。唔收錢，亦唔會記低你嘅答案。收過騙徒電話？[話我哋知](CONTRIBUTING.md)，唔識寫程式都得。
+**中文簡介：** 呢個係廣東話防騙練習。你會接到扮嘅騙徒電話，揀你會點答，或者直接收線，再睇吓佢知咗啲咩、攞咗啲咩。手機、電腦都用得，唔使裝 App。唔收錢，亦唔會記低你嘅答案。收過騙徒電話？[話我哋知](CONTRIBUTING.md)，唔識寫程式都得。
 
 ## What is inside
 
