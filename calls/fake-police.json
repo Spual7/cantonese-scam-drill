@@ -1,0 +1,89 @@
+{
+  "$schema": "../schema/call.schema.json",
+  "id": "fake-police",
+  "order": 35,
+  "costume": "officer",
+  "title": { "yue": "假防騙警察", "en": "Fake anti-scam officer" },
+  "afterwards": { "yue": "佢唔係警察，亦唔識你。佢講嘅嘢都係假嘅。", "en": "He isn’t the police. He doesn’t know you. None of it was true." },
+  "madeFor": ["older adults", "families"],
+  "places": ["Hong Kong"],
+  "basedOn": { "type": "official-source", "note": "Hong Kong Police Anti-Deception Coordination Centre alerts: 3 February and 10 April 2026 (messages), 22 July 2022 (phone calls). HK01, 5 November 2026: calls that promise the money back", "link": "https://www.adcc.gov.hk/en-hk/alerts-detail/alerts-2018529858160259074.html" },
+  "trick": "leak",
+  "turns": [
+    {
+      "step": "trust",
+      "tactic": "authority",
+      "voice": { "pitch": 0.7 },
+      "caller": { "yue": "你好，我係警方|反詐騙中心嘅警員。我哋查到，你之前|畀人呃過錢。", "en": "Hello, I’m an officer from the police anti-scam centre. Our records show you lost money to a scam." },
+      "gets": { "yue": "你信唔信佢", "en": "Your trust" },
+      "loss": "trust",
+      "replies": [
+        { "type": "goes-along", "yue": "阿 Sir，咩事呀？", "en": "What is it, officer?" },
+        { "type": "doubts", "yue": "你點證明你係警察？", "en": "How do I know you’re the police?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "我哋查到，你之前畀人呃過錢。", "en": "Our records show you lost money to a scam." },
+        "sign": { "yue": "自稱警察，講得出你啲事", "en": "An “officer” who knows about you" },
+        "why": { "yue": "騙徒可能攞到你啲資料，再扮警察。", "en": "Scammers may get your details, then pose as the police." },
+        "do": { "yue": "收線，自己打 18222 問。", "en": "Hang up. Ring 18222 yourself." }
+      }
+    },
+    {
+      "step": "trust",
+      "tactic": "urgency",
+      "voice": { "pitch": 0.7 },
+      "caller": { "yue": "好消息！你嗰筆錢，|我哋幫你追返咗。|今日唔辦手續，|就當你放棄。", "en": "Good news! We got your money back. If you don’t claim it today, you lose it." },
+      "callerIfDoubted": { "yue": "如果我唔係警察，|點會知你啲事？你嗰筆錢，|我哋幫你追返咗。|今日唔辦手續，|就當你放棄。", "en": "If I weren’t the police, how would I know? We got your money back. If you don’t claim it today, you lose it." },
+      "gets": { "yue": "諗清楚嘅機會", "en": "Your chance to think" },
+      "loss": "gone",
+      "replies": [
+        { "type": "goes-along", "yue": "真係呀？要點做？", "en": "Really? What do I do?" },
+        { "type": "doubts", "yue": "點解咁急呀？", "en": "Why the rush?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "今日唔辦手續，就當你放棄。", "en": "If you don’t claim it today, you lose it." },
+        "sign": { "yue": "話幫你追返錢，催你今日搞掂", "en": "Money found, but only for today" },
+        "why": { "yue": "佢想你心急，冇時間諗清楚。", "en": "He rushes you, so you can’t think it through." },
+        "do": { "yue": "唔好信，問咗屋企人先。", "en": "Don’t believe it. Ask your family first." }
+      }
+    },
+    {
+      "step": "details",
+      "tactic": "routine",
+      "voice": { "pitch": 0.7 },
+      "caller": { "yue": "要過返筆錢畀你，|請講你個|網上銀行密碼。", "en": "To send your money back, we need your online banking password." },
+      "callerIfDoubted": { "yue": "因為好多人|等緊退款。要過返筆錢畀你，|請講你個|網上銀行密碼。", "en": "Many people are waiting for refunds. To send your money back, we need your online banking password." },
+      "gets": { "yue": "你個銀行密碼", "en": "Your bank password" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "好，我讀畀你聽。", "en": "OK, I’ll read it out." },
+        { "type": "doubts", "yue": "退錢點解要密碼？", "en": "Why does a refund need my password?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "請講你個網上銀行密碼。", "en": "We need your online banking password." },
+        "sign": { "yue": "要你個銀行密碼", "en": "They wanted your bank password" },
+        "why": { "yue": "真警察唔會問你攞密碼。", "en": "Real police never ask for your password." },
+        "do": { "yue": "無論邊個問，都唔好講。", "en": "Never tell anyone your password." }
+      }
+    },
+    {
+      "step": "money",
+      "tactic": "false-help",
+      "voice": { "pitch": 0.7 },
+      "caller": { "yue": "最後一步，你交咗|三千蚊保證金，我哋就|退返筆錢畀你。", "en": "Last step. Pay a $3,000 deposit, and we’ll send your money back." },
+      "callerIfDoubted": { "yue": "唔講都得。咁你交咗|三千蚊保證金，我哋就|退返筆錢畀你。", "en": "Fine, don’t tell me. Pay a $3,000 deposit, and we’ll send your money back." },
+      "gets": { "yue": "你啲錢", "en": "Your money" },
+      "loss": "gone",
+      "replies": [
+        { "type": "goes-along", "yue": "點樣交呀？", "en": "How do I pay?" },
+        { "type": "leaves", "yue": "我自己打 18222 問。", "en": "I’ll ring 18222 myself." }
+      ],
+      "lesson": {
+        "quote": { "yue": "你交咗三千蚊保證金，我哋就退返筆錢畀你。", "en": "Pay a $3,000 deposit, and we’ll send your money back." },
+        "sign": { "yue": "要你先轉錢，話會退返", "en": "Pay first, to get money back" },
+        "why": { "yue": "真警察唔會叫你轉錢。反詐騙中心只會約你去警署。", "en": "Police never ask for transfers. They meet you at a station." },
+        "do": { "yue": "收線，打 18222。", "en": "Hang up and ring 18222." }
+      }
+    }
+  ]
+}

@@ -14,7 +14,7 @@ The phone rings. You choose a reply, or hang up. When the call ends, it says tha
 
 | Part | What it does |
 | --- | --- |
-| Five calls | Four scams, and one real caller. People also need to practise trusting the right call. |
+| Six calls | Five scams, and one real caller. People also need to practise trusting the right call. |
 | 隨機來電 Surprise call | Rings without saying which call it is, or whether it is real |
 | 騙徒衣櫃 The scammer’s wardrobe | Officer, courier, grandson: a new costume, but the same scammer every time |
 | 佢想知、想攞嘅嘢 What he was after | Shows what the caller learned and took, and which words gave it away. Then you can hang up one step earlier. Every row is read aloud and lights up, for people who hear better than they see. |
@@ -36,7 +36,7 @@ The design follows other studies too: see [why it works this way](docs/RESEARCH.
 ## Help make it better
 
 - **You received a scam call?** Use the **Suggest a call** form under [Issues](https://github.com/Spual7/cantonese-scam-drill/issues/new/choose). No code needed.
-- **You have a voice?** The women callers have a [natural computer voice](voices/README.md). The two men still use the phone’s own voice, until a man lends his. The [recording page](https://spual7.github.io/cantonese-scam-drill/record.html) does the rest.
+- **You have a voice?** The women callers have a [natural computer voice](voices/README.md). The men still use the phone’s own voice, until a man lends his. The [recording page](https://spual7.github.io/cantonese-scam-drill/record.html) does the rest.
 - **You write code?** Every call is one file in [`calls/`](calls). Copy `calls/survey.json`, write your call and run `npm run check`. It tells you in plain words what to fix.
 
 The full guide is in [CONTRIBUTING.md](CONTRIBUTING.md), and the rules that keep people safe are in [SAFETY.md](SAFETY.md).

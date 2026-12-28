@@ -437,9 +437,10 @@ for (const name of ['voice', 'english', 'big']) $(name).addEventListener('click'
 const steps = list => list.map(([name, how]) => `<li><span><b>${two(name)}</b><small>${two(how)}</small></span></li>`).join('');
 document.body.insertAdjacentHTML('afterbegin', DEFS);
 $('them').innerHTML = steps(THEM); $('mine').innerHTML = steps(YOU);
-// One hanger for each costume that a call uses
-const worn = new Map();
-CALLS.forEach((c, i) => c.genuine || [c.costume, ...c.turns.map(t => t.costume)].filter(Boolean).forEach(name => worn.has(name) || worn.set(name, i)));
+// One hanger for each costume. It opens the first call that starts in that costume, or else the first call that uses it.
+const worn = new Map(), hang = (name, i) => { if (name && !worn.has(name)) worn.set(name, i); };
+CALLS.forEach((c, i) => c.genuine || hang(c.costume, i));
+CALLS.forEach((c, i) => c.genuine || c.turns.forEach(t => hang(t.costume, i)));
 $('rail').innerHTML = [...worn].map(([name, i]) => `<button data-a="pick-${i}" data-costume="${name}">${figure(name, { worn: false })}<span>${two(COSTUMES[name].name)}</span></button>`).join('');
 $('box').innerHTML = TRICKS.map(t => `<article><h3>${two(t.title)}</h3>${trickBox(t)}</article>`).join('');
 showOptions();
