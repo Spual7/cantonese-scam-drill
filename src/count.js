@@ -20,8 +20,9 @@ const count = (() => {
 // Works too if the page is already open
 addEventListener('hashchange', () => { if (location.hash === '#toggle-goatcounter') location.reload(); });
 // A visit: which page, and which website the person came from. A tab in the background waits until someone looks at it.
+// A link in a post can end with a label, such as ?ref=threads-police, to show which post it was in. Nothing else in the address is sent.
 (function visit() {
   if (document.hidden) return document.addEventListener('visibilitychange', visit, { once: true });
-  const from = document.referrer;
-  count(location.pathname.replace(/index\.html$/, ''), { t: document.title, ...(from && !from.startsWith(location.origin) ? { r: from } : {}) });
+  const from = document.referrer, [, label] = location.search.match(/[?&]ref=([\w-]{1,40})(?:&|$)/) || [];
+  count(location.pathname.replace(/index\.html$/, ''), { t: document.title, ...(from && !from.startsWith(location.origin) ? { r: from } : {}), ...(label ? { q: `ref=${label}` } : {}) });
 })();
