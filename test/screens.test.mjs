@@ -460,6 +460,16 @@ counting('the page about social engineering is counted under its own name, and c
   await close();
 });
 
+counting('a label on a shared link shows which post it was in, and nothing else in the address is sent', async () => {
+  const { told, heard, go, close } = await visit(HOME + '?ref=threads-police&fbclid=abc123', { from: 'https://l.threads.com/' });
+  assert.deepEqual(await heard(1), [{ p: new URL(HOME).pathname, t: '防騙練習電話 Cantonese scam drill', r: 'https://l.threads.com/', q: 'ref=threads-police' }]);
+  for (const other of ['?ref=', '?ref=two%20words', '?ref=%3Cb%3E', `?ref=${'a'.repeat(41)}`, '?xref=threads', '?fbclid=abc123']) {
+    told.length = 0; await go(HOME + other); assert.equal((await heard(1))[0].q, undefined, other);
+  }
+  told.length = 0; await go(HOME + 'social-engineering.html?fbclid=abc123&ref=LinkedIn_1'); assert.equal((await heard(1))[0].q, 'ref=LinkedIn_1');
+  await close();
+});
+
 counting('people can leave themselves out, and come back', async () => {
   const { page, told, heard, popups, go, close } = await visit(HOME + '#toggle-goatcounter');
   assert.equal(popups.length, 1); assert.match(popups[0], /not counted any more/);
