@@ -5,9 +5,14 @@
   "costume": "survey",
   "title": { "yue": "長者問卷", "en": "The survey" },
   "afterwards": { "yue": "冇禮券，呢份問卷係假嘅。", "en": "There is no voucher. The survey was fake." },
-  "madeFor": ["older adults"],
+  "madeFor": [
+    "older adults"
+  ],
   "places": ["Hong Kong"],
   "basedOn": { "type": "first-hand", "note": "Written from survey calls the author has received" },
+  "news": [
+    { "date": "2026-01-12", "source": {"yue": "警方反詐騙協調中心", "en": "Police Anti-Deception Coordination Centre"}, "headline": {"yue": "有人扮統計員，上門問資料", "en": "Fake census staff came to the door"}, "story": {"yue": "佢着制服，有假證件，仲話要睇身份證。真嘅統計員，唔使你講身份證號碼。", "en": "They had a uniform and a fake pass, and asked for ID cards. Real census staff don’t need your ID number."}, "link": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-2010566817804283906.html"}
+  ],
   "trick": "code",
   "turns": [
     {

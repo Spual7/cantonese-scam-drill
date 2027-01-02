@@ -8,6 +8,9 @@
   "madeFor": ["everyone", "families"],
   "places": ["Hong Kong"],
   "basedOn": { "type": "official-source", "note": "Hong Kong Police Anti-Deception Coordination Centre alert, 6 October 2026: fake airline staff ring the day before the flight. One traveller lost HK$1.36 million", "link": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-2107380001847996418.html" },
+  "news": [
+    { "date": "2026-10-06", "source": {"yue": "警方反詐騙協調中心", "en": "Police Anti-Deception Coordination Centre"}, "headline": {"yue": "去旅行前一日，冇咗一百三十六萬", "en": "A day before the trip, HK$1.36 million gone"}, "story": {"yue": "假航空公司話航班取消，會賠錢。佢登入咗個假網站，再轉咗幾次錢。", "en": "A fake airline said the flight was cancelled and offered money. The victim used a fake website and made transfers."}, "link": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-2107380001847996418.html"}
+  ],
   "trick": "link",
   "turns": [
     {

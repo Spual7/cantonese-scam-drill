@@ -9,9 +9,9 @@ Everyone has one voice of their own, so nobody in the calls sounds like the voic
 | The voice that explains things 旁白 | Sulafat |
 | “Grandson” 「孫仔」 | Puck |
 | Customer service 客服 | Enya, 3% lower |
-| Furniture shop 傢俬店 | Achird |
+| Furniture shop 傢俬店 | Achird, 6% lower |
 | “Bank” 「銀行職員」 | Charon |
-| Airline 航空公司 | Callirrhoe, 7.5% higher |
+| Airline 航空公司 | Callirrhoe, 7% higher |
 | Courier company 速遞公司 | Kore, 8% lower |
 | “Customs officer” and “police officer” 「海關」同「警察」 | Cruz |
 | Survey caller 訪問員 | Leda, 4% higher |
@@ -47,7 +47,7 @@ If a file is missing, the call uses the phone’s own Cantonese voice.
 
 3. Write one sentence on each line with ` <long pause>` after it, and the whole list two or three times. Run it and download the file. Keep it under three minutes, because a voice can slowly change in a long recording.
 4. Listen to every word. These voices sometimes swap a word (入面 becomes 裏面) or say one wrongly (差館 becomes 茶館; writing 猜館 fixes it). Keep the best version of each sentence as its own file. Sentences that explain something also go into `lines.json`.
-5. For the four voices that were moved a little up or down, do the same. For 3% lower: `ffmpeg -i in.wav -af asetrate=24000*0.97,aresample=24000 out.wav`
+5. For the five voices that were moved a little up or down, do the same. For 3% lower: `ffmpeg -i in.wav -af asetrate=24000*0.97,aresample=24000 out.wav`
 
 ## Lend your voice
 

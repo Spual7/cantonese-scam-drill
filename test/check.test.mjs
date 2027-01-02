@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { allLinks, verdict } from '../scripts/links.mjs';
 import { checkCall, checkTrick, loadCalls, loadTricks } from '../scripts/check.mjs';
 
 const { calls, problems } = loadCalls(), { tricks, problems: trickProblems } = loadTricks();
@@ -37,6 +38,14 @@ test('there is at least one call for each step', () => {
   assert.deepEqual([...steps].sort(), ['details', 'money', 'trust']);
 });
 
+test('the weekly link check knows a page that is gone from a website that only blocks robots', () => {
+  const page = 'https://news.example.hk/2026/story.html';
+  for (const [status, to, result] of [[200, page, 'ok'], [404, page, 'gone'], [410, page, 'gone'], [200, 'https://news.example.hk/', 'gone'], [200, 'https://news.example.hk/zh-hk/index.html', 'gone'], [403, page, 'unsure'], [503, page, 'unsure']])
+    assert.equal(verdict({ status, from: page, to }), result, `${status} ${to}`);
+  const links = allLinks(); for (const call of calls) for (const { link, gone } of call.news ?? []) assert.equal(links.has(link), !gone || links.has(link), link);
+  assert.ok(links.size > 20);
+});
+
 const BAD = {
   'a web link': [c => { c.turns[0].caller.en = 'You get a gift voucher. See www.example.com'; }, /web address/],
   'a phone number': [c => { c.turns[0].replies[0].en = 'Ring me on 9123 4567'; }, /long number/],
@@ -49,6 +58,9 @@ const BAD = {
   'a call that goes on after asking for money': [c => { c.turns[1].step = 'money'; }, /must end here/],
   'a doubt with no answer': [c => { delete c.turns[1].callerIfDoubted; }, /callerIfDoubted/],
   'a last turn with no way out': [c => { c.turns.at(-1).replies[1].type = 'doubts'; }, /must be "leaves"/],
+  'a scam call with no real case': [c => { delete c.news; }, /add "news"/],
+  'news from the future': [c => { c.news[0].date = '2099-01-01'; }, /not a day in the past/],
+  'a day that does not exist': [c => { c.news[0].date = '2026-02-31'; }, /not a day in the past/],
   'a missing translation': [c => { delete c.turns[0].caller.en; }, /"en" is missing/],
   'a spelling mistake in a field': [c => { c.turns[0].tactics = 'gift'; }, /not a field we use/],
   'an unknown tactic': [c => { c.turns[0].tactic = 'magic'; }, /not one of/],

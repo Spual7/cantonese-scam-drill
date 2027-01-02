@@ -11,6 +11,7 @@ const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 // `|` marks a good place to start a new line.
 const breaks = s => tied(esc(s)).replaceAll('|', '<wbr>');
 // `stays` marks English that Hong Kong people say in Cantonese too, so it still shows when English is off.
+const day = (date, [y, m, d] = date.split('-').map(Number)) => p(`${y}年${m}月${d}日`, `${d} ${'January February March April May June July August September October November December'.split(' ')[m - 1]} ${y}`);
 const two = t => `<span lang="zh-HK">${breaks(t.yue)}</span> <span lang="en"${t.stays ? ' class="stays"' : ''}>${esc(t.en)}</span>`;
 // The caller's line, cut into sentences, so the one being spoken can light up
 const spoken = t => `<span lang="zh-HK">${sentences(t.yue).map(s => `<span class="s">${breaks(s)}</span>`).join('')}</span> <span lang="en">${esc(t.en)}</span>`;
@@ -58,8 +59,8 @@ const canHear = () => opts.voice && Boolean(findVoice() || VOICES[call().id]);
 
 // ---------- Voice: the parts that only the calls need. The rest is in voice.js. ----------
 const isMan = i => ['family', 'officer', 'shop', 'banker'].includes(costumeAt(i));   // these callers are men
-let voicesLoaded = false;
-setTimeout(() => { voicesLoaded = true; showOptions(); }, 2500);                    // some browsers load voices late
+let unsaid = false;                                                                // something had no recording, and the device has no Hong Kong voice
+function voiceless() { unsaid = true; showOptions(); }
 synth?.addEventListener?.('voiceschanged', () => showOptions());
 
 // The row of the list that is being read aloud. With big text it may be below the window, so bring it in, unless the person has moved on to another part of the page.
@@ -161,10 +162,12 @@ const realRows = () => [p('冇問你攞資料，冇叫你畀錢', 'They asked fo
 // People who have finished can say what they think. The words say where the link goes, because this page teaches people to check links.
 const ASK = SITE.feedback ? `<a class="survey-link" href="${SITE.feedback}" target="_blank" rel="noopener">${two(p('畀意見（Google 問卷）', 'Give feedback (Google Form)'))}</a>` : '';
 
+const done = new Set();                                                               // which calls were practised on this visit. Gone when the page closes.
+const another = () => S.surprise ? button('surprise', p('再嚟一個隨機來電', 'Another surprise call'), 'go') : button('home', p('揀另一個練習', 'Choose another call'), 'go');
 const VIEWS = {
   home: () => h2(p('揀一個練習', 'Choose a call')) + '<div class="cards">' +
     `<button class="card surprise" data-a="surprise"><span class="ava">${ICON.unknown}</span><span class="stack">${two(p('隨機來電', 'Surprise call'))}</span></button>` +
-    CALLS.map((c, i) => `<button class="card two" data-a="pick-${i}"><span class="ava">${figure(c.costume)}</span><span class="stack">${two(c.title)}</span></button>`).join('') +
+    CALLS.map((c, i) => `<button class="card two" data-a="pick-${i}"><span class="ava">${figure(c.costume)}</span><span class="stack">${two(c.title)}</span>${done.has(i) ? `<span class="did">${ICON.tick}<span class="hid">${two(p('練咗', 'Done'))}</span></span>` : ''}</button>`).join('') +
     `<button class="card tool-card" data-a="tools"><span class="ava">${ICON.box}</span><span class="stack">${two(p('騙徒工具箱', 'The scammer’s toolbox'))}</span></button></div>`,
 
   // It says "practice", so nobody is frightened. It doesn't say "scam", so nobody is on guard. The call says that when it ends.
@@ -216,10 +219,11 @@ const VIEWS = {
       <p class="why"><b>${two(p('點解？', 'Why?'))}</b>${two(lesson.why)}</p>
       <p class="do"><b>${two(p('點做？', 'What to do'))}</b>${two(lesson.do)}</p>
       <div class="end row nav"><button data-a="back" class="b" aria-label="返去上一個 Back">${ICON.back}</button>${
-        button('next', S.card < all.length - 1 ? p('下一個', 'Next') : p('記住三步', 'See the 3 steps'), 'go')}</div>`;
+        button('next', S.card < all.length - 1 ? p('下一個', 'Next') : call().genuine ? p('記住', 'Remember') : p('記住三步', 'See the 3 steps'), 'go')}</div>`;
   },
 
-  rule: () => h2(p('記住：停、查、問', 'Remember: stop, check, ask')) +
+  rule: () => call().genuine ? h2(REAL_LINE) + `<ol class="rule">${YOU.slice(1).map(([name, how]) => `<li><span><b>${two(name)}</b><small>${two(how)}</small></span></li>`).join('')}</ol>
+    <div class="end">${button('share', p('傳畀屋企人練', 'Send it to your family'))}${another()}${ASK}</div>` : h2(p('記住：停、查、問', 'Remember: stop, check, ask')) +
     `<ol class="rule">${YOU.map(([name, how]) => `<li><span><b>${two(name)}</b><small>${two(how)}</small></span></li>`).join('')}</ol>
     <p class="talk">${two(p('同屋企人傾吓：你幾時開始覺得唔妥？', 'Talk it over: when did it first feel wrong?'))}</p>
     <div class="end">${button('line', p('揀句說話收線', 'Choose how you’ll hang up'), 'go')}</div>`,
@@ -230,7 +234,14 @@ const VIEWS = {
     <p class="why" id="said" aria-live="polite">${S.line < 0 ? '' : two(SAY_IT)}</p>
     <p class="hint later">${two(AGAIN_LATER)}</p>
     <div class="end"><div class="row">${button('again', canHear() ? p('再練，淨係聽', 'Again, just listen') : p('再練一次', 'Try again'))}${call().trick ? button('how', p('佢點做到？', 'How they did it')) : button('tools', p('騙徒工具箱', 'The toolbox'))}</div>
-      ${S.surprise ? button('surprise', p('再嚟一個隨機來電', 'Another surprise call'), 'go') : button('home', p('揀另一個練習', 'Choose another call'), 'go')}${ASK}</div>`,
+      ${call().news ? button('news', p('真人真事：睇新聞', 'True story: see the news'), 'go') : another() + ASK}</div>`,
+
+  // The last screen: a real case like this call. The story is told here, so nothing is lost on the day the newspaper takes its page away.
+  news: () => h2(p('真人真事', 'A true story')) + call().news.slice(0, 1).map(n => `<article class="news">
+      <p class="when">${two(day(n.date))}<span class="from-who">${two(n.source)}</span></p>
+      <h3>${two(n.headline)}</h3><p class="why">${two(n.story)}</p>${n.gone && !n.saved ? '' : `
+      <a class="b" href="${esc(n.gone ? n.saved : n.link)}" target="_blank" rel="noopener"><span class="t">${two(p('睇原文', 'Read the full story'))}<small>${esc(new URL(n.gone ? n.saved : n.link).hostname)}</small></span></a>`}</article>`).join('') +
+    `<div class="end">${button('share', p('傳畀屋企人練', 'Send it to your family'))}${another()}${ASK}</div>`,
 
   tools: () => h2(p('騙徒工具箱', 'The scammer’s toolbox')) + `<p class="hint">${two(p('唔使識電腦都明。', 'No tech knowledge needed.'))}</p>
     <div class="tools">${TRICKS.map((t, i) => `<button data-a="tool-${i}">${svg(line(TRICK_ICONS[t.id]))}<span>${two(t.title)}</span></button>`).join('')}</div>`,
@@ -281,10 +292,10 @@ function clock() {
   if (el) el.textContent = [Math.floor(s / 60), s % 60].map(n => String(n).padStart(2, '0')).join(':');
 }
 function render() {
-  const live = ['consent', 'ring', 'call'].includes(S.view), away = ['reveal', 'result', 'sign', 'rule', 'line', 'tools', 'trick'].includes(S.view);
+  const live = ['consent', 'ring', 'call'].includes(S.view), away = ['reveal', 'result', 'sign', 'rule', 'line', 'news', 'tools', 'trick'].includes(S.view);
   const corner = live ? `<button data-a="stop">${two(p('停止', 'Stop'))}</button>` : away ? `<button data-a="home">${two(p('主頁', 'Home'))}</button>` : '';
   // Every screen that explains something can be heard again
-  const again = ['consent', 'reveal', 'result', 'sign', 'rule', 'line', 'trick', 'stopped'].includes(S.view) ? `<button data-a="hear" class="hear">${ICON.again}<span class="stack">${two(p('再聽', 'Again'))}</span></button>` : '';
+  const again = ['consent', 'reveal', 'result', 'sign', 'rule', 'line', 'trick', 'stopped'].includes(S.view) || S.view === 'news' && allRecorded(trueStory()) ? `<button data-a="hear" class="hear">${ICON.again}<span class="stack">${two(p('再聽', 'Again'))}</span></button>` : '';
   screen.innerHTML = `<div class="top${again && ' trio'}"><span class="mark">${two(p('練習', 'Practice'))}</span>${again}${corner}</div><div class="view v-${S.view}">${VIEWS[S.view]()}</div>`;
   wardrobe(S.view === 'call' ? costumeAt(S.turn) : S.view === 'reveal' ? lastCostume() : undefined);
   clearInterval(ticking); clearTimeout(dropping);
@@ -313,10 +324,11 @@ function showOptions() {
   $('big').innerHTML = ICON.size + `<span>${two(opts.big ? p('字細啲', 'Smaller') : p('字大啲', 'Bigger'))}</span>`;
   $('voice').innerHTML = (opts.voice ? ICON.on : ICON.off) + `<span>${two(opts.voice ? p('聲音：開', 'Sound on') : p('聲音：關', 'Sound off'))}</span>`;
   $('english').innerHTML = ICON.text + `<span>${opts.english ? '收起英文 <span lang="en">No English</span>' : '<span lang="en" class="stays">English</span>'}</span>`;
-  $('vmsg').innerHTML = !opts.voice || findVoice() || !voicesLoaded ? '' :
+  $('vmsg').innerHTML = !opts.voice || findVoice() || !unsaid ? '' :
     `<span class="stack">${two(p('呢個瀏覽器冇廣東話聲，請睇字。', 'This browser has no Cantonese voice, so the call shows as text. Try Chrome or Edge on a computer, or Safari on an iPhone.'))}</span>`;
 }
 
+const trueStory = ({ headline, story } = call().news[0]) => `真人真事。${headline.yue}。${story.yue}`;
 // What is said out loud on each screen
 function talk() {
   ringOff();
@@ -329,8 +341,9 @@ function talk() {
     reveal: () => truth,
     stopped: () => `${S.tell ? truth : '練習停咗。'}冇問題，隨時可以再試。`,
     sign: () => `${lesson.sign.yue}。${lesson.why.yue}${lesson.do.yue}`,
-    rule: () => '記住，停、查、問。停，即刻收線。查，fact check，即係自己打你識嘅號碼問清楚。問，問屋企人，或者打 18222。',
+    rule: () => call().genuine ? REAL_LINE.yue : '記住，停、查、問。停，即刻收線。查，fact check，即係自己打你識嘅號碼問清楚。問，問屋企人，或者打 18222。',
     line: () => '揀一句，大聲講一次。',
+    news: () => allRecorded(trueStory()) ? trueStory() : '',   // silent until it is recorded: the phone's own voice should not tell a true story
     trick: () => { const t = TRICKS[S.trick], beat = +screen.querySelector('.trick').dataset.beat; return beat ? beatWords(t, beat) : `${t.title.yue}。${t.see.yue}`; }
   }[S.view]?.();
   // “He was pretending” is the second sentence, and that is when the costume comes off
@@ -355,7 +368,11 @@ function keepInView() {
   scrollBy({ top: by, behavior: calm.matches ? 'auto' : 'smooth' });
 }
 
+// The Back button of a phone goes back to the list of calls, and not away from the website
+let inside = false;
+addEventListener('popstate', () => { if (!inside) return; inside = false; if (S.view !== 'home') go({ view: 'home', picks: [] }); });
 function go(change) {
+  if (change.view && change.view !== 'home' && !inside) { inside = true; history.pushState(null, ''); }
   Object.assign(S, change, 'turn' in change ? { flip: Math.random() < .5 } : {});
   render();
   screen.querySelector('[data-focus]').focus({ preventScroll: true });
@@ -365,16 +382,18 @@ function go(change) {
 const tally = what => count(`${what.toLowerCase()}-${call().id}`, { t: `${what}: ${call().title.en}`, e: true, ns: true });
 function reply(type) {
   const picks = [...S.picks, type], over = type === 'leaves' || S.turn === turns().length - 1;
-  if (over) tally('Finished');
+  if (over) { tally('Finished'); done.add(S.call); }
   go(over ? { view: call().genuine ? 'result' : 'reveal', card: 0, picks, cut: picks.length } : { turn: S.turn + 1, picks });
 }
 // A surprise call: each one comes once before any comes again, and never the same one twice in a row
-let bag = [];
+let bag = [], drawn = false;
 function draw() {
   if (!bag.length) {
     bag = CALLS.map((c, i) => [Math.random(), i]).sort((a, b) => a[0] - b[0]).map(([, i]) => i);
     if (S.started && bag.length > 1 && bag[bag.length - 1] === S.call) bag.unshift(bag.pop());
+    if (!drawn && CALLS[bag.at(-1)].genuine) bag.unshift(bag.pop());                // the real call is short, so it is never the first surprise
   }
+  drawn = true;
   return bag.pop();
 }
 const prepare = (call, surprise) => go({ view: 'consent', call, surprise, turn: 0, card: 0, picks: [], listen: false, line: -1 });
@@ -383,7 +402,7 @@ const ACTIONS = {
   surprise: () => prepare(draw(), true),
   start: () => { tally('Started'); go({ view: 'ring' }); },
   answer: () => go({ view: 'call', turn: 0, picks: [], started: Date.now() }),
-  ignore: () => { tally('Finished'); go({ view: 'result', picks: [], cut: 0 }); },
+  ignore: () => { tally('Finished'); done.add(S.call); go({ view: 'result', picks: [], cut: 0 }); },
   hear: () => S.view === 'call' ? speakLine(true) : talk(),
   reply: i => reply(turns()[S.turn].replies[i].type),
   hangup: () => reply('leaves'),
@@ -405,6 +424,7 @@ const ACTIONS = {
   again: () => { tally('Started'); go({ view: 'ring', turn: 0, card: 0, picks: [], listen: canHear() }); },
   words: () => go({ listen: false }),
   line: () => go({ view: 'line' }),
+  news: () => go({ view: 'news' }),
   mine: i => { S.line = i; screen.querySelectorAll('.lines .b').forEach((b, n) => { b.classList.toggle('mine', n === i); b.setAttribute('aria-pressed', n === i); }); $('said').innerHTML = two(SAY_IT); fit(); speak(LINES[i].yue + SAY_IT.yue + AGAIN_LATER.yue); },
   how: () => go({ view: 'trick', trick: TRICKS.findIndex(t => t.id === call().trick) }),
   tools: () => go({ view: 'tools' }),
@@ -414,13 +434,17 @@ const ACTIONS = {
   digit: (i, el) => el.closest('.trick').querySelectorAll('.dig').forEach(d => { d.textContent = d.textContent.length > 4 ? el.dataset.v : [d.textContent, el.dataset.v].filter(Boolean).join(' '); }),
   stop: () => go({ view: 'stopped', picks: [], tell: S.view === 'call' && !call().genuine }),
   home: () => go({ view: 'home', picks: [] }),
+  // The message sounds like a person, because a bare link looks like a scam. The link opens with big text, and the label shows how many people came this way.
   share: async (i, el) => {
-    const text = '防騙練習電話：趁未遇到真騙徒，先練習一次。';
+    const text = '我試過呢個防騙練習電話，免費，唔使登記。得閒打畀你，一齊玩。', url = `${SITE.url}?big&ref=family`;
     try {
-      if (navigator.share) return await navigator.share({ title: '防騙練習電話', text, url: SITE.url });
-      await navigator.clipboard.writeText(`${text} ${SITE.url}`);
-      el.querySelector('.t').innerHTML = two(p('已經複製連結', 'Link copied'));
-    } catch { /* the person changed their mind */ }
+      if (navigator.share) return await navigator.share({ title: '防騙練習電話', text, url });
+      await navigator.clipboard.writeText(`${text} ${url}`);
+      el.querySelector('.t').innerHTML = two(p('已經複製，去貼畀屋企人', 'Copied. Now paste it to your family'));
+    } catch (error) {
+      if (error?.name === 'AbortError' || el.nextElementSibling?.matches('.copy-me')) return;   // the person changed their mind
+      el.insertAdjacentHTML('afterend', `<p class="copy-me" tabindex="-1">${esc(`${text} ${url}`)}</p>`); el.nextElementSibling.focus({ preventScroll: true }); fit();
+    }
   }
 };
 document.addEventListener('click', event => {

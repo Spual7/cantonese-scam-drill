@@ -8,6 +8,9 @@
   "madeFor": ["everyone", "older adults"],
   "places": ["Hong Kong"],
   "basedOn": { "type": "official-source", "note": "Hong Kong Police Anti-Deception Coordination Centre alert, 17 December 2026: fake customer service with good manners, fluent Cantonese and a staff number", "link": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-2133483704426262530.html" },
+  "news": [
+    { "date": "2026-12-18", "source": {"yue": "警方反詐騙協調中心", "en": "Police Anti-Deception Coordination Centre"}, "headline": {"yue": "買張椅，冇咗一百五十幾萬", "en": "Bought a chair, lost over HK$1.5 million"}, "story": {"yue": "假店員話送錯咗貨，會賠錢畀佢。佢跟住去「驗證身份」，轉咗幾次錢。", "en": "Fake shop staff said the wrong chair was sent, and offered money. “Verifying” meant making transfers."}, "link": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-2133848704462450690.html"}
+  ],
   "trick": "leak",
   "turns": [
     {

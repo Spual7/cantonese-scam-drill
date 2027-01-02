@@ -61,7 +61,19 @@ function walk([callNo, genuine]) {
     if (!view().classList.contains('v-rule') || cards - 1 !== replies.length) problems.push(`path ${replies.join(' > ')} did not end properly`);
   };
   go([]);
+  // After a real call there is nothing to warn about: no words for hanging up, no scam story, and no second round
+  if (genuine) {
+    if (find('line') || find('news') || !find('share')) problems.push('a real call should end after “real callers don’t mind”');
+    return { paths, problems, tooTall: [...tooTall] };
+  }
   ['line', 'mine-0', 'mine-2'].forEach(tap);
+  {
+    tap('news'); const link = document.querySelector('.news a'), shown = [...document.querySelectorAll('.news h3, .news .why, .news .when')].every(e => e.innerText.trim());
+    if (!shown || !link || link.target !== '_blank' || !link.innerText.includes(new URL(link.href).hostname)) problems.push('the true story needs its words, and a link that shows where it goes');
+    if (!find('share')) problems.push('the end should offer to send it to the family');
+    for (const a of ['home', 'pick-' + callNo, 'start', 'answer', 'hangup']) tap(a);
+    for (const a of ['result', 'signs']) tap(a); while (find('next')) tap('next'); tap('line');
+  }
   // The second round hides the words until someone asks for them
   ['again', 'answer'].forEach(tap);
   if (document.querySelector('.say .s') || !find('words')) problems.push('the second round should hide the words');
@@ -202,7 +214,7 @@ test('a surprise call gives no clue, and every call comes once before one comes 
     for (let i = 0; i < 32; i++) {
       tap('surprise'); look(); tap('start'); look(); tap('answer'); order.push(document.querySelector('.say [lang=zh-HK]').textContent);
       // Every other time, go all the way to the end, where the button offers another surprise
-      if (i % 2) { tap('hangup'); find('result')?.click(); tap('signs'); while (find('next')) tap('next'); tap('line'); if (!find('surprise')) clues.push('the end should offer another surprise call'); }
+      if (i % 2) { tap('hangup'); find('result')?.click(); tap('signs'); while (find('next')) tap('next'); find('line')?.click(); find('news')?.click(); if (!find('surprise')) clues.push('the end should offer another surprise call'); }
       else { tap('stop'); tap('home'); }
     }
     return { screens: screens.size, clues: [...new Set(clues)], order };
@@ -363,7 +375,7 @@ test('every screen that explains something can be heard again, and a sentence wi
 test('the feedback form is offered after the practice, never during a call', async () => {
   const { feedback } = JSON.parse(readFileSync(new URL('../src/site.json', import.meta.url), 'utf8')); if (!feedback) return;
   const { page, close } = await open(), ask = () => page.locator('#screen .survey-link').count();
-  for (const a of ['pick-0', 'start', 'answer', 'hangup', 'result', 'signs', 'next', 'line']) {
+  for (const a of ['pick-0', 'start', 'answer', 'hangup', 'result', 'signs', 'next', 'line', 'news']) {
     assert.equal(await ask(), 0, `not before ${a}`); await page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), a);
   }
   for (const link of [page.locator('#screen .survey-link'), page.locator('.links a').first()]) {
@@ -684,4 +696,39 @@ test('lines never start with a comma or a full stop, and words stay inside their
     }
     await page.goto(SOCIAL); await tidy('the page about social engineering'); await close();
   }
+});
+
+// ---------- What a review with fresh eyes found ----------
+test('“Hang up” and “Answer” are in the window on small phones, also with big text', async () => {
+  for (const [width, height] of [[360, 640], [390, 664], [375, 553], [320, 568]]) for (const big of ['', '?big']) {
+    const { page, close } = await open({ viewport: { width, height }, reducedMotion: 'reduce' }, { url: PAGE + big });
+    const tap = action => page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), action), inWindow = action => page.evaluate(a => { const { top, bottom } = document.querySelector(`#screen [data-a="${a}"]`).getBoundingClientRect(); return top >= 0 && bottom <= innerHeight; }, action);
+    for (const [call] of calls.entries()) {
+      await tap('pick-' + call); await tap('start'); await page.waitForTimeout(30); assert.ok(await inWindow('answer'), `${calls[call].id}: answer, ${width}x${height}${big}`); await tap('answer');
+      do { await page.waitForTimeout(30); assert.ok(await inWindow('hangup'), `${calls[call].id}: hang up, ${width}x${height}${big}`); if (!await page.locator('#screen [data-a="reply-1"]').count()) break; await tap('reply-1'); } while (await page.locator('#screen [data-a="hangup"]').count());
+      await tap('home');
+    }
+    await close();
+  }
+});
+test('the Back button goes back to the list of calls, and not away from the website', async () => {
+  const { page, close } = await open(), view = () => page.evaluate(() => document.querySelector('.view').className), tap = action => page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), action);
+  await tap('pick-0'); await tap('start'); await tap('answer'); await page.goBack(); assert.match(await view(), /v-home/); assert.equal(page.url(), PAGE);
+  await tap('pick-1'); await tap('start'); await tap('stop'); await tap('home'); await tap('pick-2'); await page.goBack(); assert.match(await view(), /v-home/, 'also the second time'); await close();
+});
+test('the message about a missing voice shows only when something could not be said', async () => {
+  const setup = () => { Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [], addEventListener() {}, cancel() {}, speak() {} } }); window.Audio = function () { const a = { pause() {}, async play() { if (window.broken) throw 1; a.onplaying?.(); } }; return a; }; };
+  const { page, close } = await open({}, { setup }), message = () => page.textContent('#vmsg'), tap = action => page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), action);
+  await page.waitForTimeout(2700); for (const a of ['pick-1', 'start', 'answer']) await tap(a); assert.equal(await message(), '', 'every line has a recording');
+  await page.evaluate(() => { window.broken = true; }); await tap('reply-0'); await page.waitForTimeout(50); assert.match(await message(), /請睇字/, 'the recording can’t be played'); await close();
+});
+test('sending it to the family: a message from a person, a link with big text, and words to copy when nothing else works', async () => {
+  const { page, close } = await open({}, { setup: () => { window.sent = []; navigator.share = async what => { window.sent.push(what); }; } });
+  const end = async id => { for (const a of ['pick-' + calls.findIndex(c => c.id === id), 'start', 'answer', 'hangup', ...(id === 'clinic' ? [] : ['result']), 'signs']) await page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), a); await page.evaluate(() => { let b; while ((b = document.querySelector('#screen [data-a="next"]'))) b.click(); for (const a of ['line', 'news']) document.querySelector(`#screen [data-a="${a}"]`)?.click(); }); };
+  await end('parcel'); await page.click('#screen [data-a="share"]'); const [{ text, url }] = await page.evaluate(() => window.sent); assert.match(text, /^我試過/); assert.match(url, /\?big&ref=family$/);
+  await page.evaluate(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async () => { throw new Error('blocked'); } } }); });
+  await page.waitForTimeout(900);   // a quick second tap is ignored, because it is often a mistake
+  await page.click('#screen [data-a="share"]'); assert.match(await page.textContent('#screen .copy-me'), /我試過.*https:/);
+  await page.waitForTimeout(900); await page.click('#screen [data-a="home"]'); await end('clinic'); const words = await page.textContent('#screen .view'); assert.match(words, /真嘅/); assert.doesNotMatch(words, /幾有禮貌|唔妥/, 'the real call does not end with the lesson about scammers');
+  await close();
 });

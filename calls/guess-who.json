@@ -5,9 +5,15 @@
   "costume": "family",
   "title": { "yue": "估吓我係邊個", "en": "Guess who I am" },
   "afterwards": { "yue": "你屋企人冇事，佢講嘅嘢都係假嘅。", "en": "Your family is fine. None of it was true." },
-  "madeFor": ["older adults", "families"],
+  "madeFor": [
+    "older adults",
+    "families"
+  ],
   "places": ["Hong Kong"],
   "basedOn": { "type": "official-source", "note": "A common scam type in Hong Kong police figures, summarised by the Legislative Council Secretariat", "link": "https://app7.legco.gov.hk/rpdb/en/uploads/2026/ISSH/ISSH18_2026_20260605_en.pdf" },
+  "news": [
+    { "date": "2026-12-18", "source": {"yue": "香港01", "en": "HK01"}, "headline": {"yue": "兩位伯伯畀咗十六萬幾蚊", "en": "Two men lost HK$167,000"}, "story": {"yue": "「個女」打嚟話等錢急用，叫佢哋去遊樂場交現金。佢哋一個八十一歲，一個七十五歲。", "en": "A “daughter” rang for urgent cash, to be handed over at a playground. The men were 81 and 75."}, "link": "https://www.hk01.com/article/60423536"}
+  ],
   "trick": "voice",
   "turns": [
     {
@@ -66,7 +72,9 @@
     {
       "step": "money",
       "tactic": "urgency",
-      "voice": { "rate": 1.05 },
+      "voice": {
+        "rate": 1.05
+      },
       "caller": { "yue": "我唔小心|整傷咗人，而家喺差館，要錢保釋|先走得。你快啲|幫我啦！", "en": "I hurt someone by accident. I’m at the police station. I need bail money. Please hurry!" },
       "gets": { "yue": "你啲錢", "en": "Your money" },
       "loss": "gone",

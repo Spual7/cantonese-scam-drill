@@ -5,9 +5,15 @@
   "costume": "officer",
   "title": { "yue": "假防騙警察", "en": "Fake anti-scam officer" },
   "afterwards": { "yue": "佢唔係警察，亦都唔識你。佢講嘅嘢都係假嘅。", "en": "He isn’t the police. He doesn’t know you. None of it was true." },
-  "madeFor": ["older adults", "families"],
+  "madeFor": [
+    "older adults",
+    "families"
+  ],
   "places": ["Hong Kong"],
   "basedOn": { "type": "official-source", "note": "Hong Kong Police Anti-Deception Coordination Centre alerts: 3 February and 10 April 2026 (messages), 22 July 2022 (phone calls). HK01, 5 November 2026: calls that promise the money back", "link": "https://www.adcc.gov.hk/en-hk/alerts-detail/alerts-2018529858160259074.html" },
+  "news": [
+    { "date": "2027-01-02", "source": {"yue": "香港電台", "en": "RTHK"}, "headline": {"yue": "連警察嘅防騙網站都有人扮", "en": "Even the police anti-scam website was faked"}, "story": {"yue": "有人整咗個假嘅防騙網站，想攞你啲資料。想查證，自己打 18222。", "en": "Someone made a fake anti-scam website to collect people’s details. To check, ring 18222 yourself."}, "link": "https://news.rthk.hk/rthk/ch/component/k2/1883747-20270102.htm"}
+  ],
   "trick": "leak",
   "turns": [
     {

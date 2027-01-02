@@ -50,6 +50,8 @@ Each turn has these parts:
 
 For the whole call, write `afterwards`: what was not true, such as “Your family is fine.” It shows as soon as the call ends, even after the first line. Then choose a `costume`: `family`, `service`, `courier`, `officer`, `survey`, `banker`, `shop`, `airline` or `clinic`. If the caller hands over to someone else, put the new `costume` in that turn. `trick` names the scene in the toolbox that explains this call best.
 
+**`news`** shows a real case after the practice, so that people see it is not made up. Every scam call needs one. Write the `headline` and the `story` in your own words, and make the story complete, because web pages disappear. Add the `date`, the `source` and the `link`. The police or the government is best: their pages stay longest. Every Monday, GitHub opens all the links. If a page is gone, it writes an issue: find a new link, or add `"gone": true`, and only the button goes.
+
 **A real caller** has `"genuine": true`. They ask for no details and no money, and don't mind if you hang up and check.
 
 ## What makes a good call

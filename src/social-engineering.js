@@ -136,6 +136,7 @@ function read(steps, button) {
 // After a tap, the picture has already moved, so only the words are left
 const tell = steps => opts.voice ? read(steps.map(({ el, words }) => ({ el, words }))) : hush();
 function talking(on) { if (!on) light(); }
+function voiceless() { /* read() shows the message */ }
 function light(now, button) {
   document.querySelectorAll('.now').forEach(el => el.classList.remove('now')); now?.lit.forEach(el => el.classList.add('now'));
   $('stop').hidden = !(now && button); stayAwake(Boolean(now && button));

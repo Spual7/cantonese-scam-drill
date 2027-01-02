@@ -1,0 +1,36 @@
+# Every Monday, opens all the links on the website. If a page is gone, it writes an issue, and GitHub sends the owner an email.
+# GitHub pauses this when nothing in the project has changed for 60 days. The “Enable workflow” button on the Actions page starts it again.
+name: Check the links
+on:
+  schedule:
+    - cron: '20 1 * * 1'   # Monday, 9:20 in Hong Kong
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Open every link, and write an issue if a page is gone
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          code=0; node scripts/links.mjs > report.md || code=$?
+          cat report.md | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$code" = 0 ] && exit 0
+          [ "$code" = 2 ] || exit "$code"
+          open=$(gh issue list --state open --search '"Some links are gone" in:title' --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then gh issue edit "$open" --body-file report.md; else gh issue create --title 'Some links are gone' --body-file report.md; fi

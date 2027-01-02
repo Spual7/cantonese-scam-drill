@@ -5,9 +5,16 @@
   "costume": "courier",
   "title": { "yue": "海關扣咗包裹", "en": "The held parcel" },
   "afterwards": { "yue": "冇包裹，海關亦冇搵你。", "en": "There is no parcel, and Customs is not looking for you." },
-  "madeFor": ["everyone", "older adults", "students"],
+  "madeFor": [
+    "everyone",
+    "older adults",
+    "students"
+  ],
   "places": ["Hong Kong"],
   "basedOn": { "type": "first-hand", "note": "Written from parcel and fake-official calls the author has received" },
+  "news": [
+    { "date": "2025-04-08", "source": {"yue": "香港海關", "en": "Hong Kong Customs"}, "headline": {"yue": "連海關嘅電話號碼都扮到", "en": "They even faked the Customs number"}, "story": {"yue": "電話顯示海關熱線嘅號碼，話你個包裹有違禁品。海關話，唔係佢哋打。", "en": "Calls showed the Customs hotline number, and spoke of banned goods in a parcel. Customs did not make them."}, "link": "https://www.info.gov.hk/gia/general/202504/08/P2025040800311.htm"}
+  ],
   "trick": "caller-id",
   "turns": [
     {

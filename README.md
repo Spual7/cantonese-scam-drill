@@ -20,6 +20,7 @@ The phone rings. You choose a reply, or hang up. When the call ends, it says tha
 | 佢想知、想攞嘅嘢 What they were after | Shows what the caller learned and took, and which words gave it away. Then you can hang up one step earlier. Every row is read aloud and lights up, for people who hear better than they see. |
 | 騙徒工具箱 The scammer’s toolbox | Six short scenes explain fake caller ID, one-time codes, leaked details, copied voices, fake links and spying apps, with no technical words |
 | 咩係社交工程？ What is social engineering? | One page in plain words. Scammers target people, not computers. How they know your name, and how AI copies a voice, a face or a photo. Press 讀畀我聽 and it reads itself aloud in about two minutes while the pictures move, so an elderly centre can show it on a big screen. |
+| 真人真事 A true story | Every scam call ends with a real case from the police, the government or the news, told in two short sentences, with a link. The story stays even if the newspaper takes its page away. |
 | Your own words | Choose how you will hang up and say it out loud. The second round has no words on the screen, like a real call. |
 | If it already happened | What to do now, from the police, the banks and the regulators |
 
@@ -73,7 +74,7 @@ flowchart LR
 | Contributed text is not trusted | It is checked before the build and escaped on the page. A content security policy lets the page run only its own script, and contact no other website except the visitor counter. See [SECURITY.md](SECURITY.md). |
 | Visits are counted, people are not | The website counts visits, started calls and finished calls with [GoatCounter](https://www.goatcounter.com/), so we know whether anyone uses it. A link in a post can end with a label, such as `?ref=threads-police`, and GoatCounter then lists that label under “Top referrers”. No cookies, and never an answer. If you copy the project, put your own counter in `src/site.json`, or delete that line. |
 | No source, no lesson | The checker rejects a trick that has no official source and date. The page about social engineering lists its sources too. |
-| No framework, no image files | The drawings are code. Each page is one file of about 200 KB or less, so it can be copied to a USB stick and used without internet. Copy the `voices` folder too, or the phone’s own voice speaks. |
+| No framework, no image files | The drawings are code. Each page is one file of about 220 KB or less, so it can be copied to a USB stick and used without internet. Copy the `voices` folder too, or the phone’s own voice speaks. |
 | Cantonese first | The calls are for Cantonese speakers, so everything is in Cantonese. English is one tap away, for family, teachers and reviewers. |
 | Only a Hong Kong voice | Recorded lines play first. For the rest, if the device has several voices, the most natural one speaks. If it has none, the call shows as text. A Mandarin voice reading Cantonese would sound wrong. |
 | The risky reply moves around | If it always stayed on top, people could pass by tapping the same place every time. |

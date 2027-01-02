@@ -1,5 +1,6 @@
 // The voice on both pages: a recording if there is one, or else a real Hong Kong voice of the device. Never a Mandarin one.
-// A page that uses it has opts.voice (is the sound on?), VOICES (the list of recordings) and talking(on, sentence), which is called when the voice starts and stops.
+// A page that uses it has opts.voice (is the sound on?), VOICES (the list of recordings), talking(on, sentence), which is called when the voice starts and stops,
+// and voiceless(), which is called when there is no recording and the device has no Hong Kong voice.
 const sentences = s => s.match(/(?:「[^」]*」|[^。！？「])+[。！？]?/g) ?? [s];                // a quote stays in one piece
 
 const synth = window.speechSynthesis;
@@ -52,7 +53,7 @@ function speak(text, options = {}) {
   }
   hush();
   const me = said, voice = opts.voice && findVoice(man);
-  if (!voice) return silent?.();
+  if (!voice) { if (opts.voice) voiceless(); return silent?.(); }
   if (manly(voice)) pitch = Math.max(pitch, .9);                                    // already a low voice
   parts.forEach((part, i) => {
     const u = new SpeechSynthesisUtterance(part);
@@ -64,3 +65,4 @@ function speak(text, options = {}) {
     synth.speak(u);
   });
 }
+const allRecorded = text => sentences(text).every(part => VOICES.guide?.[part]);

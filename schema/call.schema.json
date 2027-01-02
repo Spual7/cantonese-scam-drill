@@ -27,6 +27,7 @@
         "link": { "type": "string", "pattern": "^https://[^\\s<>\"]+$", "maxLength": 300 }
       }
     },
+    "news": { "description": "Real cases like this call. They show after the practice, newest first. Every scam call needs at least one.", "type": "array", "minItems": 1, "maxItems": 3, "items": { "$ref": "#/$defs/news" } },
     "turns": { "description": "What the caller says, in order", "type": "array", "minItems": 2, "maxItems": 6, "items": { "$ref": "#/$defs/turn" } }
   },
   "$defs": {
@@ -75,6 +76,32 @@
         "yue": { "type": "string", "minLength": 2, "maxLength": 16 },
         "en": { "type": "string", "minLength": 2, "maxLength": 38 }
       }
+    },
+    "news": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["date", "source", "headline", "story", "link"],
+      "properties": {
+        "date": { "description": "The day it was published, such as 2026-12-18", "type": "string", "pattern": "^20[0-9]{2}-[01][0-9]-[0-3][0-9]$" },
+        "source": { "description": "Who published it. The police or the government is best, because their pages stay longest.", "$ref": "#/$defs/source" },
+        "headline": { "description": "In your own words, never copied", "$ref": "#/$defs/headline" },
+        "story": { "description": "What happened, in your own words. It must still make sense on the day the link stops working.", "$ref": "#/$defs/story" },
+        "link": { "type": "string", "pattern": "^https://[^\\s<>\"]+$", "maxLength": 300 },
+        "saved": { "description": "A copy of the page in a public web archive, if there is one", "type": "string", "pattern": "^https://[^\\s<>\"]+$", "maxLength": 400 },
+        "gone": { "description": "true when the page no longer exists. The story stays, and the link goes.", "const": true }
+      }
+    },
+    "source": {
+      "type": "object", "additionalProperties": false, "required": ["yue", "en"],
+      "properties": { "yue": { "type": "string", "minLength": 2, "maxLength": 14 }, "en": { "type": "string", "minLength": 2, "maxLength": 50 } }
+    },
+    "headline": {
+      "type": "object", "additionalProperties": false, "required": ["yue", "en"],
+      "properties": { "yue": { "type": "string", "minLength": 4, "maxLength": 18 }, "en": { "type": "string", "minLength": 4, "maxLength": 60 } }
+    },
+    "story": {
+      "type": "object", "additionalProperties": false, "required": ["yue", "en"],
+      "properties": { "yue": { "type": "string", "minLength": 10, "maxLength": 50 }, "en": { "type": "string", "minLength": 10, "maxLength": 130 } }
     },
     "short": {
       "type": "object", "additionalProperties": false, "required": ["yue", "en"],

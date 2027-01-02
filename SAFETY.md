@@ -11,7 +11,7 @@ This project pretends to scam people so that they can practise. These rules keep
 
 ## For every call that we add
 
-1. No real names, companies, phone numbers, links or account numbers.
+1. No real names, companies, phone numbers, links or account numbers. Only `news`, the real case after the practice, names and links its source. It never names a victim.
 2. The call ends when the caller asks for money.
 3. It teaches people to notice a trick, not to carry one out. We don't accept ways to hide a caller's number, copy a real company's messages, move money or avoid the police.
 4. The start says it is a practice call, but not that it is a scam. As soon as the call ends or is stopped, `afterwards` says what was not true, so nobody stays worried.

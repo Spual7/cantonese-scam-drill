@@ -82,8 +82,13 @@ export function checkCall(call, fileName) {
   shape('calls', call, problems);
   if (problems.length) return problems;         // fix the shape first, or the next checks make no sense
   checkStory(call, fileName, problems);
-  const { $schema, basedOn, ...shown } = call;  // basedOn is a source, not something the caller says
+  const { $schema, basedOn, news = [], ...shown } = call;  // basedOn is a source, not something the caller says
   checkSafety(shown, 'call', problems);
+  if (!call.genuine && !news.length) problems.push('add "news": a real case like this call, so that people see it is not made up');
+  news.forEach(({ date, headline, story }, i) => {
+    if (date !== new Date(date).toISOString().slice(0, 10) || date > new Date(Date.now() + 864e5).toISOString()) problems.push(`news ${i + 1}: ${date} is not a day in the past`);
+    checkSafety({ headline, story }, `news ${i + 1}`, problems);
+  });
   return problems;
 }
 

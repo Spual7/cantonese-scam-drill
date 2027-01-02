@@ -58,7 +58,7 @@ const fill = {
   '<!-- build:card -->': card('', '防騙練習電話｜趁未遇到真騙徒，先練習一次', '聽騙徒點講，揀你會點答，再記住停、查、問。免費，手機、電腦都用得，唔使裝 App。'),
   '/* build:css */': css, '/* build:data */': data, '/* build:js */': js,
   '<!-- build:help -->': `<ol class="todo">\n      ${items(site.help)}\n    </ol>`,
-  '<!-- build:sources -->': from([...tricks.map(t => [t.title, t.sources]), [{ yue: '已經中咗招', en: 'If it already happened' }, [...site.helpSources, tricks.find(t => t.id === 'remote').sources[0]]]]),
+  '<!-- build:sources -->': from([...calls.filter(c => c.news).map(c => [c.title, c.news.filter(n => !n.gone || n.saved).map(n => ({ name: { yue: `${n.source.yue}：${n.headline.yue}，${n.date.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}`, en: `${n.source.en}: ${n.headline.en}, ${n.date}` }, link: n.gone ? n.saved : n.link }))]), ...tricks.map(t => [t.title, t.sources]), [{ yue: '已經中咗招', en: 'If it already happened' }, [...site.helpSources, tricks.find(t => t.id === 'remote').sources[0]]]]),
   '<!-- build:safe -->': `<ul>\n      ${items(site.safe).replaceAll('<li>', `<li>${TICK}`)}\n    </ul>`,
   '<!-- build:links -->': (site.feedback ? link(site.feedback, '畀意見（Google 問卷）', 'Give feedback (Google Form)') : '') + me
 };
