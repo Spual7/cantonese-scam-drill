@@ -126,6 +126,13 @@ for (const big of [false, true]) test(`nothing is wider than a small phone, ${bi
   await close();
 });
 
+test('the newest lesson is one tap away at the top of the home page', async () => {
+  const { page, close } = await open();
+  const link = await page.evaluate(() => { const a = document.querySelector('.sos .new'), r = a.getBoundingClientRect(); return { to: a.getAttribute('href'), low: r.bottom, tall: r.height }; });
+  assert.equal(link.to, 'fake-websites.html'); assert.ok(link.tall >= 40 && link.low < 844, JSON.stringify(link));
+  await close();
+});
+
 test('the risky reply is not always in the same place', async () => {
   const { page, close } = await open();
   const first = await page.evaluate(() => {
