@@ -12,7 +12,7 @@
   "places": ["Hong Kong"],
   "basedOn": { "type": "official-source", "note": "A common scam type in Hong Kong police figures, summarised by the Legislative Council Secretariat", "link": "https://app7.legco.gov.hk/rpdb/en/uploads/2026/ISSH/ISSH18_2026_20260605_en.pdf" },
   "news": [
-    { "date": "2026-12-18", "source": {"yue": "香港01", "en": "HK01"}, "headline": {"yue": "兩位伯伯畀咗十六萬幾蚊", "en": "Two men lost HK$167,000"}, "story": {"yue": "「個女」打嚟話等錢急用，叫佢哋去遊樂場交現金。佢哋一個八十一歲，一個七十五歲。", "en": "A “daughter” rang for urgent cash, to be handed over at a playground. The men were 81 and 75."}, "link": "https://www.hk01.com/article/60423536"}
+    { "date": "2026-12-18", "source": {"yue": "香港01", "en": "HK01"}, "headline": {"yue": "兩位伯伯畀咗十六萬幾", "en": "Two men lost HK$167,000"}, "story": {"yue": "有人扮個女，話等錢急用，叫佢哋去遊樂場交現金。佢哋一個八十一歲，一個七十五歲。", "en": "Someone posing as a daughter rang for urgent cash, to be handed over at a playground. The men were 81 and 75."}, "link": "https://www.hk01.com/article/60423536"}
   ],
   "trick": "voice",
   "turns": [

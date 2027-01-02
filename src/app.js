@@ -52,8 +52,10 @@ let S = { view: 'home', call: 0, turn: 0, card: 0, trick: 0, picks: [], cut: 0, 
 const call = () => CALLS[S.call], turns = () => call().turns;
 const heard = () => S.picks.length ? turns().slice(0, S.picks.length) : turns();   // what the caller got to say
 const doubted = i => S.picks[i - 1] === 'doubts' && Boolean(turns()[i].callerIfDoubted);
-const lineAt = i => doubted(i) ? turns()[i].callerIfDoubted : turns()[i].caller;   // a doubt gets its own answer
+// Just before someone else takes over the call, this caller first answers the doubt (S.asked)
+const lineAt = i => S.asked && i === S.turn ? turns()[i].answer.caller : doubted(i) ? turns()[i].callerIfDoubted : turns()[i].caller;   // a doubt gets its own answer
 const costumeAt = i => turns().slice(0, i + 1).reduce((now, t) => t.costume ?? now, call().costume);
+const replies = () => (S.asked ? turns()[S.turn].answer : turns()[S.turn]).replies;
 const taken = i => !call().genuine && S.picks[i] === 'goes-along' && i < S.cut;       // did the scammer get this?
 const canHear = () => opts.voice && Boolean(findVoice() || VOICES[call().id]);
 
@@ -89,7 +91,7 @@ function guessTimes(line, length) {
   return parts.map((_, i) => length * parts.slice(0, i).reduce((a, b) => a + b, 0) / total);
 }
 function speakLine(slower) {
-  const t = turns()[S.turn], key = `${S.turn + 1}${doubted(S.turn) ? '-doubted' : ''}.`;
+  const t = turns()[S.turn], key = `${S.turn + 1}${S.asked ? '-answer' : doubted(S.turn) ? '-doubted' : ''}.`;
   const recording = VOICES[call().id]?.find(file => file.startsWith(key));
   const computer = () => speak(lineAt(S.turn).yue, { ...t.voice, rate: (t.voice?.rate ?? .9) * (slower ? .78 : 1), man: isMan(S.turn), live: true });
   if (!opts.voice || !recording) return computer();
@@ -99,7 +101,7 @@ function speakLine(slower) {
 
 // ---------- Ringtone: made in the browser, so there is no sound file ----------
 let audio, bell, ringTimer;
-function ringOff() { clearInterval(ringTimer); bell?.disconnect(); bell = null; navigator.vibrate?.(0); }
+function ringOff() { clearInterval(ringTimer); bell?.disconnect(); bell = null; if (navigator.userActivation?.hasBeenActive ?? true) navigator.vibrate?.(0); }
 function ringOn() {
   ringOff();
   const Sound = window.AudioContext || window.webkitAudioContext;
@@ -187,7 +189,7 @@ const VIEWS = {
     ${S.listen ? `<div class="say hidden" tabindex="-1" data-focus>${ICON.on}<span class="stack">${two(p('今次淨係聽', 'Just listen this time'))}</span>${button('words', p('睇返字', 'Show the words'), 'c')}</div>`
       : `<p class="say ${lineAt(S.turn).yue.length > 30 ? 'long' : ''}" tabindex="-1" data-focus>${spoken(lineAt(S.turn))}</p>`}
     <p class="hint ask">${two(p('你會點答？', 'What would you say?'))}</p>
-    <div class="end">${(S.flip ? [1, 0] : [0, 1]).map(i => button('reply-' + i, turns()[S.turn].replies[i])).join('')}${button('hangup', p('收線', 'Hang up'), 'hang', svg(HANDSET, 'down'))}</div>`,
+    <div class="end">${(S.flip ? [1, 0] : [0, 1]).map(i => button('reply-' + i, replies()[i])).join('')}${button('hangup', p('收線', 'Hang up'), 'hang', svg(HANDSET, 'down'))}</div>`,
 
   // The call is over, so say at once what it was. Nobody should stay worried.
   reveal: () => `<button data-a="unmask" class="ava" aria-label="再睇一次佢除衫 See the costume come off again">${figure(costumeAt(S.picks.length - 1))}</button>
@@ -373,7 +375,7 @@ let inside = false;
 addEventListener('popstate', () => { if (!inside) return; inside = false; if (S.view !== 'home') go({ view: 'home', picks: [] }); });
 function go(change) {
   if (change.view && change.view !== 'home' && !inside) { inside = true; history.pushState(null, ''); }
-  Object.assign(S, change, 'turn' in change ? { flip: Math.random() < .5 } : {});
+  Object.assign(S, { asked: false }, change, 'turn' in change ? { flip: Math.random() < .5 } : {});
   render();
   screen.querySelector('[data-focus]').focus({ preventScroll: true });
   talk(); keepInView();
@@ -381,6 +383,7 @@ function go(change) {
 // Counts which call was started or finished, and never what the person chose
 const tally = what => count(`${what.toLowerCase()}-${call().id}`, { t: `${what}: ${call().title.en}`, e: true, ns: true });
 function reply(type) {
+  if (type === 'doubts' && turns()[S.turn].answer) return go({ asked: true, flip: Math.random() < .5 });
   const picks = [...S.picks, type], over = type === 'leaves' || S.turn === turns().length - 1;
   if (over) { tally('Finished'); done.add(S.call); }
   go(over ? { view: call().genuine ? 'result' : 'reveal', card: 0, picks, cut: picks.length } : { turn: S.turn + 1, picks });
@@ -404,7 +407,7 @@ const ACTIONS = {
   answer: () => go({ view: 'call', turn: 0, picks: [], started: Date.now() }),
   ignore: () => { tally('Finished'); done.add(S.call); go({ view: 'result', picks: [], cut: 0 }); },
   hear: () => S.view === 'call' ? speakLine(true) : talk(),
-  reply: i => reply(turns()[S.turn].replies[i].type),
+  reply: i => reply(replies()[i].type),
   hangup: () => reply('leaves'),
   unmask: (i, el) => { el.classList.remove('off'); wardrobe(lastCostume()); takeOff(1200); },
   // Each tap hangs up one step earlier, and saves the last thing that was taken
@@ -422,7 +425,7 @@ const ACTIONS = {
   back: () => go(S.card ? { card: S.card - 1 } : { view: 'result' }),
   // The second round has no words on the screen, like a real call
   again: () => { tally('Started'); go({ view: 'ring', turn: 0, card: 0, picks: [], listen: canHear() }); },
-  words: () => go({ listen: false }),
+  words: () => go({ listen: false, asked: S.asked }),
   line: () => go({ view: 'line' }),
   news: () => go({ view: 'news' }),
   mine: i => { S.line = i; screen.querySelectorAll('.lines .b').forEach((b, n) => { b.classList.toggle('mine', n === i); b.setAttribute('aria-pressed', n === i); }); $('said').innerHTML = two(SAY_IT); fit(); speak(LINES[i].yue + SAY_IT.yue + AGAIN_LATER.yue); },
@@ -468,3 +471,6 @@ $('rail').innerHTML = [...worn].map(([name, i]) => `<button data-a="pick-${i}" d
 $('box').innerHTML = TRICKS.map(t => `<article><h3>${two(t.title)}</h3>${trickBox(t)}</article>`).join('');
 showOptions();
 render();
+// A link like index.html#call-parcel, from the teaching pages, goes straight to that practice call
+const wanted = CALLS.findIndex(c => location.hash === `#call-${c.id}`);
+if (wanted >= 0) prepare(wanted, false);

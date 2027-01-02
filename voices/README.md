@@ -19,7 +19,7 @@ Everyone has one voice of their own, so nobody in the calls sounds like the voic
 
 ## How the files work
 
-One folder for each call, one file for each line: `voices/parcel/2.mp3` is what the caller says in turn 2 of the parcel call. `2-doubted.mp3` is what the caller says if the person has doubts. WAV files work too.
+One folder for each call, one file for each line: `voices/parcel/2.mp3` is what the caller says in turn 2 of the parcel call. `2-doubted.mp3` is what the caller says if the person has doubts, and `2-answer.mp3` is the answer to a question just before someone else takes over the call. WAV files work too.
 
 `voices/guide/` is the voice that explains things, in the practice and on the page about social engineering. `voices/guide/lines.json` says which sentence is in which file. Numbers are written as they are said: 二零二六年, 一八二二二. If you change a sentence on the page, record it again, or the phone’s own voice reads it, and everything after it on that screen.
 

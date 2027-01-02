@@ -19,7 +19,7 @@ const voices = {};
 for (const call of calls) {
   const folder = at(`voices/${call.id}`);
   if (!existsSync(folder)) continue;
-  const wanted = call.turns.flatMap((t, i) => [`${i + 1}`, ...(t.callerIfDoubted ? [`${i + 1}-doubted`] : [])]);
+  const wanted = call.turns.flatMap((t, i) => [`${i + 1}`, ...(t.callerIfDoubted ? [`${i + 1}-doubted`] : []), ...(t.answer ? [`${i + 1}-answer`] : [])]);
   const found = readdirSync(folder).filter(f => /\.(wav|mp3)$/.test(f) && wanted.includes(f.slice(0, -4)));
   if (found.length) voices[call.id] = found.sort();
 }
@@ -80,7 +80,7 @@ const record = put('src/record.html', { '<!-- build:csp -->': csp(recordJs, 'blo
 // ---------- The data ----------
 const rows = calls.flatMap(c => c.turns.map((t, i) => ({
   call: c.id, title_yue: c.title.yue, title_en: c.title.en, turn: i + 1, step: t.step, tactic: t.tactic,
-  caller_yue: t.caller.yue, caller_en: t.caller.en, caller_if_doubted_yue: t.callerIfDoubted?.yue, caller_if_doubted_en: t.callerIfDoubted?.en,
+  caller_yue: t.caller.yue, caller_en: t.caller.en, caller_if_doubted_yue: t.callerIfDoubted?.yue, caller_if_doubted_en: t.callerIfDoubted?.en, answer_yue: t.answer?.caller.yue, answer_en: t.answer?.caller.en,
   gets_yue: t.gets.yue, gets_en: t.gets.en, loss: t.loss, gave_it_away_yue: t.how?.yue, gave_it_away_en: t.how?.en,
   reply1_type: t.replies[0].type, reply1_yue: t.replies[0].yue, reply1_en: t.replies[0].en,
   reply2_type: t.replies[1].type, reply2_yue: t.replies[1].yue, reply2_en: t.replies[1].en,

@@ -22,7 +22,7 @@ test('the times of a recording match the sentences of the line, so the right wor
     const file = new URL(`../voices/${call.id}/times.json`, import.meta.url);
     if (!existsSync(file)) continue;
     for (const [line, starts] of Object.entries(JSON.parse(readFileSync(file, 'utf8')))) {
-      const [turn, doubted] = line.split('-'), said = call.turns[turn - 1][doubted ? 'callerIfDoubted' : 'caller'];
+      const [turn, doubted] = line.split('-'), said = doubted === 'answer' ? call.turns[turn - 1].answer.caller : call.turns[turn - 1][doubted ? 'callerIfDoubted' : 'caller'];
       assert.equal(starts.length, sentences(said.yue).length, `${call.id}, line ${line}`);
       assert.ok(starts[0] === 0 && starts.every((at, i) => !i || at > starts[i - 1]), `${call.id}, line ${line}: the times must go up from 0`);
     }
@@ -57,6 +57,8 @@ const BAD = {
   'text that is too long for a phone': [c => { c.turns[0].lesson.sign.en = 'A very long warning sign that cannot fit on a phone'; }, /too long/],
   'a call that goes on after asking for money': [c => { c.turns[1].step = 'money'; }, /must end here/],
   'a doubt with no answer': [c => { delete c.turns[1].callerIfDoubted; }, /callerIfDoubted/],
+  'a question that nobody answers before someone else takes over': [c => { c.turns[1].costume = 'officer'; }, /add "answer"/],
+  'an answer where nobody asked': [c => { c.turns[1].answer = { caller: c.turns[1].caller, replies: c.turns.at(-1).replies }; }, /"answer" is only/],
   'a last turn with no way out': [c => { c.turns.at(-1).replies[1].type = 'doubts'; }, /must be "leaves"/],
   'a scam call with no real case': [c => { delete c.news; }, /add "news"/],
   'news from the future': [c => { c.news[0].date = '2099-01-01'; }, /not a day in the past/],

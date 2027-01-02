@@ -8,13 +8,13 @@ const RATE = 16000, takes = {};   // 'parcel/3-doubted' -> Uint8Array
 let current = 0, recorder, stream, playing;
 document.body.insertAdjacentHTML('afterbegin', DEFS);
 
-const linesOf = c => { let costume = c.costume; return c.turns.flatMap((t, i) => { costume = t.costume ?? costume; return [[`${i + 1}`, t.caller, costume], ...(t.callerIfDoubted ? [[`${i + 1}-doubted`, t.callerIfDoubted, costume]] : [])]; }); };
+const linesOf = c => { let costume = c.costume; return c.turns.flatMap((t, i) => { costume = t.costume ?? costume; return [[`${i + 1}`, t.caller, costume], ...(t.callerIfDoubted ? [[`${i + 1}-doubted`, t.callerIfDoubted, costume]] : []), ...(t.answer ? [[`${i + 1}-answer`, t.answer.caller, costume]] : [])]; }); };
 const total = calls.reduce((n, c) => n + linesOf(c).length, 0);
 
 function show() {
   $('pickers').innerHTML = calls.map((c, i) => `<button class="b" data-call="${i}" aria-pressed="${i === current}"><span class="t">${two(c.title.yue, c.title.en)}</span></button>`).join('');
   $('takes').innerHTML = linesOf(calls[current]).map(([key, text, costume]) => { const id = `${calls[current].id}/${key}`; return `<div class="take ${takes[id] ? 'done' : ''}" data-id="${id}">
-      <span class="ava">${figure(costume)}</span><p>${key.endsWith('doubted') ? `<small>${two('如果對方懷疑你', 'If the person doubted you')}</small>` : ''}${two(text.yue, text.en)}</p>
+      <span class="ava">${figure(costume)}</span><p>${/doubted|answer/.test(key) ? `<small>${two('如果對方懷疑你', 'If the person doubted you')}</small>` : ''}${two(text.yue, text.en)}</p>
       <div class="row2"><button class="b rec" data-do="record"><span class="t">${takes[id] ? two('再錄', 'Record again') : two('錄音', 'Record')}</span></button>
         <button class="b" data-do="play" ${takes[id] ? '' : 'disabled'}><span class="t">${two('聽吓', 'Listen')}</span></button></div></div>`; }).join('');
   const done = Object.keys(takes).length;

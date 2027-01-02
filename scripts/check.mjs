@@ -50,7 +50,11 @@ function checkStory(call, fileName, problems) {
     if (first.type !== 'goes-along') problems.push(`${where}: the first reply must be "goes-along"`);
     if (second.type === 'goes-along') problems.push(`${where}: the second reply must be "doubts" or "leaves"`);
     if (last && second.type !== 'leaves') problems.push(`${where}: this is the last turn, so the second reply must be "leaves"`);
-    if (!last && second.type === 'doubts' && !call.turns[i + 1].callerIfDoubted) problems.push(`turn ${i + 2}: add "callerIfDoubted", because the reply before it can be a doubt`);
+    const handsOver = !last && Boolean(call.turns[i + 1].costume);
+    if (handsOver && second.type === 'doubts' && !turn.answer) problems.push(`${where}: add "answer". Someone else speaks next, so this caller must answer the doubt first`);
+    if (turn.answer && !(handsOver && second.type === 'doubts')) problems.push(`${where}: "answer" is only for a doubt just before someone else speaks. Use "callerIfDoubted" in the next turn`);
+    if (turn.answer && (turn.answer.replies[0].type !== 'goes-along' || turn.answer.replies[1].type !== 'leaves')) problems.push(`${where}: the replies to "answer" must be "goes-along" and "leaves"`);
+    if (!last && second.type === 'doubts' && !turn.answer && !call.turns[i + 1].callerIfDoubted) problems.push(`turn ${i + 2}: add "callerIfDoubted", because the reply before it can be a doubt`);
     if (turn.step === 'money' && !last) problems.push(`${where}: the caller asks for money, so the call must end here`);
     for (const lang of ['yue', 'en']) for (const key of ['caller', 'callerIfDoubted'])
       if (turn[key] && !plain(turn[key][lang]).includes(plain(turn.lesson.quote[lang]))) problems.push(`${where}: the ${lang} quote is not in "${key}". Quote the caller's exact words.`);

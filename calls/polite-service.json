@@ -16,7 +16,7 @@
     {
       "step": "trust",
       "tactic": "authority",
-      "caller": { "yue": "你好，我係傢俬店客服，|員工編號三零七八。|多謝你上個月|幫襯我哋，|買咗張梳化。", "en": "Hello, furniture shop customer service, staff number 3078. Thank you for buying our sofa last month." },
+      "caller": { "yue": "你好，我係傢俬店客服，|員工編號三零七八。|多謝你上個月|喺我哋度買咗張梳化。", "en": "Hello, furniture shop customer service, staff number 3078. Thank you for buying our sofa last month." },
       "gets": { "yue": "你信唔信佢", "en": "Your trust" },
       "loss": "trust",
       "replies": [
@@ -41,6 +41,13 @@
         { "type": "goes-along", "yue": "好呀，你轉駁啦。", "en": "Great, put me through." },
         { "type": "doubts", "yue": "點解要搵銀行？", "en": "Why the bank?" }
       ],
+      "answer": {
+        "caller": { "yue": "因為賠償要由銀行|過數畀你。唔使擔心，|我而家幫你轉駁。", "en": "Because the refund is paid by the bank. Don’t worry, I’ll put you through now." },
+        "replies": [
+          { "type": "goes-along", "yue": "咁好啦，你轉駁啦。", "en": "All right, put me through." },
+          { "type": "leaves", "yue": "我自己打去銀行問。", "en": "I’ll ring the bank myself." }
+        ]
+      },
       "lesson": {
         "quote": { "yue": "公司會賠返兩成錢畀你。", "en": "We’ll pay you back 20%." },
         "sign": { "yue": "主動話要賠錢畀你", "en": "They offer you money first" },
@@ -53,7 +60,6 @@
       "tactic": "authority",
       "voice": { "pitch": 0.8 },
       "caller": { "yue": "你好，我係銀行|退款部。要核實身份，|請講你個戶口號碼|同結餘。", "en": "Hello, bank refunds here. To check who you are, tell me your account number and balance." },
-      "callerIfDoubted": { "yue": "你好，我係銀行|退款部。賠償要經|我哋過數。請講你個|戶口號碼同結餘。", "en": "Hello, bank refunds here. The money goes through us, so tell me your account number and balance." },
       "costume": "banker",
       "gets": { "yue": "你個戶口同結餘", "en": "Your account and balance" },
       "loss": "knows",

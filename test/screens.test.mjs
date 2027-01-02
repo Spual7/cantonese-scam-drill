@@ -38,7 +38,9 @@ async function open(options = {}, { setup, url = PAGE } = {}) {
 // Runs inside the page
 function walk([callNo, genuine]) {
   const find = action => document.querySelector(`#screen [data-a="${action}"]`), view = () => document.querySelector('.view');
-  const problems = [], tooTall = new Set(); let paths = 0;
+  const problems = [], tooTall = new Set(), data = JSON.parse(document.getElementById('data').textContent).calls[callNo]; let paths = 0;
+  // How many lines of the scam were heard. An answer to a question, just before someone else takes over, is not a new line.
+  const linesHeard = replies => { let n = 0, asked = false; for (const r of replies) { const turn = data.turns[n]; if (!asked && r === 'reply-1' && turn.answer) asked = true; else { asked = false; n++; } } return n; };
   const cut = v => [...v.querySelectorAll('ol, ul, p, blockquote, .stack')].find(e => e.scrollHeight > e.clientHeight + 1 && getComputedStyle(e).overflowY === 'hidden');
   const fits = () => { const v = view(), list = cut(v); if (list) tooTall.add(`"${list.className}" is cut off by ${list.scrollHeight - list.clientHeight}px: ${list.innerText.slice(0, 60).replace(/\s+/g, ' ')}`); if (v.scrollHeight > v.clientHeight + 1 || v.scrollWidth > v.clientWidth + 1) tooTall.add(`${v.className.split('-').pop()} (${v.scrollHeight - v.clientHeight}px): ${v.innerText.slice(0, 60).replace(/\s+/g, ' ')}`); };
   const tap = action => { const el = find(action); if (!el) return void problems.push(`no "${action}" button`); el.click(); fits(); };
@@ -58,7 +60,7 @@ function walk([callNo, genuine]) {
     if (find('rewind')) problems.push('there is nothing left to save, but the button is still there');
     tap('signs');
     let cards = 1; while (view().classList.contains('v-sign') && cards < 20) { tap('next'); cards++; }
-    if (!view().classList.contains('v-rule') || cards - 1 !== replies.length) problems.push(`path ${replies.join(' > ')} did not end properly`);
+    if (!view().classList.contains('v-rule') || cards - 1 !== linesHeard(replies)) problems.push(`path ${replies.join(' > ')} did not end properly`);
   };
   go([]);
   // After a real call there is nothing to warn about: no words for hanging up, no scam story, and no second round

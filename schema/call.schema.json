@@ -54,6 +54,16 @@
         "loss": { "description": "knows: a fact that the caller now has. trust: the person believed the caller. gone: money, time or control that the person no longer has. Not needed in a genuine call", "enum": ["knows", "trust", "gone"] },
         "how": { "description": "Only if it is not obvious: the words that gave it away", "$ref": "#/$defs/short" },
         "replies": { "description": "First one goes along. Second one doubts, or leaves the call.", "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/reply" } },
+        "answer": {
+          "description": "Needed when the second reply is a doubt and the next turn has a new costume. The caller answers the doubt first, and only then hands over. The second reply here leaves the call.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["caller", "replies"],
+          "properties": {
+            "caller": { "$ref": "#/$defs/speech" },
+            "replies": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "$ref": "#/$defs/reply" } }
+          }
+        },
         "lesson": {
           "type": "object",
           "additionalProperties": false,

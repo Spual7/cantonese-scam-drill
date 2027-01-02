@@ -43,6 +43,7 @@ Each turn has these parts:
 | `tactic` | How they do it. The list is in [docs/RESEARCH.md](docs/RESEARCH.md#labels) |
 | `caller` | What the caller says. Put `\|` where a long Cantonese line may break |
 | `callerIfDoubted` | What they say instead if the last reply was a doubt |
+| `answer` | Only when the next turn has a new `costume` and the second reply here is a question. The caller answers it first, and then hands over |
 | `gets` | What the caller gets if the person goes along, such as “which bank you use”. Add `how` if it is not obvious what gave it away |
 | `loss` | `knows` for a fact, `trust` if the person believed the caller, or `gone` for money, time or control |
 | `replies` | Two choices. The first `goes-along`. The second `doubts` (stays on the line) or `leaves` |
