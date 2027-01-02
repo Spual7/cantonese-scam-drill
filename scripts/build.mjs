@@ -38,7 +38,7 @@ const link = (href, yue, en) => `<a class="b" href="${esc(href)}" target="_blank
 const font = readFileSync(at('src/fonts/atkinson-hyperlegible-next.woff2')).toString('base64');
 const css = `@font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; font-display: swap; src: url(data:font/woff2;base64,${font}) format("woff2") }\n` + read('src/style.css') + read('src/art.css');
 const script = names => `{\n${names.map(name => read(`src/${name}.js`)).join('\n')}}`;
-const js = script(['art', 'tricks', 'taps', 'voice', 'count', 'app']);
+const js = script(['art', 'tricks', 'taps', 'settings', 'voice', 'count', 'app']);
 // Only the parts that the page needs, with < escaped so that text can never close the data block
 const shown = calls.map(({ $schema, basedOn, madeFor, places, order, ...rest }) => rest);
 const lessons = tricks.map(({ $schema, order, sources, ...rest }) => rest);
@@ -49,26 +49,28 @@ const data = safe({ calls: shown, tricks: lessons, voices, times, site: { url, c
 const csp = (code, media, counts) => `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${createHash('sha256').update(code).digest('base64')}'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src ${media};${counts && counter ? ` connect-src ${counter};` : ''} base-uri 'none'; form-action 'none'">`;
 // Where there is a counter, the page says so
 const counted = counter ? `<p class="fine">${two({ yue: '呢個網站會數吓有幾多人嚟過同練過，但唔會知道你係邊個，亦唔會記低你嘅答案。', en: 'This website counts how many people visit and practise. It never knows who you are, and it never saves your answers.' })}</p>` : '';
-const card = (file, title, description) => [['og:type', 'website'], ['og:url', site.url + file], ['og:title', title], ['og:description', description], ['og:image', site.url + 'card.png'], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', 'Five costumes with smiling masks on a rail: the scammer’s wardrobe'], ['og:locale', 'zh_HK']]
+const card = (file, title, description) => [['og:type', 'website'], ['og:url', site.url + file], ['og:title', title], ['og:description', description], ['og:image', site.url + 'card.png'], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', '騙徒衣櫃：一排制服，個個都戴住笑面面具'], ['og:locale', 'zh_HK']]
   .map(([name, value]) => `<meta property="${name}" content="${esc(value)}">`).join('\n') + '\n<meta name="twitter:card" content="summary_large_image">';
-const from = groups => `<details class="from"><summary>${two({ yue: '資料來源', en: 'Where the facts come from' })}</summary><ul>\n      ${groups.map(([title, list]) => `<li><b>${two(title)}</b> ${list.map(s => `<a href="${esc(s.link)}" target="_blank" rel="noopener">${esc(s.name)}</a>`).join('<br>')}</li>`).join('\n      ')}\n    </ul></details>`;
+const from = groups => `<details class="from"><summary>${two({ yue: '資料來源', en: 'Where the facts come from' })}</summary><ul>\n      ${groups.map(([title, list]) => `<li><b>${two(title)}</b> ${list.map(s => `<a href="${esc(s.link)}" target="_blank" rel="noopener">${two(s.name)}</a>`).join('<br>')}</li>`).join('\n      ')}\n    </ul></details>`;
 const me = link(site.linkedin, '喺 LinkedIn 搵我', 'Find me on LinkedIn') + link(site.repo, '睇原始碼', 'See the code on GitHub');
 const fill = {
   '<!-- build:csp -->': csp(js, "'self'", true), '<!-- build:counted -->': counted,
-  '<!-- build:card -->': card('', '防騙練習電話 · Practise the scam call before the real one', '聽騙徒點講，揀你會點答。手機、電腦都用得，唔使裝 App。Free practice calls in Cantonese, on a phone or a computer, with English under every line.'),
+  '<!-- build:card -->': card('', '防騙練習電話｜趁未遇到真騙徒，先練習一次', '聽騙徒點講，揀你會點答，再記住停、查、問。免費，手機、電腦都用得，唔使裝 App。'),
   '/* build:css */': css, '/* build:data */': data, '/* build:js */': js,
   '<!-- build:help -->': `<ol class="todo">\n      ${items(site.help)}\n    </ol>`,
   '<!-- build:sources -->': from([...tricks.map(t => [t.title, t.sources]), [{ yue: '已經中咗招', en: 'If it already happened' }, [...site.helpSources, tricks.find(t => t.id === 'remote').sources[0]]]]),
   '<!-- build:safe -->': `<ul>\n      ${items(site.safe).replaceAll('<li>', `<li>${TICK}`)}\n    </ul>`,
   '<!-- build:links -->': (site.feedback ? link(site.feedback, '畀意見（Google 問卷）', 'Give feedback (Google Form)') : '') + me
 };
-const put = (file, parts) => read(file).replace(/<!-- build:(csp|card|sources|help|safe|links|counted) -->|\/\* build:(css|data|js) \*\//g, mark => parts[mark]);
+// Ties each comma and full stop to the word before it, so that no line starts with one (like `tied` in settings.js)
+const tie = html => html.replace(/<body[^]*?(?=<script)/, body => body.replace(/>[^<]+/g, text => text.replace(/([^\s|;>])([，。！？、：」]+)/g, '<span class="nb">$1$2</span>')));
+const put = (file, parts) => tie(read(file).replace(/<!-- build:(csp|card|sources|help|safe|links|counted) -->|\/\* build:(css|data|js) \*\//g, mark => parts[mark]));
 const page = put('src/index.html', fill);
 // The page that explains social engineering
-const socialJs = script(['art', 'taps', 'voice', 'count', 'social-engineering']);
+const socialJs = script(['art', 'taps', 'settings', 'voice', 'count', 'social-engineering']);
 const social = put('src/social-engineering.html', {
   '<!-- build:csp -->': csp(socialJs, "'self'", true), '<!-- build:counted -->': counted,
-  '<!-- build:card -->': card('social-engineering.html', '咩係社交工程？ · What is social engineering?', '騙徒嘅目標唔係電腦，係你。Scammers target people, not computers. How they do it, and three things you can do.'),
+  '<!-- build:card -->': card('social-engineering.html', '咩係社交工程？｜防騙練習電話', '騙徒嘅目標唔係電腦，係你。佢點解知你個名？AI 點樣扮到把聲、個樣、張相？'),
   '/* build:css */': css, '/* build:data */': safe({ voices: { guide: voices.guide }, site: { url, counter } }), '/* build:js */': socialJs, '<!-- build:links -->': me, '<!-- build:sources -->': from(site.socialSources.map(g => [g.title, g.sources]))
 });
 // The page where people record a voice for the caller

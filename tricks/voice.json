@@ -8,7 +8,7 @@
   "like": { "yue": "好似影印機，影出嚟一模一樣。", "en": "Like a photocopier: the copy looks the same." },
   "do": { "yue": "問啲得屋企人先知嘅嘢，再打返佢平時個號碼。", "en": "Ask something only family knows. Then ring their usual number." },
   "sources": [
-    { "name": "Hong Kong Police: a short recording is enough to imitate a voice, 1 April 2025 (Chinese)", "link": "https://www.police.gov.hk/offbeat120/scam/02_hk-ai-scam-prevention-guide.html", "checked": "2026-12-26" },
-    { "name": "Investor and Financial Education Council, Hong Kong: ask a question you agreed beforehand, 20 May 2025", "link": "https://ifec.org.hk/web/en/blog/2025/05/ai-scams.page", "checked": "2026-12-26" }
+    { "name": { "yue": "香港警察：一小段錄音就扮到把聲，2025年4月1日", "en": "Hong Kong Police: a short recording is enough to imitate a voice, 1 April 2025 (Chinese)" }, "link": "https://www.police.gov.hk/offbeat120/scam/02_hk-ai-scam-prevention-guide.html", "checked": "2026-12-26" },
+    { "name": { "yue": "投委會（IFEC）：眼見耳聽都未必為真，問個約定咗嘅問題，2025年5月20日", "en": "Investor and Financial Education Council, Hong Kong: ask a question you agreed beforehand, 20 May 2025 (Chinese)" }, "link": "https://ifec.org.hk/web/tc/blog/2025/05/ai-scams.page", "checked": "2026-12-26" }
   ]
 }

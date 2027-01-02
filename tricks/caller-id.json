@@ -8,7 +8,7 @@
   "like": { "yue": "好似信封上面嘅寄信人，邊個都寫得。", "en": "Like the sender’s name on an envelope: anyone can write it." },
   "do": { "yue": "收線，打返銀行卡後面個號碼。", "en": "Hang up. Ring the number on the back of your card." },
   "sources": [
-    { "name": "Office of the Communications Authority, Hong Kong: fraudulent calls", "link": "https://www.ofca.gov.hk/en/consumer_focus/guide/hot_topics/fraudulent_calls/index.html", "checked": "2026-12-26" },
-    { "name": "Hong Kong Government: warning messages for calls that start with +852, 11 April 2023", "link": "https://www.info.gov.hk/gia/general/202304/11/P2023041100271.htm", "checked": "2026-12-26" }
+    { "name": { "yue": "通訊事務管理局辦公室：小心提防詐騙電話", "en": "Office of the Communications Authority, Hong Kong: fraudulent calls (Chinese)" }, "link": "https://www.ofca.gov.hk/tc/consumer_focus/guide/hot_topics/fraudulent_calls/index.html", "checked": "2026-12-26" },
+    { "name": { "yue": "香港政府：+852 開頭嘅來電會有警告訊息，2023年4月11日（英文）", "en": "Hong Kong Government: warning messages for calls that start with +852, 11 April 2023" }, "link": "https://www.info.gov.hk/gia/general/202304/11/P2023041100271.htm", "checked": "2026-12-26" }
   ]
 }

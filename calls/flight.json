@@ -1,0 +1,85 @@
+{
+  "$schema": "../schema/call.schema.json",
+  "id": "flight",
+  "order": 24,
+  "costume": "airline",
+  "title": { "yue": "航班取消", "en": "The cancelled flight" },
+  "afterwards": { "yue": "航班冇取消，亦冇賠償。佢唔係航空公司嘅人。", "en": "No flight was cancelled. The caller isn’t from the airline." },
+  "madeFor": ["everyone", "families"],
+  "places": ["Hong Kong"],
+  "basedOn": { "type": "official-source", "note": "Hong Kong Police Anti-Deception Coordination Centre alert, 6 October 2026: fake airline staff ring the day before the flight. One traveller lost HK$1.36 million", "link": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-2107380001847996418.html" },
+  "trick": "link",
+  "turns": [
+    {
+      "step": "trust",
+      "tactic": "problem",
+      "caller": { "yue": "你好，航空公司打嚟㗎。|你聽日去東京|嗰班機取消咗，|真係唔好意思。", "en": "Hello, this is the airline. Your flight to Tokyo tomorrow is cancelled. We’re very sorry." },
+      "gets": { "yue": "你係咪真係聽日走", "en": "Whether you really leave tomorrow" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "吓？我聽日就走喎！", "en": "What? I leave tomorrow!" },
+        { "type": "doubts", "yue": "點解冇電郵通知我？", "en": "Why was there no email?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "你聽日去東京嗰班機取消咗。", "en": "Your flight to Tokyo tomorrow is cancelled." },
+        "sign": { "yue": "臨出發先話航班取消", "en": "Cancelled just before you go" },
+        "why": { "yue": "你趕住出發，就冇時間查清楚。", "en": "You’re in a rush, so you don’t check." },
+        "do": { "yue": "收線，自己上航空公司網站睇。", "en": "Hang up. Check the airline’s own website." }
+      }
+    },
+    {
+      "step": "trust",
+      "tactic": "false-help",
+      "caller": { "yue": "唔使擔心，我幫你|改搭第二班機，|每張機票仲會|賠三百蚊。", "en": "Don’t worry. I’ll move you to another flight, and pay you $300 a ticket." },
+      "callerIfDoubted": { "yue": "電郵遲啲會到。你個名|同航班號碼，我哋都有。|我幫你改搭第二班機，|每張機票仲會|賠三百蚊。", "en": "It’s coming. We have your name and flight number. I’ll move you to another flight, and pay you $300 a ticket." },
+      "gets": { "yue": "你信唔信佢", "en": "Your trust" },
+      "loss": "trust",
+      "replies": [
+        { "type": "goes-along", "yue": "咁就好啦，唔該晒！", "en": "That’s great, thank you!" },
+        { "type": "doubts", "yue": "我想自己查清楚先。", "en": "I want to check this myself first." }
+      ],
+      "lesson": {
+        "quote": { "yue": "我幫你改搭第二班機，每張機票仲會賠三百蚊。", "en": "I’ll move you to another flight, and pay you $300 a ticket." },
+        "sign": { "yue": "講得出你搭邊班機，仲話賠錢", "en": "Knows your flight, and offers money" },
+        "why": { "yue": "你嘅資料可能漏咗出去，佢先知你搭邊班機。", "en": "Leaked details may tell them which flight you’re on." },
+        "do": { "yue": "佢講得幾啱都好，都要收線查證。", "en": "Right details prove nothing. Hang up and check." }
+      }
+    },
+    {
+      "step": "details",
+      "tactic": "urgency",
+      "caller": { "yue": "我傳條連結畀你，|你撳入去，|登入網上銀行，|我哋即刻過錢畀你。", "en": "I’ll send you a link. Tap it and log in to your online bank. We’ll pay you right away." },
+      "callerIfDoubted": { "yue": "你聽日就飛，再查就|趕唔切㗎喇。|我傳條連結畀你，|你撳入去，|登入網上銀行，|我哋即刻過錢畀你。", "en": "No time to check! I’ll send you a link. Tap it and log in to your online bank. We’ll pay you right away." },
+      "gets": { "yue": "你個銀行密碼", "en": "Your bank password" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "好，你傳嚟啦。", "en": "OK, send it." },
+        { "type": "doubts", "yue": "賠錢點解要登入？", "en": "Why log in to get paid?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "我傳條連結畀你，你撳入去，登入網上銀行。", "en": "I’ll send you a link. Tap it and log in to your online bank." },
+        "sign": { "yue": "叫你撳連結，登入銀行", "en": "A link to log in to your bank" },
+        "why": { "yue": "嗰個係假網站，你打嘅密碼畀佢睇晒。", "en": "It’s a fake site. They see your password." },
+        "do": { "yue": "唔好撳。自己開返銀行 App。", "en": "Don’t tap. Open your own bank app." }
+      }
+    },
+    {
+      "step": "money",
+      "tactic": "routine",
+      "caller": { "yue": "最後一步，你轉一萬蚊|驗證戶口。搞掂之後，|筆錢會全數|退返畀你。", "en": "Last step. Transfer $10,000 to verify your account. You’ll get it all back after that." },
+      "callerIfDoubted": { "yue": "驗證咗戶口，|先過到錢㗎。你轉一萬蚊|驗證戶口。搞掂之後，|筆錢會全數|退返畀你。", "en": "We can only pay a verified account. Transfer $10,000 to verify your account. You’ll get it all back after that." },
+      "gets": { "yue": "你啲錢", "en": "Your money" },
+      "loss": "gone",
+      "replies": [
+        { "type": "goes-along", "yue": "要轉去邊度？", "en": "Where do I send it?" },
+        { "type": "leaves", "yue": "我自己打去航空公司。", "en": "I’ll ring the airline myself." }
+      ],
+      "lesson": {
+        "quote": { "yue": "你轉一萬蚊驗證戶口。", "en": "Transfer $10,000 to verify your account." },
+        "sign": { "yue": "要你先轉錢，話會退返", "en": "Pay first, refund later" },
+        "why": { "yue": "錢轉咗出去，就好難追返。", "en": "Once it’s sent, it’s hard to get back." },
+        "do": { "yue": "收線，打 18222。", "en": "Hang up and ring 18222." }
+      }
+    }
+  ]
+}

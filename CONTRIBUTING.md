@@ -48,7 +48,7 @@ Each turn has these parts:
 | `replies` | Two choices. The first `goes-along`. The second `doubts` (stays on the line) or `leaves` |
 | `lesson` | The caller's exact words (`quote`), the warning `sign`, `why` it works, and what to `do` |
 
-For the whole call, write `afterwards`: what was not true, such as “Your family is fine.” It shows as soon as the call ends, even after the first line. Then choose a `costume`: `family`, `service`, `courier`, `officer`, `survey`, `banker` or `clinic`. If the caller hands over to someone else, put the new `costume` in that turn. `trick` names the scene in the toolbox that explains this call best.
+For the whole call, write `afterwards`: what was not true, such as “Your family is fine.” It shows as soon as the call ends, even after the first line. Then choose a `costume`: `family`, `service`, `courier`, `officer`, `survey`, `banker`, `shop`, `airline` or `clinic`. If the caller hands over to someone else, put the new `costume` in that turn. `trick` names the scene in the toolbox that explains this call best.
 
 **A real caller** has `"genuine": true`. They ask for no details and no money, and don't mind if you hang up and check.
 
@@ -64,7 +64,7 @@ Please read the [safety rules](SAFETY.md) before you start.
 
 ## Improve the toolbox
 
-The words are in `tricks/`, one file for each scene, and the drawings are in `src/tricks.js`. Every trick needs at least one official source and the day you checked it, or the checker rejects it.
+The words are in `tricks/`, one file for each scene, and the drawings are in `src/tricks.js`. The website is read in Cantonese, so give every source a name in Cantonese and in English. Every trick needs at least one official source and the day you checked it, or the checker rejects it.
 
 ## Other languages
 

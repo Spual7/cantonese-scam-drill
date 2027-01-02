@@ -3,12 +3,13 @@
   "id": "leak",
   "order": 30,
   "title": { "yue": "資料漏咗出去", "en": "Leaked details" },
-  "see": { "yue": "佢講得出你個名。", "en": "They already know your name." },
-  "truth": { "yue": "有啲公司嘅客人資料漏咗出去，騙徒可能攞到。", "en": "Companies sometimes leak people’s details, and scammers can get them." },
+  "see": { "yue": "佢講得出你個名，仲知你買過咩。", "en": "They know your name, and even what you bought." },
+  "truth": { "yue": "客人資料漏咗出去，騙徒就可以度身訂造個故事嚟呃你。", "en": "With leaked details, scammers can write a story just for you." },
   "like": { "yue": "好似有人執到你張卡片。", "en": "Like someone finding your name card." },
-  "do": { "yue": "佢講得啱你個名，都要收線查證。", "en": "Even if they know your name, hang up and check." },
+  "do": { "yue": "佢講得幾啱都好，都要收線查證。", "en": "However much they know, hang up and check." },
   "sources": [
-    { "name": "Hong Kong’s four financial regulators: a caller who knows your details still has to be checked, 2 December 2026", "link": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261202-3/", "checked": "2026-12-26" },
-    { "name": "HKCERT: data from about 50 schools accessed, 16 December 2026 (Chinese)", "link": "https://www.hkcert.org/tc/blog/eclass-cyberattack-exposes-data-from-around-50-schools-hkcert-warns-schools-and-parents-of-targeted-phishing-attacks", "checked": "2026-12-26" }
+    { "name": { "yue": "香港警察短片：提防精準詐騙，停、查、問，2026年12月", "en": "Hong Kong Police video: scams made to measure from leaked details. Stop, check, ask, December 2026 (Chinese)" }, "link": "https://www.youtube.com/watch?v=n2QGFHmYgw8", "checked": "2027-01-02" },
+    { "name": { "yue": "金管局、證監會、保監局、積金局：對方講得出你嘅資料，都要核實身分，2026年12月2日", "en": "Hong Kong’s four financial regulators: a caller who knows your details still has to be checked, 2 December 2026 (Chinese)" }, "link": "https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261202-3/", "checked": "2026-12-26" },
+    { "name": { "yue": "HKCERT：大約 50 間學校嘅資料畀人攞咗，2026年12月16日", "en": "HKCERT: data from about 50 schools accessed, 16 December 2026 (Chinese)" }, "link": "https://www.hkcert.org/tc/blog/eclass-cyberattack-exposes-data-from-around-50-schools-hkcert-warns-schools-and-parents-of-targeted-phishing-attacks", "checked": "2026-12-26" }
   ]
 }

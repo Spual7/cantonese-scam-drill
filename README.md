@@ -2,7 +2,7 @@
 
 Practise a scam phone call in Cantonese before a real one. It is free and runs in the browser of your phone or computer, with nothing to install.
 
-![Three phone screens. A caller dressed as a customs officer asks for an ID number. Then the costume is off, and a list shows what the scammer took. Then a short scene shows that a one-time code is a key.](docs/images/screens.png)
+![Three phone screens in Cantonese. First, a list of practice calls. Then a very polite caller gives a staff number. Then the costume is off, and a list shows what the scammer took.](docs/images/screens.png)
 
 **[Try it](https://spual7.github.io/cantonese-scam-drill/)** · [What is social engineering?](https://spual7.github.io/cantonese-scam-drill/social-engineering.html) · [Share a call you received](CONTRIBUTING.md) · [For teachers and researchers](docs/RESEARCH.md) · [Tried it? Give feedback](https://docs.google.com/forms/d/e/1FAIpQLSdco3elhg0pIrrsF8oUwW4MBiR-Hb5kLFb1qg3P-wuCKmCC4A/viewform)
 
@@ -14,16 +14,18 @@ The phone rings. You choose a reply, or hang up. When the call ends, it says tha
 
 | Part | What it does |
 | --- | --- |
-| Six calls | Five scams, and one real caller. People also need to practise trusting the right call. |
+| Eight calls | Seven scams, and one real caller. Two of them follow police alerts from late 2026: the very polite customer service with a staff number, and the cancelled flight. People also need to practise trusting the right call. |
 | 隨機來電 Surprise call | Rings without saying which call it is, or whether it is real |
-| 騙徒衣櫃 The scammer’s wardrobe | Officer, courier, grandson: a new costume, but the same scammer every time |
+| 騙徒衣櫃 The scammer’s wardrobe | Officer, courier, airline, grandson: a new costume, but the same scammer every time |
 | 佢想知、想攞嘅嘢 What they were after | Shows what the caller learned and took, and which words gave it away. Then you can hang up one step earlier. Every row is read aloud and lights up, for people who hear better than they see. |
 | 騙徒工具箱 The scammer’s toolbox | Six short scenes explain fake caller ID, one-time codes, leaked details, copied voices, fake links and spying apps, with no technical words |
 | 咩係社交工程？ What is social engineering? | One page in plain words. Scammers target people, not computers. How they know your name, and how AI copies a voice, a face or a photo. Press 讀畀我聽 and it reads itself aloud in about two minutes while the pictures move, so an elderly centre can show it on a big screen. |
 | Your own words | Choose how you will hang up and say it out loud. The second round has no words on the screen, like a real call. |
 | If it already happened | What to do now, from the police, the banks and the regulators |
 
-It ends with three steps: 收線 hang up, 查證 fact check with a number you already know, and 搵人幫 get help from family or the police helpline.
+It ends with three steps, in the words of a [Hong Kong Police video](https://www.youtube.com/watch?v=n2QGFHmYgw8), 「停、查、問」: 停 stop and hang up, 查 fact check with a number you already know, and 問 ask your family or the police helpline.
+
+The website is in Cantonese. Tap **English** at the top, or open [this link](https://spual7.github.io/cantonese-scam-drill/?english), to see English under every line.
 
 ## Why
 
@@ -71,8 +73,8 @@ flowchart LR
 | Contributed text is not trusted | It is checked before the build and escaped on the page. A content security policy lets the page run only its own script, and contact no other website except the visitor counter. See [SECURITY.md](SECURITY.md). |
 | Visits are counted, people are not | The website counts visits, started calls and finished calls with [GoatCounter](https://www.goatcounter.com/), so we know whether anyone uses it. A link in a post can end with a label, such as `?ref=threads-police`, and GoatCounter then lists that label under “Top referrers”. No cookies, and never an answer. If you copy the project, put your own counter in `src/site.json`, or delete that line. |
 | No source, no lesson | The checker rejects a trick that has no official source and date. The page about social engineering lists its sources too. |
-| No framework, no image files | The drawings are code. Each page is one file of less than 200 KB, so it can be copied to a USB stick and used without internet. Copy the `voices` folder too, or the phone’s own voice speaks. |
-| Cantonese first, English below | The calls are for Cantonese speakers. English helps family, teachers and reviewers, and can be switched off. |
+| No framework, no image files | The drawings are code. Each page is one file of about 200 KB or less, so it can be copied to a USB stick and used without internet. Copy the `voices` folder too, or the phone’s own voice speaks. |
+| Cantonese first | The calls are for Cantonese speakers, so everything is in Cantonese. English is one tap away, for family, teachers and reviewers. |
 | Only a Hong Kong voice | Recorded lines play first. For the rest, if the device has several voices, the most natural one speaks. If it has none, the call shows as text. A Mandarin voice reading Cantonese would sound wrong. |
 | The risky reply moves around | If it always stayed on top, people could pass by tapping the same place every time. |
 

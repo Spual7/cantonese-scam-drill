@@ -8,7 +8,7 @@
   "like": { "yue": "屋企鎖匙，你唔會畀陌生人。", "en": "You’d never give a stranger your door key." },
   "do": { "yue": "唔好講出嚟。佢叫你撳「確認」，都唔好撳。銀行唔會問你攞。", "en": "Don’t say it, and don’t press “approve” for a caller. Your bank won’t ask for it." },
   "sources": [
-    { "name": "Hong Kong Monetary Authority: banks never ask for passwords or one-time codes by phone, text or email, 15 October 2026", "link": "https://www.hkma.gov.hk/eng/news-and-media/scam-alert/2026/10/20261015-3/", "checked": "2026-12-26" },
-    { "name": "Hong Kong Monetary Authority: do not approve a transaction because a caller tells you to, 4 September 2026", "link": "https://www.info.gov.hk/gia/general/202609/04/P2026090400699.htm", "checked": "2026-12-26" }
+    { "name": { "yue": "金管局：銀行唔會打電話、短訊或者電郵問你攞密碼，2026年10月15日", "en": "Hong Kong Monetary Authority: banks never ask for passwords or one-time codes by phone, text or email, 15 October 2026 (Chinese)" }, "link": "https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/10/20261015-3/", "checked": "2026-12-26" },
+    { "name": { "yue": "金管局：唔好因為有人打嚟叫你，就確認交易，2026年9月4日（英文）", "en": "Hong Kong Monetary Authority: do not approve a transaction because a caller tells you to, 4 September 2026" }, "link": "https://www.info.gov.hk/gia/general/202609/04/P2026090400699.htm", "checked": "2026-12-26" }
   ]
 }

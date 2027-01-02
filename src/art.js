@@ -22,7 +22,7 @@ function thief() {
 }
 
 // ---------- Costumes: top (clothes), hat (anything on the head) and prop (in front) ----------
-// The hair goes with the voice: customer service, the courier, the survey caller and the clinic are women.
+// The hair goes with the voice: the family member, the officer, the shop assistant and the banker are men. The others are women.
 // name: how the costume is labelled on the rail
 const COSTUMES = {
   family: {
@@ -56,6 +56,16 @@ const COSTUMES = {
     name: { yue: '銀行職員', en: 'Banker' },
     top: `<path d="${TORSO}" fill="var(--ink2)"/><path d="M82 147l18 50 18-50z" fill="var(--paper)"/><path d="M95 156h10l5 32-10 12-10-12z" fill="var(--orange)"/>`,
     hat: `<path d="M63 82C54 28 146 26 138 82 132 60 112 66 84 58 74 60 66 68 63 82z" fill="var(--brown)"/><g fill="none"><circle cx="83" cy="93" r="13"/><circle cx="117" cy="93" r="13"/></g>`
+  },
+  shop: {
+    name: { yue: '店員', en: 'Shop staff' },
+    top: `<path d="${TORSO}" fill="var(--sky)"/><path d="M82 147l18 22 18-22" fill="var(--paper)"/><path d="M66 166h68v56H66z" fill="var(--blue2)"/><path d="M72 166l8-18M128 166l-8-18" fill="none"/><rect x="78" y="184" width="44" height="26" rx="4" fill="var(--paper)"/><text x="100" y="203" font-size="17" class="tx">職員</text>`,
+    hat: `<path d="M62 84C52 30 148 30 138 84 133 64 122 62 106 64 92 65 74 60 62 84z" fill="var(--ink2)"/>`
+  },
+  airline: {
+    name: { yue: '航空公司', en: 'Airline' },
+    top: `<path d="${TORSO}" fill="var(--navy)"/><path d="M78 148q22 22 44 0l-6 22H84z" fill="var(--orange)"/><path d="M104 168l22 20-20 8z" fill="var(--orange)"/><path d="M34 190h34M40 198h22" class="w3l" stroke="var(--orange)" stroke-width="5" stroke-linecap="round"/>`,
+    hat: `<circle cx="146" cy="76" r="15" fill="var(--brown)"/><path d="M62 90C50 34 150 34 138 90 134 68 118 62 100 62S66 68 62 90z" fill="var(--brown)"/><path d="M70 54C72 22 128 22 130 54 112 46 88 46 70 54z" fill="var(--navy)"/><path d="M70 54c18-8 42-8 60 0" fill="none" stroke="var(--orange)" stroke-width="5"/>`
   }
 };
 // A real caller: these are their own clothes

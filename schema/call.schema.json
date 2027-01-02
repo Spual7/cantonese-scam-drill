@@ -30,7 +30,7 @@
     "turns": { "description": "What the caller says, in order", "type": "array", "minItems": 2, "maxItems": 6, "items": { "$ref": "#/$defs/turn" } }
   },
   "$defs": {
-    "costume": { "enum": ["family", "service", "courier", "officer", "survey", "banker", "clinic"] },
+    "costume": { "enum": ["family", "service", "courier", "officer", "survey", "banker", "shop", "airline", "clinic"] },
     "turn": {
       "type": "object",
       "additionalProperties": false,

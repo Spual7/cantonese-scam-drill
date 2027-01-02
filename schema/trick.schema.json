@@ -20,7 +20,7 @@
       "items": {
         "type": "object", "additionalProperties": false, "required": ["name", "link", "checked"],
         "properties": {
-          "name": { "type": "string", "minLength": 4, "maxLength": 160 },
+          "name": { "type": "object", "additionalProperties": false, "required": ["yue", "en"], "properties": { "yue": { "type": "string", "minLength": 4, "maxLength": 100 }, "en": { "type": "string", "minLength": 4, "maxLength": 160 } } },
           "link": { "type": "string", "pattern": "^https://[^\\s<>\"]+$", "maxLength": 300 },
           "checked": { "type": "string", "pattern": "^20\\d\\d-[01]\\d-[0-3]\\d$" }
         }

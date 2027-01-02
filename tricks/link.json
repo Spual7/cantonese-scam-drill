@@ -8,7 +8,7 @@
   "like": { "yue": "好似間舖頭掛咗個假招牌。", "en": "Like a shop with a false sign over the door." },
   "do": { "yue": "唔好撳。自己開返銀行 App。", "en": "Don’t tap it. Open your bank’s own app." },
   "sources": [
-    { "name": "Hong Kong Monetary Authority: internet banking safety tips", "link": "https://www.hkma.gov.hk/eng/smart-consumers/internet-banking/", "checked": "2026-12-26" },
-    { "name": "Office of the Communications Authority, Hong Kong: registered SMS senders", "link": "https://www.ofca.gov.hk/en/consumer_focus/guide/hot_topics/ssrs/", "checked": "2026-12-26" }
+    { "name": { "yue": "金管局：網上銀行安全貼士", "en": "Hong Kong Monetary Authority: internet banking safety tips (Chinese)" }, "link": "https://www.hkma.gov.hk/chi/smart-consumers/internet-banking/", "checked": "2026-12-26" },
+    { "name": { "yue": "通訊事務管理局辦公室：短訊發送人登記制", "en": "Office of the Communications Authority, Hong Kong: registered SMS senders (Chinese)" }, "link": "https://www.ofca.gov.hk/tc/consumer_focus/guide/hot_topics/ssrs/", "checked": "2026-12-26" }
   ]
 }

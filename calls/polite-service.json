@@ -1,0 +1,88 @@
+{
+  "$schema": "../schema/call.schema.json",
+  "id": "polite-service",
+  "order": 22,
+  "costume": "shop",
+  "title": { "yue": "有禮貌嘅|客服", "en": "The very polite caller" },
+  "afterwards": { "yue": "張梳化冇問題，亦冇賠償。有禮貌，都可以係騙徒。", "en": "No unsafe sofa, no refund. Polite callers can be scammers too." },
+  "madeFor": ["everyone", "older adults"],
+  "places": ["Hong Kong"],
+  "basedOn": { "type": "official-source", "note": "Hong Kong Police Anti-Deception Coordination Centre alert, 17 December 2026: fake customer service with good manners, fluent Cantonese and a staff number", "link": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-2133483704426262530.html" },
+  "trick": "leak",
+  "turns": [
+    {
+      "step": "trust",
+      "tactic": "authority",
+      "caller": { "yue": "你好，我係傢俬店客服，|員工編號三零七八。|多謝你上個月|幫襯我哋，|買咗張梳化。", "en": "Hello, furniture shop customer service, staff number 3078. Thank you for buying our sofa last month." },
+      "gets": { "yue": "你信唔信佢", "en": "Your trust" },
+      "loss": "trust",
+      "replies": [
+        { "type": "goes-along", "yue": "係呀，有咩事？", "en": "Yes, what is it?" },
+        { "type": "doubts", "yue": "你點知我買過梳化？", "en": "How do you know I bought a sofa?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "我係傢俬店客服，員工編號三零七八。", "en": "furniture shop customer service, staff number 3078." },
+        "sign": { "yue": "有禮貌，又報員工編號", "en": "Polite, with a staff number" },
+        "why": { "yue": "員工編號，邊個都作得出。", "en": "Anyone can make up a staff number." },
+        "do": { "yue": "收線，自己打去舖頭問。", "en": "Hang up. Ring the shop yourself." }
+      }
+    },
+    {
+      "step": "trust",
+      "tactic": "gift",
+      "caller": { "yue": "你張梳化有安全問題，|真係好對唔住。公司會|賠返兩成錢畀你，|我幫你轉駁去銀行。", "en": "That sofa has a safety problem. We’re so sorry. We’ll pay you back 20%. I’ll pass you to the bank." },
+      "callerIfDoubted": { "yue": "我哋有你張訂單㗎。|你張梳化有安全問題，|公司會賠返|兩成錢畀你，|我幫你轉駁去銀行。", "en": "We have your order. That sofa has a safety problem. We’ll pay you back 20%. I’ll pass you to the bank." },
+      "gets": { "yue": "你想攞賠償", "en": "That you want the refund" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "好呀，你轉駁啦。", "en": "Great, put me through." },
+        { "type": "doubts", "yue": "點解要搵銀行？", "en": "Why the bank?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "公司會賠返兩成錢畀你。", "en": "We’ll pay you back 20%." },
+        "sign": { "yue": "主動話要賠錢畀你", "en": "They offer you money first" },
+        "why": { "yue": "有錢收，你就會放低戒心。", "en": "Money coming in makes you less careful." },
+        "do": { "yue": "唔好畀佢轉駁，收線自己打去問。", "en": "Don’t be passed on. Hang up and ring them." }
+      }
+    },
+    {
+      "step": "details",
+      "tactic": "authority",
+      "voice": { "pitch": 0.8 },
+      "caller": { "yue": "你好，我係銀行|退款部。要核實身份，|請講你個戶口號碼|同結餘。", "en": "Hello, bank refunds here. To check who you are, tell me your account number and balance." },
+      "callerIfDoubted": { "yue": "你好，我係銀行|退款部。賠償要經|我哋過數。請講你個|戶口號碼同結餘。", "en": "Hello, bank refunds here. The money goes through us, so tell me your account number and balance." },
+      "costume": "banker",
+      "gets": { "yue": "你個戶口同結餘", "en": "Your account and balance" },
+      "loss": "knows",
+      "replies": [
+        { "type": "goes-along", "yue": "我會答佢。", "en": "I’d answer." },
+        { "type": "doubts", "yue": "你哋冇記錄㗎咩？", "en": "Don’t you have my records?" }
+      ],
+      "lesson": {
+        "quote": { "yue": "請講你個戶口號碼同結餘。", "en": "tell me your account number and balance." },
+        "sign": { "yue": "要你個戶口同結餘", "en": "They wanted your bank details" },
+        "why": { "yue": "佢想知你有幾多錢，可以呃幾多。", "en": "They want to know how much they can take." },
+        "do": { "yue": "唔好講，直接收線。", "en": "Don’t tell them. Just hang up." }
+      }
+    },
+    {
+      "step": "money",
+      "tactic": "routine",
+      "voice": { "pitch": 0.8 },
+      "caller": { "yue": "最後一步，你轉|八千蚊過嚟|驗證身份。之後連賠償|一齊退返畀你。", "en": "Last step. Transfer $8,000 to verify who you are. You’ll get it back with your refund." },
+      "callerIfDoubted": { "yue": "有記錄，不過要|你本人確認。你轉|八千蚊過嚟|驗證身份。之後連賠償|一齊退返畀你。", "en": "We do, but you must confirm it. Transfer $8,000 to verify who you are. You’ll get it back with your refund." },
+      "gets": { "yue": "你啲錢", "en": "Your money" },
+      "loss": "gone",
+      "replies": [
+        { "type": "goes-along", "yue": "要轉去邊度？", "en": "Where do I send it?" },
+        { "type": "leaves", "yue": "我自己打去舖頭問。", "en": "I’ll ring the shop myself." }
+      ],
+      "lesson": {
+        "quote": { "yue": "你轉八千蚊過嚟驗證身份。", "en": "Transfer $8,000 to verify who you are." },
+        "sign": { "yue": "要你轉錢驗證身份", "en": "A transfer to “verify” you" },
+        "why": { "yue": "驗證身份，唔使你轉錢。", "en": "Checking who you are costs nothing." },
+        "do": { "yue": "收線，打 18222。", "en": "Hang up and ring 18222." }
+      }
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 // The practice calls. No framework, and it contacts no other website, except to count visits and calls (count.js).
-// It remembers three settings in this browser (sound, English, big text). Answers are never saved.
+// It remembers three settings in this browser (sound, English, big text: see settings.js). Answers are never saved.
 const { calls: CALLS, tricks: TRICKS, voices: VOICES, times: TIMES = {}, site: SITE } = JSON.parse(document.getElementById('data').textContent);
 const $ = id => document.getElementById(id), root = document.documentElement, screen = $('screen');
 
@@ -8,7 +8,8 @@ const $ = id => document.getElementById(id), root = document.documentElement, sc
 const p = (yue, en) => ({ yue, en });
 // Contributors write the calls, so treat their text as untrusted: escape it before it becomes HTML.
 const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
-const breaks = s => esc(s).replaceAll('|', '<wbr>');
+// `|` marks a good place to start a new line.
+const breaks = s => tied(esc(s)).replaceAll('|', '<wbr>');
 // `stays` marks English that Hong Kong people say in Cantonese too, so it still shows when English is off.
 const two = t => `<span lang="zh-HK">${breaks(t.yue)}</span> <span lang="en"${t.stays ? ' class="stays"' : ''}>${esc(t.en)}</span>`;
 // The caller's line, cut into sentences, so the one being spoken can light up
@@ -18,9 +19,10 @@ const STEPS = { trust: p('信任', 'Trust'), details: p('資料', 'Details'), mo
 const THEM = [[STEPS.trust, p('扮熟人、扮官員，或者送禮物', 'Poses as family or an officer, or offers a gift')],
   [STEPS.details, p('問身份證、銀行同驗證碼', 'Asks for your ID, bank and codes')],
   [STEPS.money, p('催你即刻畀錢', 'Rushes you to pay')]];
-const YOU = [[p('收線', 'Hang up'), p('唔使客氣，即刻收', 'No need to be polite')],
-  [{ yue: '查證', en: 'Fact check', stays: true }, p('自己打你識嘅號碼問清楚', 'Ring a number you already know')],
-  [p('搵人幫', 'Get help'), p('問屋企人，或者打\u00a018222', 'Ask family, or ring 18222')]];
+// The first word of each comes from a Hong Kong Police video, December 2026: 「停、查、問，至穩陣」
+const YOU = [[p('停：收線', 'Stop: hang up'), p('佢幾有禮貌都好，都要收線', 'However polite they are')],
+  [{ yue: '查：查證', en: 'Fact check', stays: true }, p('自己打你識嘅號碼問清楚', 'Ring a number you already know')],
+  [p('問：搵人幫', 'Ask: get help'), p('問屋企人，或者打\u00a018222', 'Ask family, or ring 18222')]];
 
 // ---------- Icons ----------
 const svg = (shape, cls = '') => `<svg viewBox="0 0 24 24" aria-hidden="true" class="${cls}" ${shape}</svg>`;
@@ -45,9 +47,6 @@ const ICON = {
 // picks: the replies so far ('goes-along', 'doubts' or 'leaves'). cut: rows from here on were kept safe.
 // listen: the words stay hidden, because a real call has none. surprise: nobody chose this call, so nothing may give it away before it is answered.
 let S = { view: 'home', call: 0, turn: 0, card: 0, trick: 0, picks: [], cut: 0, flip: false, listen: false, surprise: false, line: -1, started: 0 };
-const opts = { voice: true, english: true, big: false };
-try { Object.assign(opts, JSON.parse(localStorage.getItem('scam-drill') || '{}')); } catch { /* private window */ }
-const saveOpts = () => { try { localStorage.setItem('scam-drill', JSON.stringify(opts)); } catch { /* fine */ } };
 
 const call = () => CALLS[S.call], turns = () => call().turns;
 const heard = () => S.picks.length ? turns().slice(0, S.picks.length) : turns();   // what the caller got to say
@@ -58,7 +57,7 @@ const taken = i => !call().genuine && S.picks[i] === 'goes-along' && i < S.cut; 
 const canHear = () => opts.voice && Boolean(findVoice() || VOICES[call().id]);
 
 // ---------- Voice: the parts that only the calls need. The rest is in voice.js. ----------
-const isMan = i => ['family', 'officer'].includes(costumeAt(i));                    // these two callers are men
+const isMan = i => ['family', 'officer', 'shop', 'banker'].includes(costumeAt(i));   // these callers are men
 let voicesLoaded = false;
 setTimeout(() => { voicesLoaded = true; showOptions(); }, 2500);                    // some browsers load voices late
 synth?.addEventListener?.('voiceschanged', () => showOptions());
@@ -163,10 +162,10 @@ const realRows = () => [p('冇問你攞資料，冇叫你畀錢', 'They asked fo
 const ASK = SITE.feedback ? `<a class="survey-link" href="${SITE.feedback}" target="_blank" rel="noopener">${two(p('畀意見（Google 問卷）', 'Give feedback (Google Form)'))}</a>` : '';
 
 const VIEWS = {
-  home: () => h2(p('揀一個練習', 'Choose a call')) +
+  home: () => h2(p('揀一個練習', 'Choose a call')) + '<div class="cards">' +
     `<button class="card surprise" data-a="surprise"><span class="ava">${ICON.unknown}</span><span class="stack">${two(p('隨機來電', 'Surprise call'))}</span></button>` +
-    CALLS.map((c, i) => `<button class="card" data-a="pick-${i}"><span class="ava">${figure(c.costume)}</span><span class="stack">${two(c.title)}</span></button>`).join('') +
-    `<button class="card tool-card" data-a="tools"><span class="ava">${ICON.box}</span><span class="stack">${two(p('騙徒工具箱', 'The scammer’s toolbox'))}</span></button>`,
+    CALLS.map((c, i) => `<button class="card two" data-a="pick-${i}"><span class="ava">${figure(c.costume)}</span><span class="stack">${two(c.title)}</span></button>`).join('') +
+    `<button class="card tool-card" data-a="tools"><span class="ava">${ICON.box}</span><span class="stack">${two(p('騙徒工具箱', 'The scammer’s toolbox'))}</span></button></div>`,
 
   // It says "practice", so nobody is frightened. It doesn't say "scam", so nobody is on guard. The call says that when it ends.
   consent: () => h2(p('開始之前', 'Before you start')) + `<ul class="facts">
@@ -220,7 +219,7 @@ const VIEWS = {
         button('next', S.card < all.length - 1 ? p('下一個', 'Next') : p('記住三步', 'See the 3 steps'), 'go')}</div>`;
   },
 
-  rule: () => h2(p('記住三步', 'Remember three steps')) +
+  rule: () => h2(p('記住：停、查、問', 'Remember: stop, check, ask')) +
     `<ol class="rule">${YOU.map(([name, how]) => `<li><span><b>${two(name)}</b><small>${two(how)}</small></span></li>`).join('')}</ol>
     <p class="talk">${two(p('同屋企人傾吓：你幾時開始覺得唔妥？', 'Talk it over: when did it first feel wrong?'))}</p>
     <div class="end">${button('line', p('揀句說話收線', 'Choose how you’ll hang up'), 'go')}</div>`,
@@ -299,7 +298,7 @@ function fit() {
   const view = screen.querySelector('.view'), tooTall = () => !opts.big && view.scrollHeight > view.clientHeight + 1;
   if (!view) return;
   view.style.zoom = '';
-  for (let size = SHORTER.matches ? 2 : SHORT.matches ? 1 : 0; size < 3; size++) {
+  for (let size = S.view === 'home' ? 0 : SHORTER.matches ? 2 : SHORT.matches ? 1 : 0; size < 3; size++) {   // the list of calls is large whenever it can be
     screen.classList.toggle('snug', size > 0); screen.classList.toggle('tight', size > 1);
     if (!tooTall()) return;
   }
@@ -313,7 +312,7 @@ function showOptions() {
   root.classList.toggle('mute', !opts.voice || !findVoice() && !Object.keys(VOICES).length);
   $('big').innerHTML = ICON.size + `<span>${two(opts.big ? p('字細啲', 'Smaller') : p('字大啲', 'Bigger'))}</span>`;
   $('voice').innerHTML = (opts.voice ? ICON.on : ICON.off) + `<span>${two(opts.voice ? p('聲音：開', 'Sound on') : p('聲音：關', 'Sound off'))}</span>`;
-  $('english').innerHTML = ICON.text + `<span>${opts.english ? '英文：開 <span lang="en">English on</span>' : '英文：關 <span lang="en" class="stays">English off</span>'}</span>`;
+  $('english').innerHTML = ICON.text + `<span>${opts.english ? '收起英文 <span lang="en">No English</span>' : '<span lang="en" class="stays">English</span>'}</span>`;
   $('vmsg').innerHTML = !opts.voice || findVoice() || !voicesLoaded ? '' :
     `<span class="stack">${two(p('呢個瀏覽器冇廣東話聲，請睇字。', 'This browser has no Cantonese voice, so the call shows as text. Try Chrome or Edge on a computer, or Safari on an iPhone.'))}</span>`;
 }
@@ -330,7 +329,7 @@ function talk() {
     reveal: () => truth,
     stopped: () => `${S.tell ? truth : '練習停咗。'}冇問題，隨時可以再試。`,
     sign: () => `${lesson.sign.yue}。${lesson.why.yue}${lesson.do.yue}`,
-    rule: () => '記住三步。收線。查證，fact check，即係自己打去問清楚。搵人幫。',
+    rule: () => '記住，停、查、問。停，即刻收線。查，fact check，即係自己打你識嘅號碼問清楚。問，問屋企人，或者打 18222。',
     line: () => '揀一句，大聲講一次。',
     trick: () => { const t = TRICKS[S.trick], beat = +screen.querySelector('.trick').dataset.beat; return beat ? beatWords(t, beat) : `${t.title.yue}。${t.see.yue}`; }
   }[S.view]?.();

@@ -2,7 +2,7 @@
 // The voice says what is written there, with a few small words in between. If you change a sentence, record it again (see voices/README.md), or the phone's own voice reads it.
 // Nothing is saved except the three settings (sound, English, big text) that the practice calls use too.
 const $ = id => document.getElementById(id), root = document.documentElement;
-const two = (yue, en, cls = '') => `<span lang="zh-HK">${yue}</span> <span lang="en"${cls}>${en}</span>`;
+const two = (yue, en, cls = '') => `<span lang="zh-HK">${tied(yue)}</span> <span lang="en"${cls}>${en}</span>`;
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 
 // ---------- People who are real: same body as the scammer in art.js, their own hair and clothes ----------
@@ -92,7 +92,7 @@ $('word').innerHTML = `${place(person('granny'), 8, 68, 130)}${place(THIEF, 182,
 // ---------- 5. The voice reads the page aloud, because many older people hear better than they see ----------
 const { voices: VOICES } = JSON.parse($('data').textContent);
 // Every sentence gets its own box, so that the one being read can light up
-for (const text of document.querySelectorAll(':is(h1, h2, h3, p, b, small):not(.srcs *) > [lang=zh-HK]')) text.innerHTML = sentences(text.innerHTML.trim()).map(s => `<span class="s">${s}</span>`).join('');
+for (const text of document.querySelectorAll(':is(h1, h2, h3, p, b, small):not(.srcs *) > [lang=zh-HK]')) text.innerHTML = sentences(text.innerHTML.trim().replace(/<span class="nb">(.*?)<\/span>/g, '$1')).map(s => `<span class="s">${tied(s)}</span>`).join('');
 // What is written there, ready to be said: numbers digit by digit, and a full stop at the end
 const written = el => el.querySelector('[lang=zh-HK]').textContent.trim().replace(/^真事：/, '')
   .replace(/\s*(\d+)\s*/g, (_, number) => [...number].map(d => '零一二三四五六七八九'[d]).join('')).replace(/([^。！？])$/, '$1。');
@@ -109,7 +109,7 @@ const CARDS = ['佢知道你個名同電話，因為有間網店漏咗出去。'
   .map((words, i) => step(cards[i], words, () => openCard(cards[i], true)));
 // The first sentence tells the story, and the second one says that it was AI. That is when the scammer comes out from behind it.
 const PEEKS = ['先講把聲。', '再講個樣。', '最後講張相。'].map((title, n) => [step(peeks[n].querySelector('h3'), title), step(peeks[n].querySelector(':scope > p'), undefined, i => i && openPeek(peeks[n], true))]);
-const STEPS = [...document.querySelectorAll('.three li')].map((li, i) => step(li, ['第一步，收線。', '第二步，查證，即係 fact check。', '第三步，搵人幫。'][i] + written(li.querySelector('small'))));
+const STEPS = [...document.querySelectorAll('.three li')].map((li, i) => step(li, ['第一步，停，即係收線。', '第二步，查，即係 fact check。', '第三步，問，即係搵人幫。'][i] + written(li.querySelector('small'))));
 const PARTS = {
   what: [step('h1'), step('.what .lead'), step('#ask', '佢點入嚟？'), ...DOOR.computer, ...DOOR.person, step('.you-lock p')],
   knows: [step('.knows h2', undefined, () => cards.forEach(card => openCard(card, false))), step('.knows .lead', '佢點解知咁多？'), ...CARDS, step('.true', `呢件係真事。${written(document.querySelector('.true'))}`)],
@@ -166,7 +166,7 @@ for (const b of listen) {
   label(b, false);
   b.addEventListener('click', () => {
     if ('on' in b.dataset) return hush();
-    if (!opts.voice) { opts.voice = true; save(); show(); }
+    if (!opts.voice) { opts.voice = true; saveOpts(); show(); }
     read(PARTS[b.dataset.read], b);
   });
 }
@@ -176,15 +176,12 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') hush(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
 
 // ---------- Settings: the same three as on the practice page ----------
-const opts = { voice: true, english: true, big: false };
-try { Object.assign(opts, JSON.parse(localStorage.getItem('scam-drill') || '{}')); } catch { /* private window */ }
-const save = () => { try { localStorage.setItem('scam-drill', JSON.stringify(opts)); } catch { /* fine */ } };
 function show() {
   root.classList.toggle('no-en', !opts.english); root.classList.toggle('big', opts.big);
   $('big').innerHTML = icon('<path d="M2.500 18.500L7.500 6l5 12.500M4.300 14.500h6.400M14.500 18.500l3.300-8 3.200 8M15.700 16h4.200"/>') + `<span>${opts.big ? two('字細啲', 'Smaller') : two('字大啲', 'Bigger')}</span>`;
-  $('english').innerHTML = icon('<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M6.500 11h4M13.500 11h4M6.500 15h7M16.500 15h1"/>') + `<span>${opts.english ? two('英文：開', 'English on') : two('英文：關', 'English off', ' class="stays"')}</span>`;
+  $('english').innerHTML = icon('<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M6.500 11h4M13.500 11h4M6.500 15h7M16.500 15h1"/>') + `<span>${opts.english ? two('收起英文', 'No English') : two('', 'English', ' class="stays"')}</span>`;
   $('voice').innerHTML = icon(opts.voice ? SPEAKER : SPEAKER.replace(/M15.*?"/, 'M16 9.500l5 5M21 9.500l-5 5"')) + `<span>${opts.voice ? two('聲音：開', 'Sound on') : two('聲音：關', 'Sound off')}</span>`;
 }
-for (const name of ['big', 'english', 'voice']) $(name).addEventListener('click', () => { opts[name] = !opts[name]; show(); save(); if (!opts.voice) hush(); });
+for (const name of ['big', 'english', 'voice']) $(name).addEventListener('click', () => { opts[name] = !opts[name]; show(); saveOpts(); if (!opts.voice) hush(); });
 document.body.insertAdjacentHTML('afterbegin', DEFS);
 show();

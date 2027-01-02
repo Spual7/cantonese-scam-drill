@@ -86,7 +86,7 @@ function play(boxSelector) {
 for (const [width, height] of [[1200, 640], [1200, 820], [1200, 1000], [860, 900], [780, 720]]) for (const english of [true, false])
   test(`every path and trick fits, window ${width} x ${height}, English ${english ? 'on' : 'off'}`, async () => {
     const { page, errors, close } = await open({ viewport: { width, height } });
-    if (!english) await page.click('#english');
+    if (english) await page.click('#english');
     const found = [];
     for (const [i, call] of calls.entries()) {
       const { paths, problems, tooTall } = await page.evaluate(walk, [i, Boolean(call.genuine)]);
@@ -199,7 +199,7 @@ test('a surprise call gives no clue, and every call comes once before one comes 
   const { screens, clues, order } = await page.evaluate(() => {
     const find = a => document.querySelector(`#screen [data-a="${a}"]`), tap = a => find(a).click(), screens = new Set(), clues = [], order = [];
     const look = () => { screens.add(document.querySelector('#screen').innerHTML); if (document.querySelector('#rail .worn')) clues.push('the wardrobe shows who is calling'); };
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 32; i++) {
       tap('surprise'); look(); tap('start'); look(); tap('answer'); order.push(document.querySelector('.say [lang=zh-HK]').textContent);
       // Every other time, go all the way to the end, where the button offers another surprise
       if (i % 2) { tap('hangup'); find('result')?.click(); tap('signs'); while (find('next')) tap('next'); tap('line'); if (!find('surprise')) clues.push('the end should offer another surprise call'); }
@@ -209,7 +209,7 @@ test('a surprise call gives no clue, and every call comes once before one comes 
   });
   assert.equal(screens, 2, 'the start and the ringing must look the same for every call'); assert.deepEqual(clues, []);
   const names = order.map(line => calls.findIndex(c => c.turns[0].caller.yue.replaceAll('|', '') === line));
-  for (let i = 0; i < 30; i += calls.length) assert.equal(new Set(names.slice(i, i + calls.length)).size, calls.length, `round ${i / calls.length + 1}: ${names}`);
+  for (let i = 0; i < 32; i += calls.length) assert.equal(new Set(names.slice(i, i + calls.length)).size, calls.length, `round ${i / calls.length + 1}: ${names}`);
   assert.ok(names.every((n, i) => n !== names[i - 1]), `the same call came twice in a row: ${names}`);
   await close();
 });
@@ -398,8 +398,8 @@ for (const url of [PAGE, SOCIAL]) test(`a copy of ${url.split('/').pop()} contac
 });
 
 test('“Fact check” still shows when English is off, because people say it in Cantonese too', async () => {
-  const { page, close } = await open(); await page.click('#english');
-  assert.deepEqual((await page.locator('#mine b').allInnerTexts()).map(s => s.trim()), ['收線', '查證 Fact check', '搵人幫']);
+  const { page, close } = await open();
+  assert.deepEqual((await page.locator('#mine b').allInnerTexts()).map(s => s.trim()), ['停：收線', '查：查證 Fact check', '問：搵人幫']);
   await close();
 });
 
@@ -431,7 +431,7 @@ const parcel = calls.findIndex(c => c.id === 'parcel'), started = { p: 'started-
 
 counting('the counter hears about a visit, a started call and a finished call, and about nothing else', async () => {
   const { told, heard, headers, other, errors, tap, close } = await visit(HOME, { from: 'https://www.threads.com/' }), home = new URL(HOME).pathname;
-  assert.deepEqual(await heard(1), [{ p: home, t: '防騙練習電話 Cantonese scam drill', r: 'https://www.threads.com/' }]);
+  assert.deepEqual(await heard(1), [{ p: home, t: '防騙練習電話｜趁未遇到真騙徒，先練習一次', r: 'https://www.threads.com/' }]);
   await tap(`pick-${parcel}`); assert.equal(told.length, 1, 'choosing a call is not counted');
   await tap('start'); assert.deepEqual((await heard(2)).slice(1), [started]);
   await tap('answer', 'reply-1', 'reply-0', 'reply-0'); assert.equal(told.length, 2, 'the replies are not counted');
@@ -454,7 +454,7 @@ counting('hanging up and not answering both finish a call, and stopping does not
 counting('the page about social engineering is counted under its own name, and coming from our own page is not a source', async () => {
   const { page, told, heard, close } = await visit(); await heard(1); told.length = 0;
   await page.click('a[href="social-engineering.html"]');
-  assert.deepEqual(await heard(1), [{ p: new URL('social-engineering.html', HOME).pathname, t: '咩係社交工程？ What is social engineering?' }]);
+  assert.deepEqual(await heard(1), [{ p: new URL('social-engineering.html', HOME).pathname, t: '咩係社交工程？｜防騙練習電話' }]);
   await page.click('a[href="index.html"]');
   assert.equal((await heard(2))[1].p, new URL(HOME).pathname, 'index.html is the same page as the front page');
   await close();
@@ -462,7 +462,7 @@ counting('the page about social engineering is counted under its own name, and c
 
 counting('a label on a shared link shows which post it was in, and nothing else in the address is sent', async () => {
   const { told, heard, go, close } = await visit(HOME + '?ref=threads-police&fbclid=abc123', { from: 'https://l.threads.com/' });
-  assert.deepEqual(await heard(1), [{ p: new URL(HOME).pathname, t: '防騙練習電話 Cantonese scam drill', r: 'https://l.threads.com/', q: 'ref=threads-police' }]);
+  assert.deepEqual(await heard(1), [{ p: new URL(HOME).pathname, t: '防騙練習電話｜趁未遇到真騙徒，先練習一次', r: 'https://l.threads.com/', q: 'ref=threads-police' }]);
   for (const other of ['?ref=', '?ref=two%20words', '?ref=%3Cb%3E', `?ref=${'a'.repeat(41)}`, '?xref=threads', '?fbclid=abc123']) {
     told.length = 0; await go(HOME + other); assert.equal((await heard(1))[0].q, undefined, other);
   }
@@ -496,7 +496,7 @@ counting('everything works when the counter is blocked, and the page can contact
 });
 
 for (const url of [PAGE, SOCIAL]) counting(`${url.split('/').pop()} tells people that visits are counted`, async () => {
-  const { page, close } = await open({}, { url }); assert.match(await page.locator('footer').innerText(), /This website counts how many people visit/); await close();
+  const { page, close } = await open({}, { url }); assert.match(await page.locator('footer').innerText(), /呢個網站會數吓有幾多人嚟過/); await close();
 });
 
 // ---------- The page about social engineering ----------
@@ -504,7 +504,7 @@ for (const [width, height] of [[360, 740], [780, 720], [1360, 860]]) for (const 
   const { page, errors, close } = await open({ viewport: { width, height } }, { url: SOCIAL });
   if (big) await page.click('#big');
   for (const english of [true, false]) {
-    if (!english) await page.click('#english');
+    await page.click('#english');                                               // it starts without English
     assert.deepEqual(await page.evaluate(() => {
       const problems = [], shown = e => e.offsetParent && getComputedStyle(e).visibility === 'visible', all = s => [...document.querySelectorAll(s)];
       const fits = when => { if (document.documentElement.scrollWidth > innerWidth + 1) problems.push(`wider than the window ${when}`);
@@ -580,7 +580,7 @@ test('social engineering page: the reading can be stopped, one part can be heard
   for (let text = ''; !text.startsWith('佢講得出');) { assert.equal(await where(), bottom, `the page moved at “${text}”`); text = await next(); }
   assert.ok(await where() < bottom, 'the next part comes into view again'); await page.keyboard.press('Escape');
   // One part
-  assert.equal(await start('todo'), '唔使識分真假，做三步就得。'); const todo = await all(); assert.equal(todo[0], '第一步，收線。'); assert.equal(todo.at(-1), '下次「屋企人」急住要錢，問佢暗號先。'); await page.keyboard.press('Escape');
+  assert.equal(await start('todo'), '唔使識分真假，記住停、查、問。'); const todo = await all(); assert.equal(todo[0], '第一步，停，即係收線。'); assert.equal(todo.at(-1), '下次「屋企人」急住要錢，問佢暗號先。'); await page.keyboard.press('Escape');
   // A tap
   const tap = async (selector, n = 0) => { await page.evaluate(([s, n]) => document.querySelectorAll(s)[n].click(), [selector, n]); return all(); };
   assert.deepEqual(await tap('#facts button', 2), ['佢知道你去咗邊度玩，因為你自己放咗啲相上網。']); assert.equal((await reading(page)).stop, false, 'one sentence needs no stop button');
@@ -598,10 +598,10 @@ test('social engineering page: a recording plays with a pause before each step, 
   const PLAYER = () => { window.played = []; window.Audio = function () { const a = { pause() {}, async play() { window.played.push([a.src, performance.now()]); setTimeout(() => { a.onplaying?.(); setTimeout(() => a.onended?.(), 5); }); } }; return a; }; };
   const { page, close } = await open({}, { url: SOCIAL, setup: PLAYER });
   const files = Object.entries(JSON.parse(readFileSync(new URL('../voices/guide/lines.json', import.meta.url), 'utf8'))), name = file => files.find(([, f]) => 'voices/guide/' + f === file)?.[0];
-  if (files.some(([sentence]) => sentence === '第一步，收線。')) {
+  if (files.some(([sentence]) => sentence === '第一步，停，即係收線。')) {
     await page.click('.listen[data-read=todo]'); await page.waitForFunction(() => window.played.length === 10, null, { timeout: 8000 });
     const played = await page.evaluate(() => window.played), waits = Object.fromEntries(played.map(([file, at], i) => [name(file), i ? at - played[i - 1][1] : 0]));
-    assert.ok(waits['第一步，收線。'] >= 240, 'a pause before a step'); assert.ok(waits['把聲啱、個樣啱，都可以收線。'] < 200, 'no pause inside a step');
+    assert.ok(waits['第一步，停，即係收線。'] >= 240, 'a pause before a step'); assert.ok(waits['把聲啱、個樣啱，都可以收線。'] < 200, 'no pause inside a step');
   }
   await close();
   const silent = await open({}, { url: SOCIAL, setup: () => { window.Audio = function () { return { pause() {}, async play() { throw new Error('no file'); } }; }; Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: { getVoices: () => [], addEventListener() {}, cancel() {}, speak() {} } }); } });
@@ -634,4 +634,54 @@ test('both pages lead to each other, and to official sources', async () => {
   assert.ok(links.filter(l => l.blank).length >= 7);
   await page.click('.end-links .go'); assert.equal(page.url(), PAGE);
   await close();
+});
+
+// ---------- Cantonese first ----------
+test('both pages start in Cantonese, whatever an old visit saved, and English comes with one tap or with ?english', async () => {
+  for (const url of [PAGE, SOCIAL]) {
+    const shown = page => page.evaluate(() => [...document.querySelectorAll('[lang=en]:not(.stays)')].filter(e => e.offsetParent).length);
+    const { page, errors, close } = await open({}, { url });
+    await page.evaluate(() => localStorage.setItem('scam-drill', '{"voice":false,"english":true,"big":false}')); await page.reload();   // what a visit in 2026 left behind
+    assert.equal(await shown(page), 0, 'no English at the start'); assert.match(await page.textContent('#voice'), /聲音：關/, 'the other settings stay');
+    await page.click('#english'); assert.ok(await shown(page) > 20); await page.reload(); assert.ok(await shown(page) > 20, 'the choice is remembered');
+    await page.click('#english'); await page.reload(); assert.equal(await shown(page), 0);
+    await page.goto(url + '?english'); assert.ok(await shown(page) > 20); assert.deepEqual(errors, []); await close();
+  }
+});
+
+// ---------- Words stay where they belong ----------
+// No line starts with a comma or a full stop, and no words come out of their button. Runs inside the page.
+function untidy() {
+  const problems = new Set(), all = selector => document.querySelectorAll(selector), box = node => { const r = document.createRange(); r.selectNodeContents(node); return r.getBoundingClientRect(); };
+  const text = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let before = null;
+  for (let node; (node = text.nextNode());) {
+    if (!node.parentElement.offsetParent || node.parentElement.closest('svg')) continue;
+    const block = node.parentElement.closest('p, li, h1, h2, h3, button, blockquote, .stack') ?? node.parentElement;
+    [...node.data].forEach((letter, i) => {
+      if (!letter.trim()) return;
+      const r = document.createRange(); r.setStart(node, i); r.setEnd(node, i + 1); const { top, width } = r.getBoundingClientRect(); if (!width) return;
+      if ('，。！？、：」'.includes(letter) && before?.block === block && top > before.top + 8) problems.add(`a line starts with ${letter}: ${block.innerText.slice(0, 40)}`);
+      before = { block, top };
+    });
+  }
+  for (const button of all('button')) {
+    if (!button.offsetParent) continue;
+    const edge = button.getBoundingClientRect(), words = [...button.querySelectorAll('[lang]')].map(box).filter(b => b.width);
+    if (words.some(b => b.bottom > edge.bottom || b.top < edge.top || b.right > edge.right || b.left < edge.left)) problems.add(`words come out of "${button.innerText.replace(/\s+/g, ' ')}"`);
+  }
+  return [...problems];
+}
+test('lines never start with a comma or a full stop, and words stay inside their buttons', async () => {
+  for (const [width, height] of [[320, 568], [360, 740], [390, 844], [768, 1024], [1200, 1000]]) for (const big of [false, true]) {
+    const { page, close } = await open({ viewport: { width, height } }), where = `${width}x${height}${big ? ', big text' : ''}`;
+    const tidy = async what => assert.deepEqual(await page.evaluate(untidy), [], `${what}, ${where}`), tap = action => page.evaluate(a => document.querySelector(`#screen [data-a="${a}"]`).click(), action);
+    if (big) await page.click('#big'); await tidy('the list of calls');
+    const calls = await page.locator('#screen [data-a^="pick-"]').evaluateAll(all => all.map(b => b.dataset.a));
+    for (const call of calls) {
+      await tap(call); await tap('start'); await tap('answer'); await tidy(`${call}, first line`);
+      for (let turn = 2; await page.locator('#screen [data-a="reply-1"]').count(); turn++) { await tap('reply-1'); await tidy(`${call}, line ${turn}`); }
+      await page.reload(); await page.waitForSelector('#screen [data-a^="pick-"]');
+    }
+    await page.goto(SOCIAL); await tidy('the page about social engineering'); await close();
+  }
 });

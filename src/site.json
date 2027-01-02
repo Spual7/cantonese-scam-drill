@@ -12,29 +12,29 @@
     { "name": { "yue": "唔肯定？打 18222", "en": "Not sure? Ring 18222" }, "how": { "yue": "警方防騙易熱線，廿四小時有人教你點做，但唔收報案。", "en": "The police Anti-Scam Helpline gives advice 24 hours a day. It doesn’t take crime reports." } }
   ],
   "helpSources": [
-    { "name": "Hong Kong Police: what to do after telling a fake bank caller, 1 April 2025 (Chinese)", "link": "https://www.police.gov.hk/offbeat120/scam/06_hk-fake-bank-staff-prevention.html" },
-    { "name": "Hong Kong Police Anti-Deception Coordination Centre: what 18222 does", "link": "https://www.adcc.gov.hk/en-hk/contact.php" }
+    { "name": { "yue": "香港警察：話咗資料畀假銀行職員聽，點算好？2025年4月1日", "en": "Hong Kong Police: what to do after telling a fake bank caller, 1 April 2025 (Chinese)" }, "link": "https://www.police.gov.hk/offbeat120/scam/06_hk-fake-bank-staff-prevention.html" },
+    { "name": { "yue": "反詐騙協調中心：防騙易熱線 18222", "en": "Hong Kong Police Anti-Deception Coordination Centre: what 18222 does (Chinese)" }, "link": "https://www.adcc.gov.hk/zh-hk/contact.php" }
   ],
   "socialSources": [
     { "title": { "yue": "咩係社交工程", "en": "What it is" }, "sources": [
-      { "name": "InfoSec, Hong Kong Government: social engineering means getting secrets by lying, pretending or clever words (Chinese)", "link": "https://www.infosec.gov.hk/tc/useful-resources/glossary/s", "checked": "2026-12-26" }
+      { "name": { "yue": "香港政府資訊安全網：咩係社交工程", "en": "InfoSec, Hong Kong Government: social engineering means getting secrets by lying, pretending or clever words (Chinese)" }, "link": "https://www.infosec.gov.hk/tc/useful-resources/glossary/s", "checked": "2026-12-26" }
     ] },
     { "title": { "yue": "佢講得出你個名", "en": "Knowing your name" }, "sources": [
-      { "name": "HKCERT: records of more than 56,000 hospital patients leaked, ID card numbers included, 5 April 2026 (Chinese)", "link": "https://www.hkcert.org/tc/blog/reports-unauthorised-access-and-leak-of-patient-data-over-56-000-individuals-affected-hkcert-urges-enhanced-protection-and-proactive-risk-management", "checked": "2026-12-26" },
-      { "name": "Hong Kong’s four financial regulators: a caller who knows your details still has to be checked, 2 December 2026", "link": "https://www.hkma.gov.hk/eng/news-and-media/press-releases/2026/12/20261202-3/", "checked": "2026-12-26" }
+      { "name": { "yue": "HKCERT：超過 56,000 個病人嘅資料外洩，包括身份證號碼，2026年4月5日", "en": "HKCERT: records of more than 56,000 hospital patients leaked, ID card numbers included, 5 April 2026 (Chinese)" }, "link": "https://www.hkcert.org/tc/blog/reports-unauthorised-access-and-leak-of-patient-data-over-56-000-individuals-affected-hkcert-urges-enhanced-protection-and-proactive-risk-management", "checked": "2026-12-26" },
+      { "name": { "yue": "金管局、證監會、保監局、積金局：對方講得出你嘅資料，都要核實身分，2026年12月2日", "en": "Hong Kong’s four financial regulators: a caller who knows your details still has to be checked, 2 December 2026 (Chinese)" }, "link": "https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261202-3/", "checked": "2026-12-26" }
     ] },
     { "title": { "yue": "把聲", "en": "The voice" }, "sources": [
-      { "name": "RTHK: voice messages that sounded very much like his father, more than HK$10 million lost, 29 July 2026 (Chinese)", "link": "https://news.rthk.hk/rthk/ch/component/k2/1864225-20260729.htm", "checked": "2026-12-26" },
-      { "name": "RTHK: police suspect the voice was made with AI, 31 August 2026 (Chinese)", "link": "https://news.rthk.hk/rthk/ch/component/k2/1868181-20260831.htm", "checked": "2026-12-26" }
+      { "name": { "yue": "香港電台：錄音把聲好似佢爸爸，過咗超過一千萬，2026年7月29日", "en": "RTHK: voice messages that sounded very much like his father, more than HK$10 million lost, 29 July 2026 (Chinese)" }, "link": "https://news.rthk.hk/rthk/ch/component/k2/1864225-20260729.htm", "checked": "2026-12-26" },
+      { "name": { "yue": "香港電台：警方懷疑把聲係用 AI 整，2026年8月31日", "en": "RTHK: police suspect the voice was made with AI, 31 August 2026 (Chinese)" }, "link": "https://news.rthk.hk/rthk/ch/component/k2/1868181-20260831.htm", "checked": "2026-12-26" }
     ] },
     { "title": { "yue": "個樣", "en": "The face" }, "sources": [
-      { "name": "Hong Kong Government: about HK$200 million lost after a deepfake video meeting, 26 June 2024", "link": "https://www.info.gov.hk/gia/general/202406/26/P2024062600192.htm", "checked": "2026-12-26" }
+      { "name": { "yue": "香港政府：深偽視像會議，損失大約兩億，2024年6月26日（英文）", "en": "Hong Kong Government: about HK$200 million lost after a deepfake video meeting, 26 June 2024" }, "link": "https://www.info.gov.hk/gia/general/202406/26/P2024062600192.htm", "checked": "2026-12-26" }
     ] },
     { "title": { "yue": "張相，同埋暗號", "en": "The photo, and the secret word" }, "sources": [
-      { "name": "Investor and Financial Education Council, Hong Kong: pictures, sound and live video may not be true. Agree on a secret word, 20 May 2025", "link": "https://ifec.org.hk/web/en/blog/2025/05/ai-scams.page", "checked": "2026-12-26" }
+      { "name": { "yue": "投委會（IFEC）：眼見耳聽都未必為真，同屋企人夾個暗號，2025年5月20日", "en": "Investor and Financial Education Council, Hong Kong: pictures, sound and live video may not be true. Agree on a secret word, 20 May 2025 (Chinese)" }, "link": "https://ifec.org.hk/web/tc/blog/2025/05/ai-scams.page", "checked": "2026-12-26" }
     ] },
     { "title": { "yue": "唔好淨係信對眼同對耳", "en": "Don’t trust only your eyes and ears" }, "sources": [
-      { "name": "Hong Kong Police: no single thing you see or hear proves it is real, 16 January 2026 (Chinese)", "link": "https://www.police.gov.hk/offbeat120/scam4/5-ai-impersonation-of-celebrities.html", "checked": "2026-12-26" }
+      { "name": { "yue": "香港警察：單靠眼睇耳聽，證明唔到係真，2026年1月16日", "en": "Hong Kong Police: no single thing you see or hear proves it is real, 16 January 2026 (Chinese)" }, "link": "https://www.police.gov.hk/offbeat120/scam4/5-ai-impersonation-of-celebrities.html", "checked": "2026-12-26" }
     ] }
   ],
   "safe": [
