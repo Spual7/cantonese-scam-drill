@@ -4,7 +4,7 @@
   "order": 22,
   "costume": "shop",
   "title": { "yue": "有禮貌嘅|客服", "en": "The very polite caller" },
-  "afterwards": { "yue": "張梳化冇問題，亦冇賠償。有禮貌，都可以係騙徒。", "en": "No unsafe sofa, no refund. Polite callers can be scammers too." },
+  "afterwards": { "yue": "張梳化冇問題，亦都冇賠償。有禮貌，都可以係騙徒。", "en": "No unsafe sofa, no refund. Polite callers can be scammers too." },
   "madeFor": ["everyone", "older adults"],
   "places": ["Hong Kong"],
   "basedOn": { "type": "official-source", "note": "Hong Kong Police Anti-Deception Coordination Centre alert, 17 December 2026: fake customer service with good manners, fluent Cantonese and a staff number", "link": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-2133483704426262530.html" },

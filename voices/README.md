@@ -1,6 +1,6 @@
 # Recorded voices 真人錄音 · 電腦錄音
 
-**Who is speaking now?** Ready-made computer voices from Google’s Gemini, made in [Google AI Studio](https://aistudio.google.com/generate-speech) in December 2026. They are not copies of real people. 全部都係 Google Gemini 現成嘅電腦聲，唔係抄任何真人把聲。
+**Who is speaking now?** Ready-made computer voices from Google’s Gemini, made in [Google AI Studio](https://aistudio.google.com/generate-speech) in December 2026 and January 2027. They are not copies of real people. 全部都係 Google Gemini 現成嘅電腦聲，唔係抄任何真人把聲。
 
 Everyone has one voice of their own, so nobody in the calls sounds like the voice that explains things. 每個角色都有自己把聲。
 
@@ -9,6 +9,9 @@ Everyone has one voice of their own, so nobody in the calls sounds like the voic
 | The voice that explains things 旁白 | Sulafat |
 | “Grandson” 「孫仔」 | Puck |
 | Customer service 客服 | Enya, 3% lower |
+| Furniture shop 傢俬店 | Achird |
+| “Bank” 「銀行職員」 | Charon |
+| Airline 航空公司 | Callirrhoe, 7.5% higher |
 | Courier company 速遞公司 | Kore, 8% lower |
 | “Customs officer” and “police officer” 「海關」同「警察」 | Cruz |
 | Survey caller 訪問員 | Leda, 4% higher |
@@ -34,6 +37,9 @@ If a file is missing, the call uses the phone’s own Cantonese voice.
    | The voice that explains things | A native Hong Kong Cantonese speaker: a kind woman in her thirties, explaining things to an older person. Natural, warm, clear and patient. |
    | “Grandson” | A native Hong Kong man in his early twenties, phoning his grandmother. Casual and close. In the line about the police station he is worried and in a hurry. |
    | Customer service | A native Hong Kong woman in her thirties: a call-centre agent on the phone. Polite, quick to help and professional. |
+   | Furniture shop | A native Hong Kong man in his thirties: customer service of a furniture shop on the phone. Very polite, friendly and sorry for the trouble. |
+   | “Bank” | A native Hong Kong man in his fifties: staff of a bank’s refund department on the phone. Calm, polite and businesslike. |
+   | Airline | A native Hong Kong woman in her thirties: airline customer service on the phone. Friendly, helpful and professional. |
    | Courier company | A native Hong Kong woman in her forties: staff of a courier company on the phone. Matter-of-fact and helpful. |
    | “Customs officer”, “police officer” | A native Hong Kong man in his forties: a police officer on the phone. Calm, official and confident. |
    | Survey caller | A native Hong Kong woman in her twenties: she phones older people for a survey. Bright, cheerful and caring. |
@@ -41,7 +47,7 @@ If a file is missing, the call uses the phone’s own Cantonese voice.
 
 3. Write one sentence on each line with ` <long pause>` after it, and the whole list two or three times. Run it and download the file. Keep it under three minutes, because a voice can slowly change in a long recording.
 4. Listen to every word. These voices sometimes swap a word (入面 becomes 裏面) or say one wrongly (差館 becomes 茶館; writing 猜館 fixes it). Keep the best version of each sentence as its own file. Sentences that explain something also go into `lines.json`.
-5. For the three voices that were moved a little up or down, do the same. For 3% lower: `ffmpeg -i in.wav -af asetrate=24000*0.97,aresample=24000 out.wav`
+5. For the four voices that were moved a little up or down, do the same. For 3% lower: `ffmpeg -i in.wav -af asetrate=24000*0.97,aresample=24000 out.wav`
 
 ## Lend your voice
 

@@ -66,8 +66,8 @@
     {
       "step": "money",
       "tactic": "routine",
-      "caller": { "yue": "最後一步，你轉一萬蚊|驗證戶口。搞掂之後，|筆錢會全數|退返畀你。", "en": "Last step. Transfer $10,000 to verify your account. You’ll get it all back after that." },
-      "callerIfDoubted": { "yue": "驗證咗戶口，|先過到錢㗎。你轉一萬蚊|驗證戶口。搞掂之後，|筆錢會全數|退返畀你。", "en": "We can only pay a verified account. Transfer $10,000 to verify your account. You’ll get it all back after that." },
+      "caller": { "yue": "最後一步，你轉一萬蚊|驗證戶口。搞掂之後，|筆錢會全數|退返畀你㗎。", "en": "Last step. Transfer $10,000 to verify your account. You’ll get it all back after that." },
+      "callerIfDoubted": { "yue": "驗證咗戶口，|先過到錢㗎。你轉一萬蚊|驗證戶口。搞掂之後，|筆錢會全數|退返畀你㗎。", "en": "We can only pay a verified account. Transfer $10,000 to verify your account. You’ll get it all back after that." },
       "gets": { "yue": "你啲錢", "en": "Your money" },
       "loss": "gone",
       "replies": [
