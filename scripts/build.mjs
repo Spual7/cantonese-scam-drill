@@ -23,6 +23,8 @@ for (const call of calls) {
   const found = readdirSync(folder).filter(f => /\.(wav|mp3)$/.test(f) && wanted.includes(f.slice(0, -4)));
   if (found.length) voices[call.id] = found.sort();
 }
+// The same voice as a real caller and as a copy, for the lesson about AI voices: voices/ai-voice/1.mp3 and 2.mp3
+if (existsSync(at('voices/ai-voice'))) voices['ai-voice'] = readdirSync(at('voices/ai-voice')).filter(f => /\.(wav|mp3)$/.test(f)).sort();
 // voices/<call>/times.json says when each sentence starts in a recording, in seconds, so the right words light up
 const times = Object.fromEntries(Object.keys(voices).filter(id => existsSync(at(`voices/${id}/times.json`))).map(id => [id, JSON.parse(read(`voices/${id}/times.json`))]));
 // The voice that explains things: voices/guide/lines.json says which file holds which sentence

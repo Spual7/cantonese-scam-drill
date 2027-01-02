@@ -34,8 +34,9 @@ const SCENES = {
 
   // A short recording goes in, the same voice comes out
   voice: () => `<g class="clip"><rect x="10" y="12" width="112" height="112" rx="10" fill="var(--sky2)" class="o"/></g>${FACE('family', 24, 16, 86, 'kid')}${WAVE(24, 154, 'w1')}
-    <g class="copier"><g class="o"><rect x="136" y="98" width="56" height="60" rx="8" fill="var(--orange)"/><path d="M148 98V82h32v16" fill="var(--paper)"/><path d="M146 128h36" fill="none"/></g>${T(164, 151, 17, '影印')}</g>
+    <g class="copier"><g class="o"><rect x="136" y="98" width="56" height="60" rx="8" fill="var(--orange)"/><path d="M148 98V82h32v16" fill="var(--paper)" class="sheet"/><path d="M146 128h36" fill="none"/></g>${T(164, 151, 17, '影印')}</g>
     ${THIEF(206, 46, 108)}${FACE('family', 206, 46, 108, 'fake')}${WAVE(220, 30, 'w2')}${T(262, 36, 30, '？？？', 'lost')}
+    <g class="tag"><rect x="42" y="2" width="48" height="28" rx="14" fill="var(--paper)" class="o"/>${T(66, 23, 18, '真')}<rect x="222" y="166" width="80" height="30" rx="15" fill="var(--orange)" class="o"/>${T(262, 188, 18, 'AI 扮')}</g>
     <g class="hi"><path d="M22 60h150a10 10 0 0 1 10 10v10l18 8-18 10v14a10 10 0 0 1-10 10H22a10 10 0 0 1-10-10V70a10 10 0 0 1 10-10z" fill="var(--paper)" class="o"/>${T(97, 98, 20, '嫲嫲，係我呀！')}</g>
     <g class="ask"><path d="M12 14h150a10 10 0 0 1 10 10v40a10 10 0 0 1-10 10H96l-16 16-4-16H12A10 10 0 0 1 2 64V24a10 10 0 0 1 10-10z" fill="var(--paper)" class="o" transform="translate(8 6)"/>${T(95, 47, 17, '我哋隻貓')}${T(95, 70, 17, '叫咩名？')}</g>` + TICK(180, 82),
 

@@ -307,6 +307,20 @@ test('the toolbox: the key and the cards can be seen moving, and “Again” sta
   await close();
 });
 
+test('the lesson about AI voices: the grandson speaks, then the scammer with the same voice, and the words on the screen follow', async () => {
+  const PLAYER = () => { window.played = []; window.Audio = function () { const a = { pause() {}, async play() { window.played.push(a.src); setTimeout(() => { a.onplaying?.(); setTimeout(() => a.onended?.(), 500); }); } }; return a; }; };
+  const { page, close } = await open({}, { setup: PLAYER }), box = '#box [data-trick=voice]', tap = s => page.evaluate(s => document.querySelector(s).click(), `${box} ${s}`), part = () => page.getAttribute(box, 'data-hear');
+  const shown = () => page.evaluate(box => [...document.querySelectorAll(`${box} .words p`)].filter(e => getComputedStyle(e).visibility === 'visible').map(e => e.querySelector('[lang=zh-HK]').textContent), box);
+  await tap('.b0 button'); await page.click('#voice'); assert.match(await page.textContent('#voice'), /聲音：關/); await page.waitForTimeout(600); await page.evaluate(() => { window.played = []; });
+  await tap('[data-a=example]'); assert.match(await page.textContent('#voice'), /聲音：開/, 'asking for an example turns the sound on');
+  await page.waitForSelector(`${box}[data-hear=real]`); assert.deepEqual(await shown(), ['真孫仔：「喂，係我呀！」']);
+  await page.waitForSelector(`${box}[data-hear=copy]`); assert.match((await shown()).join(), /^騙徒：「我唔小心整傷咗人/);
+  await page.waitForSelector(`${box}[data-hear=end]`); assert.deepEqual(await shown(), ['AI 扮得好似，唔好淨係信對眼同對耳。']); await page.waitForTimeout(50);
+  assert.deepEqual((await page.evaluate(() => window.played)).slice(-3), ['voices/ai-voice/1.mp3', 'voices/ai-voice/2.mp3', 'voices/guide/187.mp3']);
+  await tap('.b1 .go'); assert.equal(await part(), null, 'the next step takes the example away'); assert.equal((await shown()).length, 1);
+  await close();
+});
+
 test('a double tap goes one step, not two', async () => {
   const service = calls.findIndex(c => c.id === 'customer-service'), line = page => page.locator('.say [lang=zh-HK]').textContent(), said = t => t.yue.replaceAll('|', '');
   for (const options of [{}, { viewport: { width: 390, height: 844 } }]) {

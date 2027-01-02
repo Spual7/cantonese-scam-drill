@@ -258,12 +258,26 @@ const VIEWS = {
 const chip = (action, value, label) => `<button class="b" data-a="${action}" data-v="${value}"><span class="t">${two(label)}</span></button>`;
 const PLAY = {   // something to try in the second beat
   'caller-id': `<div class="chips">${[p('銀行', 'Bank'), p('警察', 'Police'), p('阿仔', 'Son')].map(n => chip('stick', n.yue, n)).join('')}</div>`,
+  voice: button('example', p('聽吓個例子', 'Hear an example'), '', ICON.on),
   remote: `<div class="chips digits">${[3, 8, 1, 5].map(n => `<button class="b" data-a="digit" data-v="${n}"><span class="t">${n}</span></button>`).join('')}</div>`
 };
+// One voice, twice: first the grandson, and then the scammer with a copy of it. Both lines come from the first practice call.
+const LESSON = p('AI 扮得好似，唔好淨係信對眼同對耳。', 'AI is good at pretending. Don’t trust only your eyes and ears.');
+const EXAMPLE = `<div class="said" aria-live="polite"><p class="n-real">${two(p('真孫仔：「喂，係我呀！」', 'The real grandson: “Hi, it’s me!”'))}</p>
+  <p class="n-copy">${two(p('騙徒：「我唔小心整傷咗人，而家喺差館，要錢保釋先走得。你快啲幫我啦！」', 'The scammer: “I hurt someone by accident. I’m at the police station and need bail money. Please help me, quick!”'))}</p>
+  <p class="n-end">${two(LESSON)}</p></div>`;
+function playExample(box) {
+  if (S.view === 'ring') { ringOff(); S.view = 'home'; render(); }
+  const show = part => { box.dataset.hear = part; }, end = () => { show('end'); speak(LESSON.yue); };
+  const inSilence = () => { hush(); const me = said, later = (wait, then) => setTimeout(() => me === said && then(), wait); show('real'); later(2000, () => show('copy')); later(7000, () => show('end')); };
+  if (!VOICES['ai-voice']) return inSilence();
+  if (!opts.voice) $('voice').click();                                              // someone who asks for an example wants to hear it
+  playClips(VOICES['ai-voice'].map(file => `ai-voice/${file}`), inSilence, { each: i => show(i ? 'copy' : 'real'), rest: () => 800, then: end });
+}
 const trickBox = (t, inPhone) => `<div class="trick" data-trick="${t.id}" data-beat="0">
     <svg viewBox="0 0 320 200" class="scene" aria-hidden="true">${SCENES[t.id]()}</svg>
     <div class="words"><div class="w-0" tabindex="-1"><p>${two(t.see)}</p></div>
-      <div class="w-1" tabindex="-1"><p>${two(t.truth)}</p><p class="like">${two(t.like)}</p></div>
+      <div class="w-1" tabindex="-1"><p>${two(t.truth)}</p><p class="like">${two(t.like)}</p></div>${t.id === 'voice' ? EXAMPLE : ''}
       <div class="w-2" tabindex="-1"><p>${two(t.do)}</p></div></div>
     <div class="tctl"><div class="b0">${t.id === 'code'
         ? `<div class="chips">${chip('beat', 'read', p('讀畀佢聽', 'Read it out'))}${chip('beat', 'keep', p('唔讀', 'Keep it'))}</div>`
@@ -274,7 +288,7 @@ const beatWords = (t, beat) => [t.see.yue, t.truth.yue + t.like.yue, t.do.yue][b
 function nextBeat(el) {
   const box = el.closest('.trick'), t = TRICKS.find(x => x.id === box.dataset.trick), beat = (+box.dataset.beat + 1) % 3;
   if (S.view === 'ring') { ringOff(); S.view = 'home'; render(); }                    // the bell must not ring over the toolbox on the page
-  delete box.dataset.stuck;
+  delete box.dataset.stuck; delete box.dataset.hear;
   if (!beat && box.querySelector('.lab')) box.querySelector('.lab').textContent = '銀行';   // the first step says that the bank is calling
   if (el.dataset.v) box.dataset.pick = el.dataset.v;
   box.querySelectorAll('.dig').forEach(d => { d.textContent = ''; });
@@ -433,6 +447,7 @@ const ACTIONS = {
   tools: () => go({ view: 'tools' }),
   tool: i => go({ view: 'trick', trick: i }),
   beat: (i, el) => nextBeat(el),
+  example: (i, el) => playExample(el.closest('.trick')),
   stick: (i, el) => { const box = el.closest('.trick'); box.dataset.stuck = '1'; box.querySelector('.lab').textContent = el.dataset.v; },
   digit: (i, el) => el.closest('.trick').querySelectorAll('.dig').forEach(d => { d.textContent = d.textContent.length > 4 ? el.dataset.v : [d.textContent, el.dataset.v].filter(Boolean).join(' '); }),
   stop: () => go({ view: 'stopped', picks: [], tell: S.view === 'call' && !call().genuine }),

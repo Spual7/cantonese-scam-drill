@@ -56,6 +56,12 @@
 [data-trick=voice]:not([data-beat="0"]) .hi, [data-trick=voice]:not([data-beat="2"]) :is(.ask, .lost), [data-trick=voice][data-beat="2"] .w2 { opacity: 0 }
 [data-trick=voice] .w1 rect, [data-trick=voice] .w2 rect { transform-box: fill-box; transform-origin: 50% 50% }
 [data-trick=voice][data-beat="1"] :is(.w1, .w2) rect { animation: beat .5s calc(var(--i) * .07s) 6 alternate }
+/* The example: only the voice that speaks now moves */
+[data-trick=voice] .tag, [data-trick=voice][data-hear=copy] .w1, [data-trick=voice][data-hear=real] .w2 { opacity: .25 } [data-trick=voice] .tag { transition: opacity .4s } [data-trick=voice]:not([data-hear]) .tag { opacity: 0 } [data-trick=voice][data-hear] .tag { opacity: 1 }
+[data-trick=voice][data-hear=end] :is(.w1, .w2) rect, [data-trick=voice][data-hear=real] .w2 rect, [data-trick=voice][data-hear=copy] .w1 rect { animation: none }
+[data-trick=voice][data-hear=real] .w1 rect { animation: beat .28s calc(var(--i) * .05s) 6 alternate }
+[data-trick=voice][data-hear=copy] .w2 rect { animation: beat .28s calc(var(--i) * .05s) 20 alternate }
+.sheet { transform-box: fill-box } [data-trick=voice][data-hear=copy] .sheet { animation: sheet .5s 2 } @keyframes sheet { from { transform: translateY(14px) } to { transform: none } }
 @keyframes beat { to { transform: scaleY(.4) } }
 
 [data-trick=link] .door { transform-origin: 0 50% }
@@ -72,6 +78,8 @@
 .trick .words { display: grid }
 .trick .words > div { outline: 0; grid-area: 1 / 1; display: grid; gap: 8px; align-content: start; visibility: hidden }
 .trick[data-beat="0"] .w-0, .trick[data-beat="1"] .w-1, .trick[data-beat="2"] .w-2 { visibility: visible }
+.trick .words .said > p { grid-area: 1 / 1; visibility: hidden }
+.trick[data-hear] .w-1 { visibility: hidden } .trick[data-hear=real] .said .n-real, .trick[data-hear=copy] .said .n-copy, .trick[data-hear=end] .said .n-end { visibility: visible }
 .trick .words p { font-size: 21px; font-weight: 700; line-height: 1.38 }
 .trick .words p [lang=en] { font-size: 17px; line-height: 1.4 }
 .trick .words .like { font-weight: 500; color: var(--soft); font-size: 19px }

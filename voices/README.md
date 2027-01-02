@@ -8,6 +8,7 @@ Everyone has one voice of their own, so nobody in the calls sounds like the voic
 |---|---|
 | The voice that explains things 旁白 | Sulafat |
 | “Grandson” 「孫仔」 | Puck |
+| “Grandson” again, in the toolbox lesson about AI voices: `ai-voice/1.mp3` is the start of `guess-who/1.mp3`, and `ai-voice/2.mp3` is `guess-who/4.mp3` | Puck |
 | Customer service 客服 | Enya, 3% lower |
 | Furniture shop 傢俬店 | Achird, 6% lower |
 | “Bank” 「銀行職員」 | Charon |
