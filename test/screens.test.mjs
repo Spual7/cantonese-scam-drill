@@ -318,7 +318,7 @@ test('the lesson about AI voices: the grandson speaks, then the scammer with the
   const PLAYER = () => { window.played = []; window.Audio = function () { const a = { pause() {}, async play() { window.played.push(a.src); setTimeout(() => { a.onplaying?.(); setTimeout(() => a.onended?.(), 2000); }); } }; return a; }; };
   const { page, close } = await open({}, { setup: PLAYER }), box = '#box [data-trick=voice]', tap = s => page.evaluate(s => document.querySelector(s).click(), `${box} ${s}`), part = () => page.getAttribute(box, 'data-hear');
   const shown = () => page.evaluate(box => [...document.querySelectorAll(`${box} .words p`)].filter(e => getComputedStyle(e).visibility === 'visible').map(e => e.querySelector('[lang=zh-HK]').textContent), box);
-  await tap('.b0 button'); await page.click('#voice'); assert.match(await page.textContent('#voice'), /聲音：關/); await page.waitForTimeout(600); await page.evaluate(() => { window.played = []; });
+  await tap('.b0 button'); await page.click('#voice'); assert.match(await page.textContent('#voice'), /聲音：關/); await page.waitForTimeout(2300); await page.evaluate(() => { window.played = []; });
   await tap('[data-a=example]'); assert.match(await page.textContent('#voice'), /聲音：開/, 'asking for an example turns the sound on');
   await page.waitForSelector(`${box}[data-hear=real]`); assert.deepEqual(await shown(), ['真孫仔：「喂，係我呀！」']);
   await page.waitForSelector(`${box}[data-hear=copy]`); assert.match((await shown()).join(), /^騙徒：「我唔小心整傷咗人/);
