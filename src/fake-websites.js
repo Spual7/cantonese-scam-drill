@@ -114,7 +114,7 @@ startReading({
   where: [step('.where h2'), step('.where .lead'), ...LESSON.flat(), step('.ways-h'), ...WAYS, step('.where .cant', '睇唔明都唔緊要。唔好撳，自己開 App，或者打一八二二二問。')],
   trap: [step('.trap h2', '試吓，收到咁嘅短訊，你會點？', () => trap('sms')), step('#smstext', '你個戶口有問題。今晚十二點前要登入更新，唔係就停用。'), step('#logo', '撳咗條連結，就會去到呢個網站。', () => trap('web')), ...CLUE_STEPS, TRUTH],
   play: [step('.play .cant')],
-  case: [step('.case h2', '真人真事，連警察嘅防騙網站都有人扮。'), step('.case .lead')],
+  case: [step('.case h2', '真人真事，連警察嘅防騙網站都有人扮。'), step('.case .lead'), step('.twice h3', '話幫你追返錢？小心畀人呃第二次。'), step('.twice p'), step('.bait h3', '騙徒鍾意用呢啲嚟引你撳。'), step('.bait ul', '訂單有問題，積分換禮物，大減價，安全驗證。')],
   proof: [step('.proof h2'), ...ODD],
   todo: [step('.todo2 h2'), ...STEPS],
   end: [step('.about h2')]

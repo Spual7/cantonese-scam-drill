@@ -62,6 +62,8 @@
 .case { background: var(--field); color: var(--onfield) } .case [lang=en] { color: inherit } .case .lead { margin-top: 10px; max-width: 62ch }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; max-width: 1000px } .pair > div { padding: 16px 18px 18px; border-radius: 20px; background: #fff; color: #14181f } .pair b { display: inline-flex; gap: 8px; align-items: center; padding: 3px 14px 4px; border-radius: 99px; font-size: 20px; background: #ffb15c; color: #14181f } .pair .real b { background: #a9cbff } .pair b [lang=en] { font-size: 16px } .pair code { display: block; margin-top: 10px; font-family: inherit; font-weight: 800; font-size: clamp(24px, 2.8vw, 33px); line-height: 1.3; overflow-wrap: anywhere } .pair p { margin-top: 8px; font-size: 19px; line-height: 1.42 } .pair p [lang] { display: block } .pair p [lang=en] { font-size: 16px; color: #3f4957 }
 
+.twice, .bait { margin-top: 20px; max-width: 1000px } .twice { padding: 18px 20px 20px; border: 3px solid #ffb15c; border-radius: 20px } .case :is(.twice, .bait) h3 { font-size: 24px; line-height: 1.32; font-weight: 900 } .case :is(.twice, .bait) h3 [lang=en] { font-size: 17px; font-weight: 700 } .twice p { margin-top: 8px; font-size: 20px; line-height: 1.46 } .twice [lang] { display: block } .twice p [lang=en] { font-size: 16px; margin-top: 6px }
+.bait ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none } .bait li { padding: 6px 16px 8px; border-radius: 99px; background: #fff; color: #14181f; font-size: 20px; font-weight: 800; line-height: 1.35 } .bait li [lang=en] { font-size: 16px; font-weight: 600 }
 .nope li::before { content: "✕"; background: var(--warn); color: var(--onwarn) }
 .todo2 .links { margin-top: 24px } .todo2 .links .b { color: var(--ink); border-color: var(--line) } .todo2 .links .go { color: var(--onblue); border-color: var(--blue) }
 @media (max-width: 1000px) { .three.ways { grid-template-columns: minmax(0, 1fr) } }
@@ -186,6 +188,14 @@
     <div class="pair">
       <div class="fake"><b><span lang="zh-HK">假</span> <span lang="en">Fake</span></b><code>adcc18222.com</code><p><span lang="zh-HK">18222 係真熱線嘅號碼，所以睇落好似真嘅。唔好入去！</span> <span lang="en">18222 is the real helpline number, so it looks right. Don’t go there!</span></p></div>
       <div class="real"><b><span lang="zh-HK">真</span> <span lang="en">Real</span></b><code>www.adcc.gov.hk</code><p><span lang="zh-HK">香港政府部門嘅網站，一般尾係 .gov.hk。</span> <span lang="en">Hong Kong government websites normally end with .gov.hk.</span></p></div>
+    </div>
+    <div class="twice">
+      <h3><span lang="zh-HK">話幫你追返錢？小心畀人呃第二次。</span> <span lang="en">“We can get your money back”? It may be a second scam.</span></h3>
+      <p><span lang="zh-HK">2026年5月，有假嘅防騙網站，話免費幫你追返啲錢。撳落去，就變咗 WhatsApp 傾偈，問你攞資料，或者叫你畀錢。</span> <span lang="en">In May 2026, a fake anti-scam website offered to get people’s money back for free. One tap opened a WhatsApp chat that asked for personal details or money.</span></p>
+    </div>
+    <div class="bait">
+      <h3><span lang="zh-HK">騙徒鍾意用呢啲嚟引你撳</span> <span lang="en">What scammers use to make you tap</span></h3>
+      <ul><li><span lang="zh-HK">訂單有問題</span> <span lang="en">A problem with your order</span></li><li><span lang="zh-HK">積分換禮物</span> <span lang="en">Points for gifts</span></li><li><span lang="zh-HK">大減價</span> <span lang="en">A big sale</span></li><li><span lang="zh-HK">安全驗證</span> <span lang="en">A security check</span></li></ul>
     </div>
   </section>
 
