@@ -17,7 +17,7 @@ function copy(on) {
 $('copybtn').addEventListener('click', () => { const on = !('copied' in $('copy').dataset); copy(on); tell([COPY_STEPS[Number(on)]]); });
 
 // ---------- 2. How to read an address, in five steps ----------
-// A phone, a pair of scissors, a shop with a sign and an owner, and two addresses side by side
+// A phone, a pair of scissors, a shop with a sign and a door plate, and two addresses side by side
 const BAR = (y, text) => `<rect x="144" y="${y}" width="112" height="24" rx="8" fill="var(--warn)" class="o"/>${words(200, y + 18, 16, text)}`;
 const NAME = (y, cls, label, text) => `<g class="o"><rect x="28" y="${y}" width="344" height="70" rx="14" fill="var(--paper)"/></g>${words(74, y + 44, 22, label)}<rect x="122" y="${y + 13}" width="238" height="44" rx="9" fill="${cls}" class="o"/>${words(241, y + 42, 21, text)}`;
 $('lessonscene').innerHTML = `
@@ -28,7 +28,7 @@ $('lessonscene').innerHTML = `
   <g class="pic pic3"><path d="M0 222H400" class="l"/><g class="o"><path d="M70 62H330V222H70z" fill="#ffe7bd"/><path d="M88 112h66v56H88zM246 112h66v56H246z" fill="var(--sky)"/><path d="M168 106h64v116H168z" fill="var(--ink2)"/></g><g class="l ropes"><path d="M84 6v22M316 6v22"/></g>
     <clipPath id="doorway"><path d="M170 108h60v114H170z"/></clipPath><g clip-path="url(#doorway)"><g class="boss">${place(THIEF, 154, 122, 92)}</g></g>
     <g class="board"><rect x="58" y="22" width="284" height="56" rx="10" fill="var(--paper)" class="o"/><g transform="translate(92 29)">${CLOVER}</g><text x="216" y="61" font-size="32" class="tx" style="fill:#14181f">好運銀行</text></g>
-    <g class="plate"><rect x="236" y="172" width="156" height="46" rx="8" fill="var(--warn)" class="o"/>${words(314, 190, 15, '業主')}${words(314, 210, 17, 'hk--login88.com')}</g></g>
+    <g class="plate"><rect x="236" y="172" width="156" height="46" rx="8" fill="var(--warn)" class="o"/>${words(314, 190, 15, '門牌')}${words(314, 210, 17, 'hk--login88.com')}</g></g>
   <g class="pic pic5">${NAME(20, 'var(--paper)', '你識嘅', 'goodluckbank.com.hk')}${NAME(140, 'var(--warn)', '呢個', 'hk--login88.com')}<circle cx="200" cy="115" r="23" fill="var(--hang)" class="o"/><path d="M190 105l20 20M210 105l-20 20" stroke="#fff" stroke-width="6" stroke-linecap="round"/></g>`;
 const panes = [...document.querySelectorAll('.panes > div')];
 let at = 1;
@@ -63,12 +63,12 @@ $('help').addEventListener('click', () => { if (phone.dataset.at === 'sms') retu
 const LOCK = icon('<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V8a4 4 0 0 1 8 0v2.500"/>'), TICK = icon('<path d="M5 12.500l4.700 4.700L19 7.500"/>'), ALERT = icon('<path d="M12 5v9M12 18.500v.1"/>');
 
 const BANK = ['好運銀行（作出嚟嘅）', 'Good Luck Bank (invented)'];
-// The address in three parts. The middle one shows who owns the website. A | marks where it may break on a narrow phone.
+// The address in three parts. The middle one is the domain name. A | marks where it may break on a narrow phone.
 const ROUNDS = [
   { page: ['防騙中心', 'Anti-scam centre'], address: ['', 'adcc18222|.com', ''], why: ['真人真事：警方話呢個係假嘅。真嘅係 www.adcc.gov.hk。唔好入去假嗰個！', 'True story: the police say this one is fake. The real one is www.adcc.gov.hk. Don’t visit the fake one!'] },
   { page: ['香港政府', 'Hong Kong Government'], address: ['www.', 'gov.hk', ''], real: true, why: ['尾係 .gov.hk，即係香港政府。', 'It ends with .gov.hk, so it is the Hong Kong Government.'] },
-  { page: BANK, hint: true, address: ['goodluckbank.com.hk.', 'my--bank88.com', '/login'], why: ['頭嗰截扮到十足。斜線前面，最尾嗰截先係主人。', 'The start looks perfect. But the owner is the last part before the slash.'] },
-  { page: BANK, hint: true, address: ['www.', 'goodluckbank|.com.hk', '/login'], real: true, why: ['斜線前面，最尾嗰截，係銀行自己個名。', 'The last part before the slash is the bank’s own name.'] },
+  { page: BANK, hint: true, address: ['goodluckbank.com.hk.', 'my--bank88.com', '/login'], why: ['頭嗰截扮到十足。但係貼住斜線前面嗰個名，唔係銀行嘅。', 'The start looks perfect. But the name right before the slash is not the bank’s.'] },
+  { page: BANK, hint: true, address: ['www.', 'goodluckbank|.com.hk', '/login'], real: true, why: ['貼住斜線前面嗰個名，係銀行自己嘅。', 'The name right before the slash is the bank’s own.'] },
   { page: BANK, hint: true, address: ['www.', 'g00dluckbank|.com.hk', ''], why: ['兩個英文字 o，變咗兩個數字 0。', 'The two letters “o” are two zeros.'] }
 ];
 let round = 0, right = 0;
@@ -104,7 +104,7 @@ const CLUE_STEPS = clues.map((clue, i) => step(clue, '', () => { mark(i, true); 
 CLUE_STEPS.forEach((s, i) => { s.words = `第${'一二三'[i]}，${[...rows[i].querySelectorAll('[lang=zh-HK]')].map(e => e.textContent.replace(/。$/, '')).join('，')}。`; });
 const TRUTH = step('#truth', '記住，銀行唔會用短訊連結叫你登入。');
 // What is said in each step of the lesson. Signs such as / and https:// are not read out.
-const SAID = [['網址，即係網站嘅地址。', '喺手機畫面最頂，或者最底。'], ['搵第一條斜線。', '斜線後面嗰啲，唔使理。', '開頭嗰兩條斜線唔計。冇斜線，就睇最尾。'], ['斜線前面，最尾嗰截，先係主人。', '好似間舖嘅業主。'], ['再前面嗰啲，好似舖頭招牌，寫咩都得。', '前面寫住好運銀行，但係主人係第二個。'], ['最後，同你平時用開嘅網址比吓。', '主人個名差一個字，都唔好信。']];
+const SAID = [['網址，即係網站嘅地址。', '喺手機畫面最頂，或者最底。'], ['搵第一條斜線。', '斜線後面嗰啲，唔使理。', '開頭嗰兩條斜線唔計。冇斜線，就睇最尾。'], ['貼住斜線前面嗰個名，先係你會去到嘅網站。', '呢個名，好似門牌咁，個個唔同。', '點 com 只係個尾，要連前面個名一齊睇。'], ['再前面嗰啲，好似舖頭招牌，寫咩都得。', '前面寫住銀行個名，其實係另一個網站。'], ['最後，同你平時用開嘅網址比吓。', '呢個名差一個字，都唔好信。']];
 const LESSON = panes.map((pane, n) => [...pane.children].map((el, i) => step(el, SAID[n][i], i ? undefined : () => lesson(n + 1))));
 const WAYS = [...document.querySelectorAll('.ways li')].map((li, i) => step(li, ['一，前面放真名，扮銀行。', '二，改一兩個字，好難發現。', '三，用短網址，唔知會去邊個網站。'][i]));
 const ODD = [...document.querySelectorAll('.nope li')].map(li => step(li, `${written(li.querySelector('b')).replace('。', '，')}${written(li.querySelector('small'))}`));

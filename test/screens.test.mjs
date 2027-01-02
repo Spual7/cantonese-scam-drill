@@ -758,7 +758,7 @@ for (const [width, height, big] of [[1366, 768], [390, 844], [390, 844, true], [
   assert.equal(new Set(heard.map(h => h.text)).size, heard.length, 'nothing is said twice');
   const when = start => { const h = heard.find(h => h.text.startsWith(start)); assert.ok(h, `“${start}” is not read`); return h; };
   assert.deepEqual(['左邊係', '騙徒整到'].map(s => when(s).copied), [false, true]);
-  assert.deepEqual(['網址，即係', '搵第一條', '斜線前面，最尾', '再前面', '最後，同你', '睇唔明'].map(s => when(s).lesson), ['1', '2', '3', '4', '5', '5']);
+  assert.deepEqual(['網址，即係', '搵第一條', '貼住斜線前面嗰個名，先', '再前面', '最後，同你', '睇唔明'].map(s => when(s).lesson), ['1', '2', '3', '4', '5', '5']);
   assert.deepEqual(['你個戶口有問題', '撳咗條連結', '第一，', '第二，', '第三，', '記住，銀行'].map(s => [when(s).at, when(s).found]), [['sms', 0], ['web', 0], ['web', 1], ['web', 2], ['web', 3], ['web', 3]]);
   assert.deepEqual(errors, []);
   await close();

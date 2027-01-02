@@ -31,7 +31,7 @@ jobs:
         with:
           node-version: 22
       - name: Install Chinese fonts, so text has its real size
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+        run: for i in 1 2 3; do timeout 120 sudo sh -c 'apt-get update -qq && apt-get install -y -qq --no-install-recommends fonts-noto-cjk' && exit 0; done; exit 1
       - run: npm ci --ignore-scripts
       - name: Check the calls, the tricks and the rules
         run: npm test
