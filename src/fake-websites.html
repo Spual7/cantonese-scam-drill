@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<!-- build:csp -->
+<title>睇穿假網站｜防騙練習電話</title>
+<meta name="description" content="假網站可以同真嘅一模一樣。睇網址，先分得出。試吓五個：真定假？">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- build:card -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b4aa8'/%3E%3Cpath transform='translate(3.600 3.600) scale(.7)' fill='%23fff' d='M5 3h4l2 5-2.500 1.700a11.500 11.500 0 0 0 5.800 5.800L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z'/%3E%3C/svg%3E">
+<style>/* build:css */
+/* ---------- Only on this page ---------- */
+/* A scammer copies a real website: only the address stays different */
+.copy { display: grid; gap: 12px; max-width: 700px } .copy .b { min-height: 64px; justify-content: center } .copy .b .t { justify-content: center }
+.two-addr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px } .two-addr p { padding: 8px 10px; border: 3px solid var(--line); border-radius: 14px; background: var(--bg); text-align: center; font-size: 18px; font-weight: 700; line-height: 1.3 } .two-addr b { display: block; font-size: 20px } .two-addr code { font-family: inherit; overflow-wrap: anywhere }
+.two-addr .fake { opacity: 0; transition: opacity .3s .9s } [data-copied] .two-addr .fake { opacity: 1; border-color: var(--warn); background: var(--warntint) }
+.copy .scan, .copy .copied, .copy .hand { transition: transform 1s cubic-bezier(.45, 0, .3, 1), opacity .25s } .copy .scan { opacity: 0 } .copying .scan { opacity: 1; transform: translateY(148px) } .copy .copied { clip-path: inset(0 0 100% 0); transition: clip-path 1s .35s cubic-bezier(.45, 0, .3, 1) } [data-copied] .copied { clip-path: inset(0 0 0 0) }
+.copy .mark { transform-box: fill-box; transform-origin: 50% 50%; transform: rotate(-8deg) scale(0) } [data-copied] .mark { transform: rotate(-8deg) scale(1); transition: transform .35s 1.2s cubic-bezier(.3, 1.4, .5, 1) }
+.says { display: grid } .says p { grid-area: 1 / 1; visibility: hidden } .copy:not([data-copied]) .before, .copy[data-copied] .after { visibility: visible }
+
+/* A text message, and the website behind its link: find three signs. Nothing here can be typed in, and the link goes nowhere. */
+.trap { background: var(--tint) }
+.trial { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 20px clamp(20px, 5vw, 64px); align-items: center; margin-top: 24px }
+.handset { position: relative; display: grid; border: 7px solid var(--ink2); border-radius: 34px; overflow: hidden; background: #fff; color: #14181f } .handset > div { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .3s } .handset[data-at=sms] .sms, .handset[data-at=web] .web { visibility: visible; opacity: 1 }
+.sms { display: grid; align-content: start; gap: 14px; padding: 0 16px 20px } .sms .from { margin: 0 -16px; padding: 12px 16px; background: #dfe7f2; text-align: center; font-size: 20px; font-weight: 700 } .sms .txt { max-width: 92%; padding: 14px 16px; border-radius: 6px 20px 20px 20px; background: #e9eef6; font-size: 21px; line-height: 1.45 } .handset [lang=en] { color: #3c4657 }
+.sms .txt button { display: block; margin-top: 10px; padding: 6px 0; min-height: 48px; border: 0; background: none; color: #0b4aa8; font: inherit; font-weight: 700; text-align: left; text-decoration: underline; overflow-wrap: anywhere }
+.web { display: grid; align-content: start; gap: 10px; padding-bottom: 16px } .web .addr { padding: 12px 10px } .web .addr .clue { flex: 1; min-width: 0; padding: 8px 12px; border-radius: 12px; background: #fff; font-size: 18px; font-weight: 700; line-height: 1.35; text-align: left; overflow-wrap: anywhere } .own { white-space: nowrap }
+.web .logo { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 25px; font-weight: 900 } .web .logo svg { width: 40px; height: 40px } .web > .clue { margin-inline: 14px }
+.clue { border: 3px solid transparent; background: none; color: inherit; font: inherit; border-radius: 14px; transition: border-color .2s, background .2s } .clue.found { border-color: #b3261e !important; background: #ffe7bd !important } .clue.found .own { background: #ffb15c; border-radius: 5px; padding-inline: 2px }
+.hurry { padding: 9px 12px; background: #fdecea; color: #8c1d18; font-size: 19px; font-weight: 700; text-align: center } .fields { display: grid; gap: 8px; padding: 6px } .fields > span { display: block; padding: 9px 12px; border: 2px solid #7c8898; border-radius: 10px; background: #fff; color: #3c4657; font-size: 18px; text-align: left } .web .in { margin-inline: 20px; padding: 10px; border-radius: 10px; background: #0b4aa8; color: #fff; font-size: 19px; font-weight: 700; text-align: center } .web .in [lang=en] { color: #fff }
+.only { position: absolute; right: -44px; bottom: 26px; width: 180px; rotate: -45deg; padding: 4px 0; background: var(--ink2); color: #fff; text-align: center; font-size: 18px; font-weight: 900; pointer-events: none } .only [lang=en] { display: none }
+.notes h3 { font-size: 25px; line-height: 1.3; font-weight: 900 } .notes h3 [lang=en] { font-size: 18px; font-weight: 700 } .notes > p { margin-top: 8px; font-size: 20px; line-height: 1.42 } .notes > .b { margin-top: 16px } .notes .task { display: none } [data-at=sms] ~ .notes .on-sms, [data-at=web] ~ .notes .on-web { display: block }
+.found-list { display: grid; gap: 10px; margin-top: 14px } .found-list li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 76px; padding: 8px 12px; border: 2px dashed var(--line); border-radius: 16px; font-size: 20px; line-height: 1.35 } .found-list li::before { content: "？"; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--line); color: var(--ink); font-weight: 900; font-size: 22px } .found-list b, .found-list small { display: block; visibility: hidden } .found-list small { font-size: 18px; margin: 0 }
+.found-list .got { border: 2px solid var(--warn); background: var(--bg) } .found-list .got::before { content: "！"; background: var(--warn); color: var(--onwarn) } .found-list .got :is(b, small) { visibility: visible }
+#truth { visibility: hidden; margin-top: 14px; padding: 14px 18px; border-radius: 18px; background: var(--warntint) } #truth.on { visibility: visible }
+
+/* How to read an address: one address, five steps. A shop explains it: the sign can say anything, but the owner is someone else. */
+.where { background: var(--tint) } .trap { background: none }
+.lesson { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 18px clamp(20px, 3vw, 40px); align-items: center; margin-top: 24px } .lesson .scene { background: var(--bg) } .lesson .told { display: grid; gap: 14px }
+#owner { grid-column: 1 / -1; display: block; padding: 10px 18px 30px; border: 3px solid var(--line); border-radius: 20px; background: var(--bg); font-family: inherit; font-weight: 800; font-size: clamp(20px, 3.2vw, 38px); line-height: 2 } #owner span { position: relative; display: inline-block; line-height: 1.35; border-radius: 4px; transition: background .3s, opacity .3s }
+#owner span::after { position: absolute; left: 0; top: calc(100% + 6px); white-space: nowrap; font-size: 18px; line-height: 1.2; font-weight: 900 } #owner .slash { transition: scale .3s }
+[data-at="1"] #owner { border-color: var(--warn) } .lesson:not([data-at="1"]) .slash { color: var(--hang); scale: 1.3; margin-inline: 8px } .lesson:not([data-at="1"]) .rest { opacity: .55; text-decoration: line-through }
+.lesson:is([data-at="3"], [data-at="4"], [data-at="5"]) .who { background: var(--warn); color: var(--onwarn); box-shadow: 0 0 0 4px var(--warn) } .lesson:is([data-at="3"], [data-at="4"], [data-at="5"]) .who::after { content: "主人"; color: var(--ink) } .lesson:is([data-at="4"], [data-at="5"]) .sign { outline: 3px dashed var(--soft); outline-offset: 1px; margin-right: 9px; color: var(--soft) } .lesson:is([data-at="4"], [data-at="5"]) .sign::after { content: "招牌" }
+.panes { display: grid } .panes > div { grid-area: 1 / 1; visibility: hidden } .panes > .on { visibility: visible } .panes h3 { font-size: 26px; line-height: 1.3; font-weight: 900 } .panes h3 [lang=en] { font-size: 18px; font-weight: 700 } .panes p { margin-top: 8px; font-size: 21px; line-height: 1.42 } .panes p [lang=en] { font-size: 17px } .panes .hint { font-size: 18px } .told .count { font-weight: 700; color: var(--soft) }
+.lesson .pic { opacity: 0; transition: opacity .35s } .lesson[data-at="1"] .pic1, .lesson[data-at="2"] .pic2, .lesson:is([data-at="3"], [data-at="4"]) .pic3, .lesson[data-at="5"] .pic5 { opacity: 1 }
+.lesson :is(.fallen, .board, .boss, .plate) { transform-box: fill-box; transition: transform .6s cubic-bezier(.4, 0, .3, 1.2), opacity .3s } [data-at="2"] .fallen { transform: translate(10px, 58px) rotate(18deg) } .board { transform-origin: 8% 0 } [data-at="4"] .board { transform: rotate(6deg) } .boss { transform: translateX(-70px); opacity: 0 } .lesson:is([data-at="3"], [data-at="4"]) .boss { transform: none; opacity: 1; transition-delay: .35s } .ropes { opacity: 0 } [data-at="4"] .ropes { opacity: 1 }
+.ways-h { margin-top: 40px; font-size: 26px; line-height: 1.3; font-weight: 900 } .ways-h [lang=en] { font-size: 18px; font-weight: 700 } .ways code { display: block; margin: 8px 0; padding: 8px 12px; border: 2px solid var(--line); border-radius: 12px; background: var(--bg); font-family: inherit; font-size: 18px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere } .ways mark { background: var(--warn); color: var(--onwarn); border-radius: 5px; padding: 0 3px } .ways mark:not(:has(wbr)) { white-space: nowrap } .ways u { text-decoration: none; color: #b3261e; font-weight: 900 }
+
+/* The game: is this address real or fake? */
+.game { display: grid; gap: 14px; max-width: 700px; padding: 18px; border-radius: 26px; background: var(--tint); margin-top: 24px }
+.verdict-end b { font-size: 28px; line-height: 1.3; font-weight: 900 } .verdict-end [lang] { display: block } .game .count { font-weight: 700; color: var(--soft) } .game .count [lang] { display: inline }
+.site { position: relative; border: 3px solid var(--ink2); border-radius: 20px; overflow: hidden; background: #fff; color: #14181f }
+.site .tabbar { display: flex; gap: 7px; padding: 10px 14px 0; background: #dfe7f2 } .site .tabbar i { width: 13px; height: 13px; border-radius: 50%; background: #9fb0c6 }
+.addr { display: flex; gap: 8px; align-items: center; padding: 10px 12px 12px; background: #dfe7f2 } .addr svg { flex: none; width: 24px; height: 24px }
+.addr code { flex: 1; min-width: 0; padding: 9px 12px; border-radius: 12px; background: #fff; font-family: "Atkinson Hyperlegible Next", sans-serif; font-size: clamp(18px, 5.4vw, 27px); font-weight: 700; line-height: 1.35; overflow-wrap: anywhere }
+.addr .own:not(:has(wbr)) { white-space: nowrap } .addr .own { border-radius: 6px; padding: 0 3px } .done .own { background: var(--c) ; color: #14181f } .done.is-fake { --c: #ffb15c } .done.is-real { --c: #a9cbff }
+.page { display: grid; justify-items: center; gap: 10px; padding: 20px 18px 22px } .page b { font-size: 24px; font-weight: 900 } .page i { display: block; height: 12px; width: 78%; border-radius: 6px; background: #e3e9f2 } .page i + i { width: 60% } .page [lang] { display: block; text-align: center } .page b [lang=en] { font-size: 17px } .page .fakebtn [lang=en] { color: inherit; font-size: 15px } .page .fakebtn { margin-top: 6px; padding: 8px 26px; border-radius: 99px; background: #0b4aa8; color: #fff; font-weight: 700 }
+.game .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px } .game .row .b { min-height: 64px; justify-content: center } .game .row .t { justify-content: center; text-align: center }
+.tell { display: grid; gap: 8px } .tell .verdict { display: flex; gap: 10px; align-items: center; font-size: 25px; font-weight: 900 } .tell .verdict svg { width: 34px; height: 34px; padding: 6px; border-radius: 50% } .tell .good svg { background: var(--blue); color: var(--onblue) } .tell .hard svg { background: var(--warn); color: var(--onwarn) } .tell .verdict [lang] { display: block } .tell .verdict [lang=en] { font-size: 17px; font-weight: 700 } .tell .why { font-size: 20px; line-height: 1.42 } .tell .why > [lang] { display: block }
+
+/* The true case */
+.case { background: var(--field); color: var(--onfield) } .case [lang=en] { color: inherit } .case .lead { margin-top: 10px; max-width: 62ch }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; max-width: 1000px } .pair > div { padding: 16px 18px 18px; border-radius: 20px; background: #fff; color: #14181f } .pair b { display: inline-flex; gap: 8px; align-items: center; padding: 3px 14px 4px; border-radius: 99px; font-size: 20px; background: #ffb15c; color: #14181f } .pair .real b { background: #a9cbff } .pair b [lang=en] { font-size: 16px } .pair code { display: block; margin-top: 10px; font-family: inherit; font-weight: 800; font-size: clamp(24px, 2.8vw, 33px); line-height: 1.3; overflow-wrap: anywhere } .pair p { margin-top: 8px; font-size: 19px; line-height: 1.42 } .pair p [lang] { display: block } .pair p [lang=en] { font-size: 16px; color: #3f4957 }
+
+.nope li::before { content: "✕"; background: var(--warn); color: var(--onwarn) }
+.todo2 .links { margin-top: 24px } .todo2 .links .b { color: var(--ink); border-color: var(--line) } .todo2 .links .go { color: var(--onblue); border-color: var(--blue) }
+@media (max-width: 1000px) { .three.ways { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 759px) {
+  .trial, .pair, .lesson { grid-template-columns: minmax(0, 1fr) } .lesson { gap: 12px } #owner { padding: 6px 12px 28px; font-size: clamp(16px, 5.1vw, 26px) } #owner .sign::after { font-size: 16px; left: calc(100% + 9px); top: 2px } .handset { max-width: 420px } .game { padding: 14px; margin-inline: -4px } .page { padding: 12px 14px 14px } .page i + i { display: none } .found-list li { min-height: 70px }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <a class="brand" href="index.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M5 3h4l2 5-2.5 1.7a11.5 11.5 0 0 0 5.8 5.8L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/></svg>
+    <span lang="zh-HK">防騙練習電話</span> <span lang="en">Cantonese scam drill</span>
+  </a>
+  <div class="ctl"><a href="index.html"><span lang="zh-HK">去練習</span> <span lang="en">Practise</span></a><button id="big"></button><button id="english"></button><button id="voice"></button></div>
+</header>
+
+<main>
+  <section class="what">
+    <div>
+      <h1><span lang="zh-HK">睇穿假網站</span> <span lang="en">Spot a fake website</span></h1>
+      <p class="lead"><span lang="zh-HK">個樣可以抄到一模一樣。睇網址，先分得出。</span> <span lang="en">The look can be copied exactly. The address gives it away.</span></p>
+      <button class="b go listen" data-read="all"></button>
+      <p class="hint"><span lang="zh-HK">大約三分鐘，圖會跟住郁。</span> <span lang="en">About three minutes. The pictures move along.</span></p>
+      <p id="vmsg" role="status" hidden><span lang="zh-HK">呢個瀏覽器讀唔到廣東話，請睇字。</span> <span lang="en">This browser can’t read Cantonese aloud. Please read the words.</span></p>
+    </div>
+    <div class="copy stay" id="copy">
+      <svg viewBox="0 0 400 250" class="scene" id="copyscene" aria-hidden="true"></svg>
+      <div class="two-addr"><p><span lang="zh-HK"><b>真</b></span> <span lang="en">Real</span> <code>goodluckbank<wbr>.com.hk</code></p><p class="fake"><span lang="zh-HK"><b>假</b></span> <span lang="en">Fake</span> <code>hk--login88<wbr>.com</code></p></div>
+      <div class="says" aria-live="polite">
+        <p class="say-it before"><span lang="zh-HK">左邊係真銀行個網站。</span> <span lang="en">On the left is the bank’s real website.</span></p>
+        <p class="say-it after"><span lang="zh-HK">騙徒整到一模一樣，淨係網址整唔到。</span> <span lang="en">The scammer copies everything. Only the address can’t be copied.</span></p>
+      </div>
+      <button class="b go" id="copybtn"></button>
+    </div>
+  </section>
+
+  <section class="where">
+    <div class="head">
+      <div><h2><span lang="zh-HK">網址咁長，睇邊度？</span> <span lang="en">The address is long. Where do I look?</span></h2>
+      <p class="lead"><span lang="zh-HK">唔使識電腦，跟住五步就得。</span> <span lang="en">You don’t need to know computers. Just follow five steps.</span></p></div>
+      <button class="b listen" data-read="where"></button>
+    </div>
+    <div class="lesson stay" id="lesson" data-at="1">
+      <code id="owner" aria-label="goodluckbank.com.hk.hk--login88.com/login"><span class="sign">goodluckbank<wbr>.com.hk.</span><span class="who">hk--login88.com</span><span class="slash">/</span><span class="rest">login</span></code>
+      <svg viewBox="0 0 400 230" class="scene" id="lessonscene" aria-hidden="true"></svg>
+      <div class="told">
+        <p class="count" id="lessoncount"></p>
+        <div class="panes" aria-live="polite">
+          <div class="on"><h3><span lang="zh-HK">網址，即係網站嘅地址。</span> <span lang="en">A web address is where a website lives.</span></h3><p><span lang="zh-HK">喺手機畫面最頂，或者最底。</span> <span lang="en">It is at the top or the bottom of your phone’s screen.</span></p></div>
+          <div><h3><span lang="zh-HK">搵第一條斜線「/」。</span> <span lang="en">Find the first slash “/”.</span></h3><p><span lang="zh-HK">斜線後面嗰啲，唔使理。</span> <span lang="en">Ignore everything after it.</span></p><p class="hint"><span lang="zh-HK">開頭 https:// 嗰兩條斜線唔計。冇斜線，就睇最尾。</span> <span lang="en">The two slashes in https:// don’t count. No slash? Look at the very end.</span></p></div>
+          <div><h3><span lang="zh-HK">斜線前面，最尾嗰截，先係主人。</span> <span lang="en">The last part before the slash is the real owner.</span></h3><p><span lang="zh-HK">好似間舖嘅業主。</span> <span lang="en">Like the owner of a shop.</span></p></div>
+          <div><h3><span lang="zh-HK">再前面嗰啲，好似舖頭招牌，寫咩都得。</span> <span lang="en">Everything before it is like a shop sign. It can say anything.</span></h3><p><span lang="zh-HK">前面寫住「好運銀行」，但係主人係第二個。</span> <span lang="en">It starts with “Good Luck Bank”, but someone else owns it.</span></p></div>
+          <div><h3><span lang="zh-HK">最後，同你平時用開嘅網址比吓。</span> <span lang="en">Last, compare it with the address that you normally use.</span></h3><p><span lang="zh-HK">主人個名差一個字，都唔好信。</span> <span lang="en">If the owner’s name differs by even one letter, don’t trust it.</span></p></div>
+        </div>
+        <div class="row"><button class="b" id="lessonback"></button><button class="b go" id="lessonnext"></button></div>
+      </div>
+    </div>
+    <h3 class="ways-h"><span lang="zh-HK">騙徒有三個方法扮網址</span> <span lang="en">Three ways scammers fake an address</span></h3>
+    <ol class="three ways">
+      <li><span><b><span lang="zh-HK">前面放真名</span> <span lang="en">The real name goes in front</span></b><code>goodluckbank.com.hk.<wbr><mark>hk--login88.com</mark></code><small><span lang="zh-HK">真名淨係招牌。</span> <span lang="en">The real name is only the sign.</span></small></span></li>
+      <li><span><b><span lang="zh-HK">改一兩個字</span> <span lang="en">One or two letters change</span></b><code><mark>g<u>00</u>dluckbank<wbr>.com.hk</mark></code><small><span lang="zh-HK">兩個英文字 o，變咗兩個零。</span> <span lang="en">The two letters “o” are zeros.</span></small></span></li>
+      <li><span><b><span lang="zh-HK">用短網址</span> <span lang="en">A short link</span></b><code><mark>sh--rt.com</mark>/x7k2</code><small><span lang="zh-HK">唔知會去邊個網站。</span> <span lang="en">You don’t know where it goes.</span></small></span></li>
+    </ol>
+    <p class="cant say-it"><span lang="zh-HK">睇唔明都唔緊要。唔好撳，自己開 App，或者打&nbsp;18222&nbsp;問。</span> <span lang="en">It’s fine if this is hard. Don’t tap. Open the app yourself, or ring 18222 and ask.</span></p>
+  </section>
+
+  <section class="trap">
+    <div class="head">
+      <div><h2><span lang="zh-HK">試吓：收到咁嘅短訊，你會點？</span> <span lang="en">Try it: what would you do with this text message?</span></h2>
+      <p class="lead"><span lang="zh-HK">放心撳。銀行同網址都係作出嚟嘅，唔會去到任何網站。</span> <span lang="en">Tap safely. The bank and the address are invented, and nothing opens.</span></p></div>
+      <button class="b listen" data-read="trap"></button>
+    </div>
+    <div class="trial stay" id="trial">
+      <div class="handset" id="phone" data-at="sms">
+        <div class="sms">
+          <p class="from"><span lang="zh-HK">好運銀行</span> <span lang="en">Good Luck Bank</span></p>
+          <div class="txt read" id="smstext"><span lang="zh-HK">你個戶口有問題。今晚十二點前要登入更新，唔係就停用。</span> <span lang="en">There is a problem with your account. Log in and update it before midnight, or it will be suspended.</span>
+            <button id="link">goodluckbank<wbr>.com.hk.<wbr><span class="own">hk--login88.com</span><wbr>/login</button></div>
+        </div>
+        <div class="web">
+          <div class="addr"><button class="clue" data-clue="0" aria-label="網址 The address">goodluckbank<wbr>.com.hk.<wbr><span class="own">hk--login88.com</span><wbr>/login</button></div>
+          <p class="logo" id="logo"></p>
+          <button class="clue hurry" data-clue="1"><span lang="zh-HK">仲有 9 分 59 秒，過咗就停用戶口</span> <span lang="en">9 min 59 s left, then your account is suspended</span></button>
+          <button class="clue fields" data-clue="2"><span><span lang="zh-HK">戶口號碼</span> <span lang="en">Account number</span></span><span><span lang="zh-HK">密碼</span> <span lang="en">Password</span></span><span><span lang="zh-HK">短訊驗證碼</span> <span lang="en">Code from text message</span></span></button>
+          <p class="in"><span lang="zh-HK">登入</span> <span lang="en">Log in</span></p>
+        </div>
+        <p class="only" aria-hidden="true"><span lang="zh-HK">練習</span></p>
+      </div>
+      <div class="notes">
+        <div class="task on-sms">
+          <h3><span lang="zh-HK">撳條連結，睇吓去到邊</span> <span lang="en">Tap the link and see where it goes</span></h3>
+          <p><span lang="zh-HK">平時千祈唔好撳。呢度係練習，唔怕。</span> <span lang="en">Never do this in real life. Here it is only practice.</span></p>
+        </div>
+        <div class="task on-web">
+          <h3><span lang="zh-HK">有三個破綻，搵到就撳佢</span> <span lang="en">It has three signs. Tap each one you find.</span></h3>
+          <ol class="found-list" id="found" aria-live="polite">
+            <li><span><b><span lang="zh-HK">網址唔啱</span> <span lang="en">The address is wrong</span></b><small><span lang="zh-HK">斜線前面嗰截，唔係銀行個名。</span> <span lang="en">The last part before the slash is not the bank’s name.</span></small></span></li>
+            <li><span><b><span lang="zh-HK">限你時間</span> <span lang="en">It rushes you</span></b><small><span lang="zh-HK">驚你諗清楚，又驚你問人。</span> <span lang="en">It doesn’t want you to think, or to ask anyone.</span></small></span></li>
+            <li><span><b><span lang="zh-HK">要你密碼同驗證碼</span> <span lang="en">It wants your password and code</span></b><small><span lang="zh-HK">有齊呢兩樣，佢就入到你個戶口。</span> <span lang="en">With both, the scammer can get into your account.</span></small></span></li>
+          </ol>
+          <p class="say-it" id="truth"><span lang="zh-HK">記住：銀行唔會用短訊連結叫你登入。</span> <span lang="en">Remember: banks never text you a link to log in.</span></p>
+        </div>
+        <button class="b" id="help"></button>
+      </div>
+    </div>
+  </section>
+
+  <section class="play">
+    <h2><span lang="zh-HK">到你喇：真定假？</span> <span lang="en">Your turn: real or fake?</span></h2>
+    <div class="game" id="game" aria-live="polite"></div>
+    <p class="cant say-it"><span lang="zh-HK">網址啱，都唔好由短訊撳入去。</span> <span lang="en">Even if the address is right, don’t go in from a text message.</span></p>
+  </section>
+
+  <section class="case">
+    <div class="head">
+      <h2><span lang="zh-HK">真人真事：連警察嘅防騙網站都有人扮</span> <span lang="en">True story: even the police anti-scam website was faked</span></h2>
+      <button class="b listen" data-read="case"></button>
+    </div>
+    <p class="lead"><span lang="zh-HK">2027年1月2日，警方話發現咗呢個假網站。佢想攞你嘅個人資料。</span> <span lang="en">On 2 January 2027, the police said they had found this fake website. It collects people’s personal details.</span></p>
+    <div class="pair">
+      <div class="fake"><b><span lang="zh-HK">假</span> <span lang="en">Fake</span></b><code>adcc18222.com</code><p><span lang="zh-HK">18222 係真熱線嘅號碼，所以睇落好似真嘅。唔好入去！</span> <span lang="en">18222 is the real helpline number, so it looks right. Don’t go there!</span></p></div>
+      <div class="real"><b><span lang="zh-HK">真</span> <span lang="en">Real</span></b><code>www.adcc.gov.hk</code><p><span lang="zh-HK">香港政府部門嘅網站，一般尾係 .gov.hk。</span> <span lang="en">Hong Kong government websites normally end with .gov.hk.</span></p></div>
+    </div>
+  </section>
+
+  <section class="proof">
+    <div class="head">
+      <h2><span lang="zh-HK">呢三樣嘢，證明唔到係真㗎</span> <span lang="en">These three things prove nothing</span></h2>
+      <button class="b listen" data-read="proof"></button>
+    </div>
+    <ol class="three nope">
+      <li><span><b><span lang="zh-HK">個樣似</span> <span lang="en">It looks right</span></b><small><span lang="zh-HK">標誌、顏色、相，全部都抄得到。</span> <span lang="en">Logos, colours and photos can all be copied.</span></small></span></li>
+      <li><span><b><span lang="zh-HK">有把鎖仔</span> <span lang="en">It has a padlock</span></b><small><span lang="zh-HK">把鎖淨係防人中途偷睇。假網站都可以有。</span> <span lang="en">The padlock only means the connection is encrypted. Fake websites can have one too.</span></small></span></li>
+      <li><span><b><span lang="zh-HK">講得出你個名</span> <span lang="en">It knows your name</span></b><small><span lang="zh-HK">你嘅資料可能漏咗出去。</span> <span lang="en">Your details may have leaked.</span></small></span></li>
+    </ol>
+  </section>
+
+  <section class="todo2">
+    <div class="head">
+      <h2><span lang="zh-HK">收到連結，都係停、查、問</span> <span lang="en">Got a link? Stop, check, ask</span></h2>
+      <button class="b listen" data-read="todo"></button>
+    </div>
+    <ol class="three">
+      <li><span><b><span lang="zh-HK">停：唔好撳</span> <span lang="en">Stop: don’t tap</span></b><small><span lang="zh-HK">人哋傳嚟嘅連結，唔好撳，唔好入資料。</span> <span lang="en">Don’t tap a link that someone sends you, and don’t type anything in.</span></small></span></li>
+      <li><span><b><span lang="zh-HK">查：查證</span> <span lang="en" class="stays">Fact check</span></b><small><span lang="zh-HK">自己打網址，或者開返官方 App。</span> <span lang="en">Type the address yourself, or open the official app.</span></small></span></li>
+      <li><span><b><span lang="zh-HK">問：搵人幫</span> <span lang="en">Ask: get help</span></b><small><span lang="zh-HK">問屋企人，或者打&nbsp;18222。</span> <span lang="en">Ask family, or ring 18222.</span></small></span></li>
+    </ol>
+    <p class="links"><a class="b go" href="https://cyberdefender.hk/scameter/" target="_blank" rel="noopener"><span class="t"><span lang="zh-HK">警方「防騙視伏器」：查吓個網址</span> <span lang="en">Police “Scameter”: check an address</span></span></a>
+      <a class="b" href="index.html#help"><span class="t"><span lang="zh-HK">已經入咗資料？即刻睇呢度</span> <span lang="en">Already typed something in? Look here</span></span></a></p>
+    <p class="hint"><span lang="zh-HK">防騙視伏器喺警方嘅網站：cyberdefender.hk</span> <span lang="en">Scameter is on a police website: cyberdefender.hk</span></p>
+  </section>
+
+  <section class="srcs">
+    <!-- build:sources -->
+  </section>
+</main>
+
+<footer class="about">
+  <div>
+    <h2><span lang="zh-HK">而家試吓接個電話</span> <span lang="en">Now try a practice call</span></h2>
+    <p class="end-links"><a class="b go" href="index.html"><span class="t"><span lang="zh-HK">開始練習</span> <span lang="en">Start practising</span></span></a>
+    <a class="b c" href="social-engineering.html"><span class="t"><span lang="zh-HK">騙徒六招</span> <span lang="en">The six moves</span></span></a>
+    <a class="b c" href="index.html#toolbox"><span class="t"><span lang="zh-HK">騙徒工具箱</span> <span lang="en">The scammer’s toolbox</span></span></a></p>
+  </div>
+  <div>
+    <h2><span lang="zh-HK">邊個整㗎？</span> <span lang="en">Who made this?</span></h2>
+    <p><span lang="zh-HK">我係 John，香港人，讀網絡安全出身。</span> <span lang="en">I’m John, from Hong Kong, and I studied cyber security.</span></p>
+    <p class="fine"><span lang="zh-HK">呢個係獨立項目，同警方、海關、銀行或者任何公司都冇關係。</span>
+      <span lang="en">This is an independent project, not connected to the police, Customs, banks or any company.</span></p>
+    <!-- build:counted -->
+    <p class="links"><!-- build:links --></p>
+  </div>
+</footer>
+
+<button class="b" id="stop" hidden></button>
+
+<script type="application/json" id="data">/* build:data */</script>
+<script>/* build:js */</script>
+</body>
+</html>

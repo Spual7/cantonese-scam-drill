@@ -1,5 +1,5 @@
 // Puts everything into one web page that also works offline: dist/index.html
-// The page that explains social engineering is a second file next to it: dist/social-engineering.html
+// Two teaching pages are next to it: dist/social-engineering.html and dist/fake-websites.html
 // Also writes the calls as data for teachers and researchers (dist/calls.json and dist/calls.csv),
 // and copies the recorded voices, if there are any, to dist/voices.
 import { createHash } from 'node:crypto';
@@ -66,12 +66,20 @@ const fill = {
 const tie = html => html.replace(/<body[^]*?(?=<script)/, body => body.replace(/>[^<]+/g, text => text.replace(/([^\s|;>])([，。！？、：」]+)/g, '<span class="nb">$1$2</span>')));
 const put = (file, parts) => tie(read(file).replace(/<!-- build:(csp|card|sources|help|safe|links|counted) -->|\/\* build:(css|data|js) \*\//g, mark => parts[mark]));
 const page = put('src/index.html', fill);
+const teachingCss = css + read('src/teaching.css').trim();
 // The page that explains social engineering
-const socialJs = script(['art', 'taps', 'settings', 'voice', 'count', 'social-engineering']);
+const socialJs = script(['art', 'taps', 'settings', 'voice', 'count', 'teaching', 'social-engineering']);
 const social = put('src/social-engineering.html', {
   '<!-- build:csp -->': csp(socialJs, "'self'", true), '<!-- build:counted -->': counted,
   '<!-- build:card -->': card('social-engineering.html', '咩係社交工程？｜防騙練習電話', '騙徒嘅目標唔係電腦，係你。佢點解知你個名？AI 點樣扮到把聲、個樣、張相？'),
-  '/* build:css */': css, '/* build:data */': safe({ voices: { guide: voices.guide }, site: { url, counter } }), '/* build:js */': socialJs, '<!-- build:links -->': me, '<!-- build:sources -->': from(site.socialSources.map(g => [g.title, g.sources]))
+  '/* build:css */': teachingCss, '/* build:data */': safe({ voices: { guide: voices.guide }, site: { url, counter } }), '/* build:js */': socialJs, '<!-- build:links -->': me, '<!-- build:sources -->': from(site.socialSources.map(g => [g.title, g.sources]))
+});
+// The page about fake websites
+const fakeJs = script(['art', 'taps', 'settings', 'voice', 'count', 'teaching', 'fake-websites']);
+const fakeSites = put('src/fake-websites.html', {
+  '<!-- build:csp -->': csp(fakeJs, "'self'", true), '<!-- build:counted -->': counted,
+  '<!-- build:card -->': card('fake-websites.html', '睇穿假網站｜防騙練習電話', '假網站可以同真嘅一模一樣。試吓五個：真定假？'),
+  '/* build:css */': teachingCss, '/* build:data */': safe({ voices: { guide: voices.guide }, site: { url, counter } }), '/* build:js */': fakeJs, '<!-- build:links -->': me, '<!-- build:sources -->': from(site.fakeSiteSources.map(g => [g.title, g.sources]))
 });
 // The page where people record a voice for the caller
 const recordJs = script(['art', 'taps', 'record']);
@@ -95,6 +103,7 @@ rmSync(at('dist'), { recursive: true, force: true });
 mkdirSync(at('dist'), { recursive: true });
 writeFileSync(at('dist/index.html'), page);
 writeFileSync(at('dist/social-engineering.html'), social);
+writeFileSync(at('dist/fake-websites.html'), fakeSites);
 writeFileSync(at('dist/record.html'), record);
 writeFileSync(at('dist/calls.json'), clean + '\n');
 writeFileSync(at('dist/calls.csv'), csv);

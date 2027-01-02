@@ -1,0 +1,36 @@
+/* The two teaching pages share these. Each page adds its own styles after them. */
+a.brand { color: inherit; text-decoration: none }
+.ctl a { display: flex; flex-wrap: wrap; column-gap: 8px; align-items: center; min-height: 48px; padding: 4px 14px; border: 2px solid var(--blue); border-radius: 12px; background: var(--blue); color: var(--onblue); font-weight: 700; text-decoration: none }
+main > section { padding: 48px max(4vw, 16px) }
+main h2 { font-size: clamp(27px, 3.1vw, 38px); line-height: 1.22; font-weight: 900; text-wrap: balance } main h2 [lang=en] { font-size: 20px; line-height: 1.35; font-weight: 700; margin-top: 4px }
+main .scene { border-radius: 24px }
+.say-it { font-size: 22px; line-height: 1.4; font-weight: 700; text-wrap: balance } .say-it [lang=en] { font-size: 17px }
+
+/* The voice: one button for the whole page, one for each part, and one that stops it. What is being read lights up. */
+.head { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between } .head > :first-child { flex: 1 1 320px }
+.what .listen { margin-top: 22px; min-height: 68px; padding-inline: 26px } .what .listen svg { width: 32px; height: 32px } .what .listen .t { font-size: 24px } .what .listen [lang=en] { font-size: 18px } .what .listen + .hint { margin-top: 10px } .what .listen + .hint > [lang] { display: block }
+.head .listen { min-height: 54px; padding-inline: 18px; border-color: currentColor } .listen [lang], #stop [lang] { white-space: nowrap } .listen .t { text-align: left; justify-content: start }
+#vmsg { margin-top: 10px; font-weight: 700 } #stop { position: fixed; z-index: 5; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; min-height: 64px; padding: 8px 32px; border: 3px solid #fff; border-radius: 99px; background: var(--ink2); color: #fff; box-shadow: 0 6px 22px rgb(0 0 0 / .4) }
+#stop .t { font-size: 24px } #stop [lang=en] { color: inherit; font-size: 18px } [hidden] { display: none !important }
+.s { border-radius: 5px; transition: background .2s; -webkit-box-decoration-break: clone; box-decoration-break: clone } .s.now { --lit: var(--warn); background: var(--lit); color: var(--onwarn); box-shadow: 4px 0 var(--lit), -4px 0 var(--lit) } .you-lock .now { --lit: #fff }
+p.now { border-radius: 8px; background: var(--warn); color: var(--onwarn) }
+button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 button.now { outline-color: #fff }
+
+.what { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(24px, 5vw, 72px); align-items: center; padding-top: 24px }
+
+/* Three numbered steps, the footer and the sources */
+.todo2 { background: var(--tint) }
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px clamp(18px, 2.4vw, 34px); margin-top: 24px; counter-reset: n }
+.three li { counter-increment: n; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; font-size: 18px; line-height: 1.42 }
+.three li::before { content: counter(n); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--blue); color: var(--onblue); font-weight: 900; font-size: 24px }
+.three b { display: block; font-size: 27px; line-height: 1.25; font-weight: 900 } .three b [lang=en] { font-size: 19px; font-weight: 700; color: var(--ink) } .three small { margin-top: 4px } .three small [lang] { display: block } .three small [lang=en] { font-size: 16px }
+.cant { margin-top: 30px; padding: 18px 22px; border-radius: 20px; background: var(--warntint) }
+.about { gap: 40px } .about h2 { font-size: clamp(25px, 2.7vw, 33px) } .about .end-links, .about .links { margin-top: 20px; max-width: none } .end-links { display: flex; flex-wrap: wrap; gap: 12px } .end-links .b { text-decoration: none } .end-links .go { background: var(--onfield); border-color: var(--onfield); color: var(--field) } .end-links .c { border-color: var(--onfield); color: var(--onfield) } .end-links [lang=en] { color: inherit; opacity: 1 }
+.srcs { padding-top: 0 } main > .srcs { padding-block: 6px 34px } .srcs .from { margin-top: 22px }
+
+@media (max-width: 759px) {
+  .what, .three { grid-template-columns: minmax(0, 1fr) }
+  main > section { padding-block: 34px } .what { padding-top: 8px; gap: 18px }
+  .ctl { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 5px } .ctl :is(a, button) { padding-inline: 1px } .ctl [lang] { white-space: nowrap } .ctl a { justify-content: center; min-height: 46px; padding: 3px 4px; font-size: 16px; line-height: 1.2; text-align: center } .ctl a [lang=en] { flex-basis: 100%; font-size: 14px }
+}
+.big main > section, .big .about { zoom: 1.18 }

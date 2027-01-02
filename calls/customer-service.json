@@ -9,7 +9,7 @@
   "places": ["Hong Kong"],
   "basedOn": { "type": "official-source", "note": "Hong Kong Police Anti-Deception Coordination Centre alert, 7 June 2024", "link": "https://www.adcc.gov.hk/en-hk/alerts-detail/alerts-1799017958615650305.html" },
   "news": [
-    { "date": "2026-12-17", "source": {"yue": "警方反詐騙協調中心", "en": "Police Anti-Deception Coordination Centre"}, "headline": {"yue": "「取消保險」，冇咗三百九十萬", "en": "“Cancel the insurance”: HK$3.9 million gone"}, "story": {"yue": "假客服話佢有份三年保險，每個月收一千四百蚊。為咗取消，佢轉咗十三次錢。", "en": "Fake staff spoke of a 3-year plan at HK$1,400 a month. To cancel it, the victim made 13 transfers."}, "link": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-2133483704426262530.html"}
+    { "date": "2026-12-17", "source": {"yue": "警方反詐騙協調中心", "en": "Police Anti-Deception Coordination Centre"}, "headline": {"yue": "「取消保險」，冇咗三百九十萬", "en": "“Cancel the insurance”: HK$3.9 million gone"}, "story": {"yue": "有人扮客服，話佢有份三年嘅保險，每個月收一千四百蚊。為咗取消，佢轉咗十三次錢。", "en": "Fake staff spoke of a 3-year plan at HK$1,400 a month. To cancel it, the victim made 13 transfers."}, "link": "https://www.adcc.gov.hk/zh-hk/alerts-detail/alerts-2133483704426262530.html"}
   ],
   "trick": "remote",
   "turns": [

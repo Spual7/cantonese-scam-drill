@@ -9,7 +9,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 import { loadCalls, loadTricks } from '../scripts/check.mjs';
 
-const PAGE = new URL('../dist/index.html', import.meta.url).href, SOCIAL = new URL('../dist/social-engineering.html', import.meta.url).href;
+const PAGE = new URL('../dist/index.html', import.meta.url).href, SOCIAL = new URL('../dist/social-engineering.html', import.meta.url).href, FAKE = new URL('../dist/fake-websites.html', import.meta.url).href;
 const { calls } = loadCalls(), { tricks } = loadTricks();
 let browser;
 // The same page with another list of recordings, or none: some tests are about the device's own voice
@@ -396,7 +396,7 @@ test('nothing moves for people who switch animation off', async () => {
   await close();
 });
 
-for (const url of [PAGE, SOCIAL]) test(`no script can be added to ${url.split('/').pop()}`, async () => {
+for (const url of [PAGE, SOCIAL, FAKE]) test(`no script can be added to ${url.split('/').pop()}`, async () => {
   const { page, close } = await open({}, { url });
   assert.equal(await page.evaluate(() => {   // the page's own rules must block a script that is added later
     const s = document.createElement('script'); s.textContent = 'window.hacked = true'; document.body.append(s); return window.hacked ?? false;
@@ -404,7 +404,7 @@ for (const url of [PAGE, SOCIAL]) test(`no script can be added to ${url.split('/
   await close();
 });
 
-for (const url of [PAGE, SOCIAL]) test(`a copy of ${url.split('/').pop()} contacts no other website`, async () => {
+for (const url of [PAGE, SOCIAL, FAKE]) test(`a copy of ${url.split('/').pop()} contacts no other website`, async () => {
   const context = await browser.newContext(), page = await context.newPage(), asked = []; page.on('request', r => asked.push(r.url()));
   await page.goto(url); await page.waitForTimeout(300);
   assert.deepEqual(asked.filter(u => !u.startsWith('file:') && !u.startsWith('data:')), []);
@@ -509,7 +509,7 @@ counting('everything works when the counter is blocked, and the page can contact
   await close();
 });
 
-for (const url of [PAGE, SOCIAL]) counting(`${url.split('/').pop()} tells people that visits are counted`, async () => {
+for (const url of [PAGE, SOCIAL, FAKE]) counting(`${url.split('/').pop()} tells people that visits are counted`, async () => {
   const { page, close } = await open({}, { url }); assert.match(await page.locator('footer').innerText(), /呢個網站會數吓有幾多人嚟過/); await close();
 });
 
@@ -519,7 +519,7 @@ for (const [width, height] of [[360, 740], [780, 720], [1360, 860]]) for (const 
   if (big) await page.click('#big');
   for (const english of [true, false]) {
     await page.click('#english');                                               // it starts without English
-    assert.deepEqual(await page.evaluate(() => {
+    assert.deepEqual(await page.evaluate(calls => {
       const problems = [], shown = e => e.offsetParent && getComputedStyle(e).visibility === 'visible', all = s => [...document.querySelectorAll(s)];
       const fits = when => { if (document.documentElement.scrollWidth > innerWidth + 1) problems.push(`wider than the window ${when}`);
         for (const e of all('h1, h2, h3, p, small, button, .b')) if (shown(e) && e.scrollWidth > e.clientWidth + 1) problems.push(`cut off ${when}: ${e.innerText.slice(0, 30)}`); };
@@ -532,6 +532,15 @@ for (const [width, height] of [[360, 740], [780, 720], [1360, 860]]) for (const 
       }
       // Each card says where the detail came from, and closes again
       for (const card of all('#facts button')) { const from = card.querySelector('.from-where'); for (const open of [true, false, true]) { card.click(); if (Boolean(shown(from)) !== open) problems.push(`card "${card.innerText.slice(0, 8)}" does not ${open ? 'open' : 'close'}`); } }
+      // Six moves: each one shows its own words, then what you can say, and a link to a practice call that exists
+      for (const pick of all('.picks button')) {
+        pick.click(); const sheet = all('.sheets > div').filter(shown); if (sheet.length !== 1 || !sheet[0].classList.contains('move')) problems.push(`"${pick.innerText}" does not show the move`);
+        const his = document.querySelector('#sixscene .them').textContent;
+        document.getElementById('flip').click(); const [answer, more] = all('.sheets > div').filter(shown), yours = document.querySelector('#sixscene .you').textContent.trim();
+        if (more || !answer.classList.contains('answer') || !answer.innerText.replace(/\s/g, '').includes(yours) || his === yours) problems.push(`"${pick.innerText}": the picture and the words do not say the same`);
+        if (!calls.includes(answer.querySelector('a').getAttribute('href').split('#call-')[1])) problems.push(`"${pick.innerText}" links to a call that does not exist`);
+        fits(`at "${pick.innerText}"`);
+      }
       // The same scammer is behind the voice, the face and the photo
       for (const box of all('.peek')) { box.querySelector('button').click(); if (!/又係佢/.test(box.querySelector('button').innerText)) problems.push(`${box.dataset.peek} does not open`); }
       document.querySelector('details').open = true; fits('with everything open');
@@ -539,8 +548,17 @@ for (const [width, height] of [[360, 740], [780, 720], [1360, 860]]) for (const 
       // Next round starts from the beginning again
       all('#facts button, .peek button').forEach(b => b.click()); document.querySelector('#try button').click(); document.querySelector('details').open = false;
       return problems;
-    }), [], `English ${english ? 'on' : 'off'}`);
+    }, calls.map(c => c.id)), [], `English ${english ? 'on' : 'off'}`);
   }
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('a link from a teaching page goes straight to its practice call, and still asks first', async () => {
+  const { page, errors, close } = await open({}, { url: PAGE + '#call-parcel' });
+  assert.match(await page.innerText('#screen'), /呢個係練習電話/);
+  await page.click('[data-a=start]'); await page.click('[data-a=answer]');
+  assert.match(await page.innerText('#screen'), /包裹/);
   assert.deepEqual(errors, []);
   await close();
 });
@@ -575,7 +593,7 @@ for (const [width, height, big] of [[1360, 860], [390, 844], [390, 844, true], [
   // It says what is written: the lit words and the spoken words are the same, apart from the numbers and the small words in between
   for (const start of ['即係呃人', '騙徒嘅目標', '所以，最緊要', '警方懷疑', 'AI 扮得好似', '把聲啱', '真係屋企人', '打返佢平時', '今晚就同', '下次「屋企人」']) assert.equal(when(start).words.replace(/([^。！？])$/, '$1。'), when(start).text);
   // Every sentence that is shown is read, except the ones that only tell people to tap
-  assert.deepEqual(await page.evaluate(heard => [...document.querySelectorAll('main .s')].map(s => s.textContent).filter(s => !heard.some(h => h.words.includes(s.replace(/\s+/g, ' ')))), heard), ['大約兩分鐘，圖會跟住郁。', '呢個瀏覽器讀唔到廣東話，請睇字。', '撳吓睇吓。', '逐張撳開睇吓。']);
+  assert.deepEqual(await page.evaluate(heard => [...document.querySelectorAll('main .s:not(.picks *)')].map(s => s.textContent).filter(s => !heard.some(h => h.words.includes(s.replace(/\s+/g, ' ')))), heard), ['大約四分鐘，圖會跟住郁。', '呢個瀏覽器讀唔到廣東話，請睇字。', '撳吓睇吓。', '逐張撳開睇吓。', '逐招撳嚟睇吓。']);
   assert.deepEqual(errors, []);
   await close();
 });
@@ -585,7 +603,7 @@ test('social engineering page: the reading can be stopped, one part can be heard
   const all = async () => { await page.waitForTimeout(50); const said = []; for (let text; (text = await page.evaluate(() => window.goOn()));) said.push(text); return said; };
   const stops = { 'the stop button': () => page.click('#stop'), 'the same button': () => page.click('.listen[data-on]'), Escape: () => page.keyboard.press('Escape'), 'another tab': () => page.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); }) };
   for (const [way, stop] of Object.entries(stops)) {
-    assert.equal(await start('all'), '咩係社交工程？'); assert.deepEqual(await reading(page), { lit: 1, stop: true, left: 40, on: 1 }); await page.waitForTimeout(400);
+    assert.equal(await start('all'), '咩係社交工程？'); assert.deepEqual(await reading(page), { lit: 1, stop: true, left: 68, on: 1 }); await page.waitForTimeout(400);
     await stop(); assert.deepEqual(await reading(page), QUIET, `${way} stops it`);
   }
   // Someone scrolls by hand: the page stays there until the next part starts
@@ -634,7 +652,7 @@ test('social engineering page: the door closes before he pushes against it, and 
 
 test('both pages say who made them, with a link to LinkedIn and to the code', async () => {
   const { linkedin, repo } = JSON.parse(readFileSync(new URL('../src/site.json', import.meta.url), 'utf8'));
-  for (const url of [PAGE, SOCIAL]) {
+  for (const url of [PAGE, SOCIAL, FAKE]) {
     const { page, close } = await open({}, { url });
     for (const [href, name] of [[linkedin, 'LinkedIn'], [repo, 'GitHub']]) { const link = page.locator(`.about .links a[href="${href}"]`); assert.equal(await link.isVisible(), true, `${name} on ${url.split('/').pop()}`); assert.match(await link.textContent(), new RegExp(name)); }
     await close();
@@ -642,17 +660,80 @@ test('both pages say who made them, with a link to LinkedIn and to the code', as
 });
 
 test('both pages lead to each other, and to official sources', async () => {
-  const { page, close } = await open(); await page.click('.named a'); assert.equal(page.url(), SOCIAL);
+  const { page, close } = await open(); await page.click('.named a.go'); assert.equal(page.url(), SOCIAL);
   const links = await page.locator('a').evaluateAll(all => all.map(a => ({ href: a.getAttribute('href'), blank: a.target === '_blank' })));
-  for (const { href, blank } of links) assert.ok(blank ? href.startsWith('https://') : /^index\.html(#\w+)?$/.test(href), href);
+  for (const { href, blank } of links) assert.ok(blank ? href.startsWith('https://') : /^(index\.html(#[\w-]+)?|fake-websites\.html)$/.test(href), href);
   assert.ok(links.filter(l => l.blank).length >= 7);
   await page.click('.end-links .go'); assert.equal(page.url(), PAGE);
   await close();
 });
 
+// ---------- The page about fake websites ----------
+for (const [width, height] of [[320, 640], [390, 844], [780, 720], [1366, 768]]) for (const big of [false, true]) test(`fake website page: everything fits and every tap works, ${width} wide, ${big ? 'big' : 'normal'} text`, async () => {
+  const { page, errors, close } = await open({ viewport: { width, height } }, { url: FAKE });
+  if (big) await page.click('#big');
+  for (const english of [true, false]) {
+    await page.click('#english');
+    assert.deepEqual(await page.evaluate(() => {
+      const problems = [], $ = id => document.getElementById(id), shown = e => e.offsetParent && getComputedStyle(e).visibility === 'visible', all = s => [...document.querySelectorAll(s)];
+      const fits = when => { if (document.documentElement.scrollWidth > innerWidth + 1) problems.push(`wider than the window ${when}`);
+        for (const e of all('h1, h2, h3, p:not(.only), small, button, .b, code')) if (shown(e) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline') problems.push(`cut off ${when}: ${e.innerText.slice(0, 30)}`); };
+      fits('at the start');
+      for (const on of [true, false, true, false]) { $('copybtn').click(); if (('copied' in $('copy').dataset) !== on || all('#copy .says p').filter(shown).length !== 1) problems.push('the copy does not follow the button'); }
+      // The lesson about the address: five steps forwards, one back, and round again
+      for (const n of [2, 3, 4, 5, 1]) { $('lessonnext').click(); if (all('.panes > div').filter(shown).length !== 1 || $('lesson').dataset.at !== String(n) || !$('lessoncount').innerText.includes(n)) problems.push(`the lesson does not go to step ${n}`); fits(`in step ${n}`); }
+      if (!$('lessonback').disabled) problems.push('there is nothing before step 1'); $('lessonnext').click(); $('lessonback').click(); if ($('lesson').dataset.at !== '1') problems.push('the lesson does not go back');
+      // The message, and then three signs: two found by hand, one with a hint
+      $('link').click(); if ($('phone').dataset.at !== 'web') problems.push('the link does nothing'); fits('on the fake website');
+      const got = () => all('#found .got').length;
+      for (const [i, press] of [() => all('.clue')[2].click(), () => all('.clue')[2].click(), () => all('.clue')[0].click(), () => $('help').click()].entries()) { press(); if (got() !== [1, 1, 2, 3][i]) problems.push(`after tap ${i + 1}, ${got()} signs are found`); }
+      if (!shown($('truth'))) problems.push('what banks never do must show at the end'); fits('with the three signs');
+      $('help').click(); if ($('phone').dataset.at !== 'sms' || got()) problems.push('it does not start again');
+      // The game
+      for (let round = 0; round < 5; round++) { const was = document.querySelector('.game code').innerText; document.querySelector(`[data-do=${round % 2 ? 'real' : 'fake'}]`).click(); if (!document.querySelector('.game .why') || document.querySelector('.game code').innerText !== was) problems.push(`round ${round + 1} does not say why`); fits(`in round ${round + 1}`); document.querySelector('[data-do=next]').click(); }
+      if (!/5/.test(document.querySelector('.verdict-end').innerText)) problems.push('the game does not end with a score'); fits('at the end of the game');
+      document.querySelector('[data-do=restart]').click();
+      return problems;
+    }), [], `English ${english ? 'on' : 'off'}`);
+  }
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+test('fake website page: nobody can type a password there, and no fake address is a link', async () => {
+  const { page, close } = await open({}, { url: FAKE });
+  assert.equal(await page.locator('input, textarea, select, form, [contenteditable], iframe').count(), 0);
+  const links = await page.locator('a').evaluateAll(all => all.map(a => a.getAttribute('href')));
+  for (const href of links) assert.doesNotMatch(href, /adcc18222|goodluck|g00dluck|hk--|my--/);
+  const invented = [...new Set((await page.content()).match(/\b[a-z0-9-]+--[a-z0-9-]+\.com/g))]; assert.ok(invented.length >= 2);
+  for (const name of invented) assert.match(name, /^[a-z0-9]{2}--/, `${name} could be bought by someone. Put the two hyphens in the third and fourth place.`);
+  await close();
+});
+
+for (const [width, height, big] of [[1366, 768], [390, 844], [390, 844, true], [360, 640]]) test(`fake website page: it reads itself aloud, and what is read is lit and in view, ${width} x ${height}${big ? ', big text' : ''}`, async () => {
+  const { page, errors, close } = await open({ viewport: { width, height }, reducedMotion: 'reduce' }, { url: FAKE, setup: SLOW_VOICE });
+  if (big) await page.click('#big');
+  await page.evaluate(() => { document.getElementById('copybtn').click(); document.getElementById('link').click(); document.querySelectorAll('.clue').forEach(c => c.click()); }); await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  await page.click('.listen[data-read=all]'); await page.waitForTimeout(50);
+  const heard = [];
+  while ((await reading(page)).left) heard.push(await page.evaluate(() => {
+    const text = window.goOn(), lit = [...document.querySelectorAll('.now')], last = lit.at(-1).getBoundingClientRect(), shown = lit.every(e => getComputedStyle(e).visibility === 'visible');
+    return { text, words: lit.map(e => e.innerText.replace(/\s+/g, ' ')).join(''), inView: shown && lit[0].getBoundingClientRect().top >= 0 && last.bottom <= document.getElementById('stop').getBoundingClientRect().top, copied: 'copied' in document.getElementById('copy').dataset, lesson: document.getElementById('lesson').dataset.at, at: document.getElementById('phone').dataset.at, found: document.querySelectorAll('#found .got').length };
+  }));
+  await page.evaluate(() => window.finish()); assert.deepEqual(await reading(page), QUIET, 'at the end nothing is lit');
+  assert.deepEqual(heard.filter(h => !h.inView).map(h => h.text), [], 'these were out of view, or under the stop button');
+  assert.equal(new Set(heard.map(h => h.text)).size, heard.length, 'nothing is said twice');
+  const when = start => { const h = heard.find(h => h.text.startsWith(start)); assert.ok(h, `“${start}” is not read`); return h; };
+  assert.deepEqual(['左邊係', '騙徒整到'].map(s => when(s).copied), [false, true]);
+  assert.deepEqual(['網址，即係', '搵第一條', '斜線前面，最尾', '再前面', '最後，同你', '睇唔明'].map(s => when(s).lesson), ['1', '2', '3', '4', '5', '5']);
+  assert.deepEqual(['你個戶口有問題', '撳咗條連結', '第一，', '第二，', '第三，', '記住，銀行'].map(s => [when(s).at, when(s).found]), [['sms', 0], ['web', 0], ['web', 1], ['web', 2], ['web', 3], ['web', 3]]);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 // ---------- Cantonese first ----------
 test('both pages start in Cantonese, whatever an old visit saved, and English comes with one tap or with ?english', async () => {
-  for (const url of [PAGE, SOCIAL]) {
+  for (const url of [PAGE, SOCIAL, FAKE]) {
     const shown = page => page.evaluate(() => [...document.querySelectorAll('[lang=en]:not(.stays)')].filter(e => e.offsetParent).length);
     const { page, errors, close } = await open({}, { url });
     await page.evaluate(() => localStorage.setItem('scam-drill', '{"voice":false,"english":true,"big":false}')); await page.reload();   // what a visit in 2026 left behind
@@ -696,7 +777,8 @@ test('lines never start with a comma or a full stop, and words stay inside their
       for (let turn = 2; await page.locator('#screen [data-a="reply-1"]').count(); turn++) { await tap('reply-1'); await tidy(`${call}, line ${turn}`); }
       await page.reload(); await page.waitForSelector('#screen [data-a^="pick-"]');
     }
-    await page.goto(SOCIAL); await tidy('the page about social engineering'); await close();
+    await page.goto(SOCIAL); await tidy('the page about social engineering');
+    await page.goto(FAKE); await tidy('the page about fake websites'); await page.evaluate(() => { document.getElementById('copybtn').click(); document.getElementById('link').click(); document.querySelectorAll('.clue').forEach(c => c.click()); document.querySelector('[data-do=fake]').click(); }); await tidy('the page about fake websites, with everything found'); await close();
   }
 });
 

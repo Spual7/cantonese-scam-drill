@@ -10,24 +10,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b4aa8'/%3E%3Cpath transform='translate(3.600 3.600) scale(.7)' fill='%23fff' d='M5 3h4l2 5-2.500 1.700a11.500 11.500 0 0 0 5.800 5.800L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z'/%3E%3C/svg%3E">
 <style>/* build:css */
 /* ---------- Only on this page ---------- */
-a.brand { color: inherit; text-decoration: none }
-.ctl a { display: flex; flex-wrap: wrap; column-gap: 8px; align-items: center; min-height: 48px; padding: 4px 14px; border: 2px solid var(--blue); border-radius: 12px; background: var(--blue); color: var(--onblue); font-weight: 700; text-decoration: none }
-main > section { padding: 48px max(4vw, 16px) }
-main h2 { font-size: clamp(27px, 3.1vw, 38px); line-height: 1.22; font-weight: 900; text-wrap: balance } main h2 [lang=en] { font-size: 20px; line-height: 1.35; font-weight: 700; margin-top: 4px }
-main .scene { border-radius: 24px }
-.say-it { font-size: 22px; line-height: 1.4; font-weight: 700; text-wrap: balance } .say-it [lang=en] { font-size: 17px }
-
-/* The voice: one button for the whole page, one for each part, and one that stops it. What is being read lights up. */
-.head { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; justify-content: space-between } .head > :first-child { flex: 1 1 320px }
-.what .listen { margin-top: 22px; min-height: 68px; padding-inline: 26px } .what .listen svg { width: 32px; height: 32px } .what .listen .t { font-size: 24px } .what .listen [lang=en] { font-size: 18px } .what .listen + .hint { margin-top: 10px } .what .listen + .hint > [lang] { display: block }
-.head .listen { min-height: 54px; padding-inline: 18px; border-color: currentColor } .listen [lang], #stop [lang] { white-space: nowrap } .listen .t { text-align: left; justify-content: start }
-#vmsg { margin-top: 10px; font-weight: 700 } #stop { position: fixed; z-index: 5; left: 50%; bottom: max(16px, env(safe-area-inset-bottom)); translate: -50% 0; min-height: 64px; padding: 8px 32px; border: 3px solid #fff; border-radius: 99px; background: var(--ink2); color: #fff; box-shadow: 0 6px 22px rgb(0 0 0 / .4) }
-#stop .t { font-size: 24px } #stop [lang=en] { color: inherit; font-size: 18px } [hidden] { display: none !important }
-.s { border-radius: 5px; transition: background .2s; -webkit-box-decoration-break: clone; box-decoration-break: clone } .s.now { --lit: var(--warn); background: var(--lit); color: var(--onwarn); box-shadow: 4px 0 var(--lit), -4px 0 var(--lit) } .you-lock .now { --lit: #fff }
-button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 button.now { outline-color: #fff }
 
 /* What it is: a door with bars, and a scammer who gets you to open it */
-.what { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 28px clamp(24px, 5vw, 72px); align-items: center; padding-top: 24px }
 .try { display: grid; gap: 14px; max-width: 700px } .try .hint { margin-bottom: -6px }
 .try .b { min-height: 64px } .try .b[aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: var(--onblue) } .try .b[aria-pressed=true] [lang=en] { color: inherit }
 .says { display: grid } .says p { grid-area: 1 / 1; visibility: hidden } [data-way=computer] .on-computer, [data-way=person] .on-person { visibility: visible }
@@ -58,6 +42,21 @@ button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 butto
 .true { grid-column: 1 / -1; font-size: 18px; line-height: 1.45 } .true [lang] { display: block } .true [lang=en] { font-size: 16px }
 .knows :focus-visible { outline-color: #fff }
 
+/* Six moves: pick one, see what the scammer does to your guard, then see what you can say */
+.moves { background: var(--tint) }
+.six { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); grid-template-rows: auto 1fr auto; gap: 16px clamp(20px, 3vw, 40px); margin-top: 24px }
+.six .scene { grid-area: 1 / 1 / 4 / 2; align-self: center; background: var(--bg) }
+.picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px } .picks .b { flex-wrap: wrap; gap: 0 8px; align-content: center; justify-content: center; min-height: 76px; padding: 6px 4px; background: var(--bg); text-align: center }
+.picks b { font-size: 32px; line-height: 1.15; font-weight: 900 } .picks b [lang=en] { font-size: 16px } .picks small { margin: 0; font-size: 18px; color: inherit } .picks [aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: var(--onblue) } .picks [aria-pressed=true] [lang=en] { color: inherit }
+.sheets { display: grid } .sheets > div { grid-area: 1 / 1; visibility: hidden } .sheets > .on { visibility: visible }
+.sheets h3 { font-size: 27px; line-height: 1.3; font-weight: 900 } .sheets h3 [lang] { display: block } .sheets h3 [lang=en] { font-size: 18px; font-weight: 700 } .sheets p { margin-top: 8px; font-size: 21px; line-height: 1.42 } .sheets p [lang] { display: block } .sheets p [lang=en] { font-size: 17px }
+.sheets .links .b { color: var(--ink); border-color: var(--line); min-height: 52px } .sheets .links .b:hover { background: none; border-color: var(--blue) } .sheets .links [lang] { display: inline }
+.six :is(.guard, .rogue, .them, .you, .stuff, .ban) { transform-box: fill-box; transform-origin: 50% 50%; transition: transform .6s cubic-bezier(.3, 1.3, .5, 1) var(--w, 0s), opacity .3s var(--w, 0s) }
+.six .you, .six .rogue.start, [data-state=answer] :is(.them, .stuff) { opacity: 0 } [data-state=move] .hit .guard { transform: rotate(-16deg) scale(.36); --w: .75s } [data-state=answer] .you { opacity: 1 } [data-state=answer] .guard { transform: scale(1.14) }
+[data-state=answer] .rogue { transform: translateX(46px) rotate(9deg) } [data-state=answer] .ban { opacity: 0 } [data-state=answer] .stuff.keep { opacity: 1 }
+.hit .fly > g { transform-box: fill-box; animation: fly .9s calc(.15s + var(--i) * .22s) cubic-bezier(.4, 0, .5, 1) both } @keyframes fly { from { transform: translateX(95px) scale(.3); opacity: 0 } }
+.hit .tick { transform-box: fill-box; transform-origin: 50% 100%; animation: tick .9s linear 2 } @keyframes tick { to { transform: rotate(360deg) } } .hit .bolt { animation: bang .5s 2 } .hit .ban { animation: fly2 .4s .5s both } @keyframes fly2 { from { opacity: 0 } }
+
 /* AI: tap to see who is behind the voice, the face and the photo */
 .peeks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px clamp(18px, 2vw, 28px); margin-top: 24px }
 .peek { display: flex; flex-direction: column; gap: 12px } .peek h3 { font-size: 24px; line-height: 1.3; font-weight: 900 } .peek h3 > [lang] { display: inline } .peek h3 [lang=en] { font-size: 18px; font-weight: 700 }
@@ -67,27 +66,16 @@ button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 butto
 .peek.open .cover { transform: translate(var(--x), 2px) rotate(-4deg) scale(var(--s)) }
 .peek .after, .peek.open .before { display: none } .peek.open .after { display: flex; align-items: center }
 .peek .w3 rect { transform-box: fill-box; transform-origin: 50% 50% }
-.cant { margin-top: 30px; padding: 18px 22px; border-radius: 20px; background: var(--warntint) }
 
 /* What to do */
-.todo2 { background: var(--tint) }
-.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px clamp(18px, 2.4vw, 34px); margin-top: 24px; counter-reset: n }
-.three li { counter-increment: n; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; font-size: 18px; line-height: 1.42 }
-.three li::before { content: counter(n); display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--blue); color: var(--onblue); font-weight: 900; font-size: 24px }
-.three b { display: block; font-size: 27px; line-height: 1.25; font-weight: 900 } .three b [lang=en] { font-size: 19px; font-weight: 700; color: var(--ink) } .three small { margin-top: 4px } .three small [lang] { display: block } .three small [lang=en] { font-size: 16px }
 .word { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px 32px; align-items: center; margin-top: 34px; padding: 18px; border-radius: 26px; background: var(--bg) }
 .word h3 { font-size: 26px; line-height: 1.28; font-weight: 900; text-wrap: balance } .word h3 [lang=en] { font-size: 18px; font-weight: 700 } .word p { margin-top: 8px; font-size: 19px; line-height: 1.45 } .word p [lang=en] { font-size: 16px }
-.about { gap: 40px } .about h2 { font-size: clamp(25px, 2.7vw, 33px) } .about .end-links, .about .links { margin-top: 20px; max-width: none } .end-links { display: flex; flex-wrap: wrap; gap: 12px } .end-links .b { text-decoration: none } .end-links .go { background: var(--onfield); border-color: var(--onfield); color: var(--field) } .end-links .c { border-color: var(--onfield); color: var(--onfield) } .end-links [lang=en] { color: inherit; opacity: 1 }
-.srcs { padding-top: 0 } main > .srcs { padding-block: 6px 34px } .srcs .from { margin-top: 22px }
 
 @media (max-width: 759px) {
   .try .hint > [lang] { display: block }
-  .what, .knows, .word, .peeks, .three { grid-template-columns: minmax(0, 1fr) } .try, .peek, .word .scene { max-width: 560px } .knows .scene { height: 230px }
-  main > section { padding-block: 34px } .what { padding-top: 8px; gap: 18px }
-  .ctl { grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 5px } .ctl :is(a, button) { padding-inline: 1px } .ctl [lang] { white-space: nowrap } .ctl a { justify-content: center; min-height: 46px; padding: 3px 4px; font-size: 16px; line-height: 1.2; text-align: center } .ctl a [lang=en] { flex-basis: 100%; font-size: 14px }
+  .knows, .word, .peeks, .six { grid-template-columns: minmax(0, 1fr) } .six { grid-template-rows: none; gap: 12px } .six .scene { grid-area: auto } .picks { gap: 8px } .picks .b { min-height: 64px } .try, .peek, .word .scene { max-width: 560px } .knows .scene { height: 230px }
   .facts2 { gap: 9px } .facts2 button { min-height: 168px; padding: 10px 12px; font-size: 20px } .facts2 .from-where { font-size: 18px }
 }
-.big main > section, .big .about { zoom: 1.18 }
 </style>
 </head>
 <body>
@@ -106,7 +94,7 @@ button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 butto
       <h1><span lang="zh-HK">咩係社交工程？</span> <span lang="en">What is social engineering?</span></h1>
       <p class="lead"><span lang="zh-HK">即係呃人。騙徒嘅目標唔係電腦，係你。</span> <span lang="en">It means tricking people. The scammer’s target isn’t the computer. It’s you.</span></p>
       <button class="b go listen" data-read="all"></button>
-      <p class="hint"><span lang="zh-HK">大約兩分鐘，圖會跟住郁。</span> <span lang="en">About two minutes. The pictures move along.</span></p>
+      <p class="hint"><span lang="zh-HK">大約四分鐘，圖會跟住郁。</span> <span lang="en">About four minutes. The pictures move along.</span></p>
       <p id="vmsg" role="status" hidden><span lang="zh-HK">呢個瀏覽器讀唔到廣東話，請睇字。</span> <span lang="en">This browser can’t read Cantonese aloud. Please read the words.</span></p>
     </div>
     <div class="try" id="try" data-way="computer">
@@ -147,6 +135,41 @@ button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 butto
     </div>
     <p class="true"><span lang="zh-HK">真事：2026 年，香港有超過五萬六千個<wbr>病人嘅資料漏咗出去，包括身份證號碼。</span>
       <span lang="en">It happens: in 2026, the records of more than 56,000 Hong Kong patients leaked, ID card numbers included.</span></p>
+  </section>
+
+  <section class="moves">
+    <div class="head">
+      <div><h2><span lang="zh-HK">騙徒六招：扮、哄、送、<wbr>嚇、催、瞞</span> <span lang="en">Six moves that scammers use</span></h2>
+      <p class="lead"><span lang="zh-HK">佢先要你信，再要你急。逐招撳嚟睇吓。</span> <span lang="en">First they win your trust, then they rush you. Tap each one.</span></p></div>
+      <button class="b listen" data-read="moves"></button>
+    </div>
+    <div class="six stay" id="six" data-state="move">
+      <div class="picks" role="group" aria-label="六招 Six moves">
+        <button class="b" aria-pressed="true"><b><span lang="zh-HK">扮</span> <span lang="en">Pose</span></b><small><span lang="zh-HK">熟人</span></small></button>
+        <button class="b" aria-pressed="false"><b><span lang="zh-HK">哄</span> <span lang="en">Charm</span></b><small><span lang="zh-HK">關心</span></small></button>
+        <button class="b" aria-pressed="false"><b><span lang="zh-HK">送</span> <span lang="en">Treat</span></b><small><span lang="zh-HK">甜頭</span></small></button>
+        <button class="b" aria-pressed="false"><b><span lang="zh-HK">嚇</span> <span lang="en">Scare</span></b><small><span lang="zh-HK">犯法</span></small></button>
+        <button class="b" aria-pressed="false"><b><span lang="zh-HK">催</span> <span lang="en">Rush</span></b><small><span lang="zh-HK">限時</span></small></button>
+        <button class="b" aria-pressed="false"><b><span lang="zh-HK">瞞</span> <span lang="en">Hide</span></b><small><span lang="zh-HK">秘密</span></small></button>
+      </div>
+      <svg viewBox="0 0 400 260" class="scene" id="sixscene" aria-hidden="true"></svg>
+      <div class="sheets" aria-live="polite">
+        <div class="move on"><h3><span lang="zh-HK">扮熟人、扮警察</span> <span lang="en">They pose as family, or the police</span></h3><p><span lang="zh-HK">你信屋企人，信警察，佢就扮佢哋。</span> <span lang="en">You trust family and the police, so that is who they pretend to be.</span></p></div>
+        <div class="answer"><h3><span lang="zh-HK">你可以話：「我打返畀你。」</span> <span lang="en">You can say: “I’ll ring you back.”</span></h3><p><span lang="zh-HK">收線，打返佢平時個號碼。</span> <span lang="en">Hang up, and ring their usual number.</span></p><p class="links"><a class="b" href="index.html#call-guess-who"><span class="t"><span lang="zh-HK">練習接電話</span> <span lang="en">Practise a call</span></span></a></p></div>
+        <div class="move"><h3><span lang="zh-HK">日日關心你</span> <span lang="en">They care about you, every day</span></h3><p><span lang="zh-HK">等你當佢係朋友，先至開口要錢。</span> <span lang="en">They wait until you see them as a friend. Then they ask for money.</span></p></div>
+        <div class="answer"><h3><span lang="zh-HK">你可以話：「借錢免問。」</span> <span lang="en">You can say: “I don’t lend money.”</span></h3><p><span lang="zh-HK">未見過面嘅朋友，一講錢就停。</span> <span lang="en">If you have never met, stop as soon as they mention money.</span></p><p class="links"><a class="b" href="index.html#call-survey"><span class="t"><span lang="zh-HK">練習接電話</span> <span lang="en">Practise a call</span></span></a></p></div>
+        <div class="move"><h3><span lang="zh-HK">先畀你甜頭</span> <span lang="en">They give you a little money first</span></h3><p><span lang="zh-HK">頭幾次真係有錢收，等你信咗，先叫你過大數。</span> <span lang="en">The first few times you really get paid. Once you trust them, they ask for a large sum.</span></p></div>
+        <div class="answer"><h3><span lang="zh-HK">你可以話：「我唔玩呀。」</span> <span lang="en">You can say: “I’m out.”</span></h3><p><span lang="zh-HK">要畀錢先有得賺，即刻停。</span> <span lang="en">Pay first, earn later? Stop at once.</span></p><p class="links"><a class="b" href="index.html#call-polite-service"><span class="t"><span lang="zh-HK">練習接電話</span> <span lang="en">Practise a call</span></span></a></p></div>
+        <div class="move"><h3><span lang="zh-HK">話你犯咗法</span> <span lang="en">They say you broke the law</span></h3><p><span lang="zh-HK">人一驚，就乜都肯做。</span> <span lang="en">Frightened people will do anything.</span></p></div>
+        <div class="answer"><h3><span lang="zh-HK">你可以話：「我自己打去警署。」</span> <span lang="en">You can say: “I’ll ring the police station myself.”</span></h3><p><span lang="zh-HK">真警察，唔會叫你轉錢或者交現金。</span> <span lang="en">Real police never ask for a transfer, or for cash.</span></p><p class="links"><a class="b" href="index.html#call-parcel"><span class="t"><span lang="zh-HK">練習接電話</span> <span lang="en">Practise a call</span></span></a></p></div>
+        <div class="move"><h3><span lang="zh-HK">唔畀你時間諗</span> <span lang="en">They give you no time to think</span></h3><p><span lang="zh-HK">冇時間諗，亦都冇時間問人。</span> <span lang="en">No time to think means no time to ask anyone.</span></p></div>
+        <div class="answer"><h3><span lang="zh-HK">你可以話：「我諗吓先。」</span> <span lang="en">You can say: “Let me think about it.”</span></h3><p><span lang="zh-HK">幾急都好，都要收線問人先。</span> <span lang="en">However urgent it sounds, hang up and ask someone first.</span></p><p class="links"><a class="b" href="index.html#call-flight"><span class="t"><span lang="zh-HK">練習接電話</span> <span lang="en">Practise a call</span></span></a></p></div>
+        <div class="move"><h3><span lang="zh-HK">叫你唔好同人講</span> <span lang="en">They tell you to keep it secret</span></h3><p><span lang="zh-HK">冇人知，就冇人可以提醒你。</span> <span lang="en">If nobody knows, nobody can warn you.</span></p></div>
+        <div class="answer"><h3><span lang="zh-HK">你可以話：「我同咗個仔講喇。」</span> <span lang="en">You can say: “I’ve told my son.”</span></h3><p><span lang="zh-HK">佢叫你唔好講，你就更加要講。</span> <span lang="en">If they say don’t tell, then tell someone.</span></p><p class="links"><a class="b" href="index.html#call-guess-who"><span class="t"><span lang="zh-HK">練習接電話</span> <span lang="en">Practise a call</span></span></a></p></div>
+      </div>
+      <button class="b go" id="flip"></button>
+    </div>
+    <p class="cant say-it"><span lang="zh-HK">佢通常幾招一齊用。唔使記晒，記住停、查、問。</span> <span lang="en">They often use several at once. You don’t have to remember them all. Just stop, check and ask.</span></p>
   </section>
 
   <section class="ai">
@@ -206,6 +229,7 @@ button.now { outline: 5px solid var(--warn); outline-offset: 3px } .facts2 butto
   <div>
     <h2><span lang="zh-HK">而家試吓接個電話</span> <span lang="en">Now try a practice call</span></h2>
     <p class="end-links"><a class="b go" href="index.html"><span class="t"><span lang="zh-HK">開始練習</span> <span lang="en">Start practising</span></span></a>
+    <a class="b c" href="fake-websites.html"><span class="t"><span lang="zh-HK">睇穿假網站</span> <span lang="en">Spot a fake website</span></span></a>
     <a class="b c" href="index.html#toolbox"><span class="t"><span lang="zh-HK">騙徒工具箱</span> <span lang="en">The scammer’s toolbox</span></span></a></p>
   </div>
   <div>

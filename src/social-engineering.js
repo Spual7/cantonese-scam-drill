@@ -1,32 +1,6 @@
 // The page 「咩係社交工程？」 (What is social engineering?). The words are in social-engineering.html; the drawings and the taps are here.
 // The voice says what is written there, with a few small words in between. If you change a sentence, record it again (see voices/README.md), or the phone's own voice reads it.
 // Nothing is saved except the three settings (sound, English, big text) that the practice calls use too.
-const $ = id => document.getElementById(id), root = document.documentElement;
-const two = (yue, en, cls = '') => `<span lang="zh-HK">${tied(yue)}</span> <span lang="en"${cls}>${en}</span>`;
-const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-
-// ---------- People who are real: same body as the scammer in art.js, their own hair and clothes ----------
-const HAPPY = '<path d="M77 95q7-8 14 0M109 95q7-8 14 0M84 112q16 12 32 0" class="l"/>';
-const PEOPLE = {
-  granny: { top: `<path d="${TORSO}" fill="var(--orange)"/><path d="M82 147l18 34 18-34z" fill="var(--paper)"/><path d="M100 184v36" fill="none"/>`,
-    hair: '<g fill="#d5dbe4"><circle cx="66" cy="70" r="14"/><circle cx="134" cy="70" r="14"/><circle cx="77" cy="52" r="15"/><circle cx="123" cy="52" r="15"/><circle cx="100" cy="45" r="17"/></g>',
-    face: `${HAPPY}<g class="l thin"><circle cx="84" cy="93" r="14"/><circle cx="116" cy="93" r="14"/><path d="M98 92h4"/></g>` },
-  dad: { top: `<path d="${TORSO}" fill="var(--blue2)"/><path d="M80 148l20 24 20-24" fill="var(--paper)"/>`,
-    hair: '<path d="M62 86C52 32 148 32 138 86 134 70 124 63 100 63S66 70 62 86z" fill="#9aa4b4"/>',
-    face: `${HAPPY}<g class="l thin"><rect x="71" y="83" width="26" height="20" rx="6"/><rect x="103" y="83" width="26" height="20" rx="6"/><path d="M97 92h6"/></g>` },
-  boss: { top: `<path d="${TORSO}" fill="var(--navy)"/><path d="M82 147l18 46 18-46z" fill="var(--paper)"/><path d="M95 156h10l5 32-10 12-10-12z" fill="var(--orange)"/>`,
-    hair: '<path d="M62 86C50 30 150 26 138 86 136 68 128 58 88 64 76 66 66 72 62 86z" fill="var(--ink2)"/>', face: HAPPY },
-  // The grandson in the photo: a bandage and a plaster, so it looks urgent
-  grandson: { top: `<path d="${TORSO}" fill="var(--sky2)"/><path d="M50 164l96 34-8 24H58z" fill="var(--paper)"/>`,
-    hair: '<path d="M62 84C54 32 146 32 138 84 130 68 118 63 100 63S70 68 62 84z" fill="var(--brown)"/><path d="M61 74C82 60 118 60 139 74l-1 15C118 76 82 76 62 89z" fill="var(--paper)"/>',
-    face: '<g fill="var(--ink2)"><circle cx="85" cy="98" r="4.500"/><circle cx="115" cy="98" r="4.500"/></g><path d="M86 122q14-10 28 0" class="l"/><path d="M112 108l16 8" stroke="var(--orange)" stroke-width="9" stroke-linecap="round"/>' }
-};
-const person = name => { const { top, hair, face } = PEOPLE[name]; return `${BODY}<g class="o">${top}<path d="${HEAD}" fill="var(--skin)"/>${hair}</g>${face}`; };
-const place = (inside, x, y, w, cls = '') => `<svg x="${x}" y="${y}" width="${w}" height="${Math.round(w * 1.11)}" viewBox="0 0 200 222" class="${cls}"><g class="fig-in">${inside}</g></svg>`;
-const THIEF = '<use href="#thief" width="200" height="222"/>';
-const words = (x, y, size, text, cls = '') => `<text x="${x}" y="${y}" font-size="${size}" class="tx ${cls}">${text}</text>`;
-const bubble = (x, y, w, h, tail, text, size = 22) => `<path d="M${x + 10} ${y}h${w - 20}a10 10 0 0 1 10 10v${h - 20}a10 10 0 0 1-10 10h${-(w - 20 - tail - 14)}l-8 14-6-14h${-tail}a10 10 0 0 1-10-10v${-(h - 20)}a10 10 0 0 1 10-10z" fill="var(--paper)" class="o"/>${words(x + w / 2, y + h / 2 + size * .36, size, text)}`;
-
 // ---------- 1. The door: strong bars stop him, until you slide them away yourself ----------
 $('door').innerHTML = `<path d="M0 246H400" class="l"/>
   <g class="o"><path d="M178 14H392V246H178z" fill="var(--paper)"/><path d="M196 44H306V246H196z" fill="#ffe7bd"/></g>
@@ -62,7 +36,41 @@ $('facts').addEventListener('click', e => {
   if (card) { openCard(card, open); open ? tell([CARDS[cards.indexOf(card)]]) : hush(); }
 });
 
-// ---------- 3. Who is behind the voice, the face and the photo? ----------
+// ---------- 3. Six moves: what each one does to your guard (戒心), and what you can say ----------
+// Each move: the costume, what he says, what you say, and what is drawn between the two
+const note = (i, x, y) => `<g style="--i:${i}"><g class="o"><rect x="${x}" y="${y}" width="54" height="30" rx="4" fill="var(--sky2)"/><circle cx="${x + 27}" cy="${y + 15}" r="9" fill="var(--paper)"/></g><text x="${x + 27}" y="${y + 21}" font-size="16" class="tx">$</text></g>`;
+const heart = (i, x, y, s) => `<g style="--i:${i}"><path transform="translate(${x} ${y}) scale(${s})" d="M0 10C-22-6-12-24 0-12 12-24 22-6 0 10z" fill="var(--orange)" class="o"/></g>`;
+const tag = (i, x, y, w, text) => `<g style="--i:${i}"><rect x="${x}" y="${y}" width="${w}" height="34" rx="9" fill="var(--paper)" class="o"/>${words(x + w / 2, y + 25, 21, text)}</g>`;
+const bolt = (x, y) => `<path d="M${x} ${y}l-16 26h13l-9 24 27-32h-14l12-18z" fill="var(--warn)" class="o bolt"/>`;
+const MOVES = [
+  ['family', '阿媽，係我呀！', '我打返畀你。', `<g class="fly">${tag(0, 158, 72, 56, '仔？')}${tag(1, 184, 112, 76, '警察？')}</g>`],
+  ['survey', '食咗飯未呀？', '借錢免問。', `<g class="fly">${heart(0, 176, 100, 1.1)}${heart(1, 214, 124, .9)}${heart(2, 238, 92, .7)}</g>`],
+  ['shop', '今日賺咗三百蚊喎！', '我唔玩呀。', `<g class="fly">${note(0, 148, 76)}${note(1, 184, 106)}${note(2, 206, 72)}</g>`],
+  ['officer', '你涉嫌洗黑錢！', '我自己打去警署。', bolt(178, 72) + bolt(226, 84)],
+  ['airline', '半個鐘內要搞掂！', '我諗吓先。', '<g class="o"><circle cx="204" cy="102" r="31" fill="var(--paper)"/><path d="M182 74l-9-9M226 74l9-9" fill="none"/></g><path d="M204 102h14" class="l"/><path d="M204 102V80" class="l tick"/>'],
+  ['family', '千祈唔好話畀人知。', '我同咗個仔講喇。', `<clipPath id="son"><circle cx="196" cy="100" r="30"/></clipPath><circle cx="196" cy="100" r="30" fill="var(--sky)"/><g clip-path="url(#son)">${place(person('dad'), 158, 66, 76)}</g><circle cx="196" cy="100" r="30" class="l"/><path d="M174 78l44 44M218 78l-44 44" stroke="var(--hang)" stroke-width="9" stroke-linecap="round" class="ban"/>`, 'keep']
+];
+const six = $('six'), picks = [...six.querySelectorAll('.picks button')], sheets = [...six.querySelectorAll('.sheets > div')];
+let now = -1;
+function move(n, answer) {
+  const state = answer ? 'answer' : 'move';
+  if (n !== now) {
+    const [costume, his, yours, stuff, keep = ''] = MOVES[n], wide = text => text.length * 22 + 30;
+    now = n; six.dataset.state = 'move';
+    $('sixscene').innerHTML = `<path d="M0 248H400" class="l"/><g id="sixin"><g class="rogue">${figure(costume).replace('<svg ', '<svg x="262" y="100" width="134" height="149" ')}</g>${place(person('granny'), 4, 100, 134)}
+      <g class="stuff ${keep}">${stuff}</g><g class="guard"><path d="M186 152l34 11v26c0 22-18 36-34 43-16-7-34-21-34-43v-26z" fill="var(--blue)" class="o"/><text x="186" y="199" font-size="24" class="tx" style="fill:var(--onblue)">戒心</text></g>
+      <g class="them">${bubble(392 - wide(his), 8, wide(his), 48, wide(his) - 81, his)}</g><g class="you">${bubble(8, 8, wide(yours), 48, 49, yours)}</g></g>`;
+    void $('sixscene').getBoundingClientRect(); $('sixin').setAttribute('class', 'hit');      // full guard first, and then the move lands
+  }
+  six.dataset.state = state;
+  picks.forEach((b, i) => b.setAttribute('aria-pressed', i === n)); sheets.forEach((d, i) => d.classList.toggle('on', i === n * 2 + Number(Boolean(answer))));
+  $('flip').innerHTML = `<span class="t">${answer ? two('睇返佢點做', 'Back to the move') : two('點拆招？', 'What can I say?')}</span>`;
+}
+picks.forEach((b, n) => b.addEventListener('click', () => { move(n, false); tell(MOVE_STEPS[n].slice(0, 2)); }));
+$('flip').addEventListener('click', () => { const answer = six.dataset.state !== 'answer'; move(now, answer); tell(MOVE_STEPS[now].slice(answer ? 2 : 0, answer ? 4 : 2)); });
+move(0, false);
+
+// ---------- 4. Who is behind the voice, the face and the photo? ----------
 const wave = (x, y) => `<g class="w3">${[10, 22, 14, 28, 18, 24, 12].map((h, i) => `<rect x="${x + i * 9}" y="${y - h / 2}" width="5" height="${h}" rx="2.500" fill="var(--blue2)"/>`).join('')}</g>`;
 const COVERS = {
   voice: { x: '-74px', s: .55, stamp: 'AI 扮聲', cover: `<g class="o"><rect x="94" y="8" width="132" height="222" rx="18" fill="var(--ink2)"/><rect x="101" y="22" width="118" height="194" rx="8" fill="var(--paper)"/></g>
@@ -86,21 +94,9 @@ peeks.forEach((box, n) => {
   button.addEventListener('click', tap); scene.addEventListener('click', tap);
 });
 
-// ---------- 4. The secret word ----------
+// ---------- 5. The secret word ----------
 $('word').innerHTML = `${place(person('granny'), 8, 68, 130)}${place(THIEF, 182, 68, 130)}${bubble(12, 8, 142, 46, 44, '暗號係咩？', 24)}${bubble(208, 12, 92, 44, 30, '吓……', 24)}`;
 
-// ---------- 5. The voice reads the page aloud, because many older people hear better than they see ----------
-const { voices: VOICES } = JSON.parse($('data').textContent);
-// Every sentence gets its own box, so that the one being read can light up
-for (const text of document.querySelectorAll(':is(h1, h2, h3, p, b, small):not(.srcs *) > [lang=zh-HK]')) text.innerHTML = sentences(text.innerHTML.trim().replace(/<span class="nb">(.*?)<\/span>/g, '$1')).map(s => `<span class="s">${tied(s)}</span>`).join('');
-// What is written there, ready to be said: numbers digit by digit, and a full stop at the end
-const written = el => el.querySelector('[lang=zh-HK]').textContent.trim().replace(/^真事：/, '')
-  .replace(/\s*(\d+)\s*/g, (_, number) => [...number].map(d => '零一二三四五六七八九'[d]).join('')).replace(/([^。！？])$/, '$1。');
-// A step: what lights up, the words if they are not simply what is written there, and what moves when its sentence i starts
-function step(place, words, act) {
-  const el = typeof place === 'string' ? document.querySelector(place) : place;
-  return { el, words: words ?? written(el), act };
-}
 const DOOR = {
   computer: [step('#try .b[data-way=computer]', '攻擊電腦，好似撬門。', () => choose('computer')), step('.on-computer', '有密碼、有防毒軟件，好難入。')],
   person: [step('#try .b[data-way=person]', '呃你開門，就易好多。'), step('.on-person', undefined, () => choose('person'))]
@@ -108,81 +104,16 @@ const DOOR = {
 const CARDS = ['佢知道你個名同電話，因為有間網店漏咗出去。', '佢知道你身份證號碼，因為有間醫院嘅資料漏咗出去。', '佢知道你去咗邊度玩，因為你自己放咗啲相上網。', '佢知道你有個孫，因為上次電話，你自己講咗。']
   .map((words, i) => step(cards[i], words, () => openCard(cards[i], true)));
 // The first sentence tells the story, and the second one says that it was AI. That is when the scammer comes out from behind it.
+const MOVE_STEPS = picks.map((b, n) => { const [say, why, reply, todo] = sheets.slice(n * 2, n * 2 + 2).flatMap(d => [d.querySelector('h3'), d.querySelector('p')]);
+  return [step(say, `第${'一二三四五六'[n]}招，${written(say).replace('、', '，')}`, () => move(n, false)), step(why), step(reply, `你可以話，${MOVES[n][2]}`, () => move(n, true)), step(todo)]; });
 const PEEKS = ['先講把聲。', '再講個樣。', '最後講張相。'].map((title, n) => [step(peeks[n].querySelector('h3'), title), step(peeks[n].querySelector(':scope > p'), undefined, i => i && openPeek(peeks[n], true))]);
 const STEPS = [...document.querySelectorAll('.three li')].map((li, i) => step(li, ['第一步，停，即係收線。', '第二步，查，即係 fact check。', '第三步，問，即係搵人幫。'][i] + written(li.querySelector('small'))));
 const PARTS = {
   what: [step('h1'), step('.what .lead'), step('#ask', '佢點入嚟？'), ...DOOR.computer, ...DOOR.person, step('.you-lock p')],
   knows: [step('.knows h2', undefined, () => cards.forEach(card => openCard(card, false))), step('.knows .lead', '佢點解知咁多？'), ...CARDS, step('.true', `呢件係真事。${written(document.querySelector('.true'))}`)],
-  ai: [step('.ai h2', undefined, () => peeks.forEach(box => openPeek(box, false))), step('.ai .lead'), ...PEEKS.flat(), step('.cant')],
+  moves: [step('.moves h2', '騙徒六招，扮、哄、送、嚇、催、瞞。', () => move(0, false)), step('.moves .lead', '佢先要你信，再要你急。'), ...MOVE_STEPS.flat(), step('.moves .cant')],
+  ai: [step('.ai h2', undefined, () => peeks.forEach(box => openPeek(box, false))), step('.ai .lead'), ...PEEKS.flat(), step('.ai .cant')],
   todo: [step('.todo2 h2'), ...STEPS, step('.word h3'), step('.word p')],
   end: [step('.about h2')]
 };
-PARTS.all = Object.values(PARTS).flat();
-
-function read(steps, button) {
-  const all = steps.flatMap(({ el, words, act }) => {
-    const said = sentences(words), written = [...el.querySelectorAll('.s')];
-    return said.map((text, i) => ({ el, text, act, i, lit: el.matches('button') ? [el] : written.length < said.length ? written : [written[i]] }));
-  });
-  let silent = false;
-  hands = false; $('vmsg').hidden = true;
-  speak(all.map(({ text }) => text).join(''), {
-    each: n => { const { act, i } = all[n]; light(all[n], button); act?.(i); },
-    rest: n => all[n].i ? 0 : all[n].el.matches('h2') ? 900 : 250,                    // time to look, and more time before a new part
-    silent: () => { silent = true; light(); $('vmsg').hidden = false; }
-  });
-  if (!silent) light(all[0], button);                                            // at once, also if the internet is slow
-}
-// After a tap, the picture has already moved, so only the words are left
-const tell = steps => opts.voice ? read(steps.map(({ el, words }) => ({ el, words }))) : hush();
-function talking(on) { if (!on) light(); }
-function voiceless() { /* read() shows the message */ }
-function light(now, button) {
-  document.querySelectorAll('.now').forEach(el => el.classList.remove('now')); now?.lit.forEach(el => el.classList.add('now'));
-  $('stop').hidden = !(now && button); stayAwake(Boolean(now && button));
-  for (const b of listen) if (Boolean(now && b === button) !== ('on' in b.dataset)) label(b, b === button);
-  if (now) bring(now.el);
-}
-// Brings what is being read into the window, with its picture. If the person scrolls by hand, the page stays where they want it until the next part.
-let hands = false;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
-for (const type of ['wheel', 'touchmove']) addEventListener(type, () => { hands = true; }, { passive: true });
-function bring(el) {
-  const by = top => scrollBy({ top, behavior: calm.matches ? 'auto' : 'smooth' }), place = box => box.getBoundingClientRect(), room = innerHeight - 100;   // the stop button needs the rest
-  if (el.matches('h2')) { hands = false; return by(place(el.closest('section, footer')).top); }
-  const { top, bottom, height } = place([el.closest('.try, .facts2, .peek, .three, .word'), el].find(box => box && place(box).height <= room) ?? el);
-  if (!hands && (top < 10 || bottom > room)) by(top - Math.max(10, (room - height) / 2));
-}
-// The screen of a phone must not go dark in the middle
-let awake = Promise.resolve();
-function stayAwake(on) { awake = awake.then(async lock => { if (on) return lock && !lock.released ? lock : await navigator.wakeLock?.request('screen'); await lock?.release(); }).catch(() => {}); }
-
-const SPEAKER = '<path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.200 4.200 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>', STOP = icon('<rect x="6" y="6" width="12" height="12" rx="1.500" fill="currentColor"/>') + `<span class="t">${two('停', 'Stop')}</span>`;
-const listen = document.querySelectorAll('.listen');
-function label(b, on) {
-  if (on) b.dataset.on = ''; else delete b.dataset.on;
-  b.innerHTML = on ? STOP : icon(SPEAKER) + `<span class="t">${b.dataset.read === 'all' ? two('讀畀我聽', 'Read it to me') : two('聽呢段', 'Listen')}</span>`;
-}
-for (const b of listen) {
-  label(b, false);
-  b.addEventListener('click', () => {
-    if ('on' in b.dataset) return hush();
-    if (!opts.voice) { opts.voice = true; saveOpts(); show(); }
-    read(PARTS[b.dataset.read], b);
-  });
-}
-$('stop').innerHTML = STOP;
-$('stop').addEventListener('click', () => { const started = document.querySelector('.listen[data-on]'); hush(); started?.focus({ preventScroll: true }); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') hush(); });
-document.addEventListener('visibilitychange', () => { if (document.hidden) hush(); });
-
-// ---------- Settings: the same three as on the practice page ----------
-function show() {
-  root.classList.toggle('no-en', !opts.english); root.classList.toggle('big', opts.big);
-  $('big').innerHTML = icon('<path d="M2.500 18.500L7.500 6l5 12.500M4.300 14.500h6.400M14.500 18.500l3.300-8 3.200 8M15.700 16h4.200"/>') + `<span>${opts.big ? two('字細啲', 'Smaller') : two('字大啲', 'Bigger')}</span>`;
-  $('english').innerHTML = icon('<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M6.500 11h4M13.500 11h4M6.500 15h7M16.500 15h1"/>') + `<span>${opts.english ? two('收起英文', 'No English') : two('', 'English', ' class="stays"')}</span>`;
-  $('voice').innerHTML = icon(opts.voice ? SPEAKER : SPEAKER.replace(/M15.*?"/, 'M16 9.500l5 5M21 9.500l-5 5"')) + `<span>${opts.voice ? two('聲音：開', 'Sound on') : two('聲音：關', 'Sound off')}</span>`;
-}
-for (const name of ['big', 'english', 'voice']) $(name).addEventListener('click', () => { opts[name] = !opts[name]; show(); saveOpts(); if (!opts.voice) hush(); });
-document.body.insertAdjacentHTML('afterbegin', DEFS);
-show();
+startReading(PARTS);

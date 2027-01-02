@@ -15,6 +15,19 @@
     { "name": { "yue": "香港警察：話咗資料畀假銀行職員聽，點算好？2025年4月1日", "en": "Hong Kong Police: what to do after telling a fake bank caller, 1 April 2025 (Chinese)" }, "link": "https://www.police.gov.hk/offbeat120/scam/06_hk-fake-bank-staff-prevention.html" },
     { "name": { "yue": "反詐騙協調中心：防騙易熱線 18222", "en": "Hong Kong Police Anti-Deception Coordination Centre: what 18222 does (Chinese)" }, "link": "https://www.adcc.gov.hk/zh-hk/contact.php" }
   ],
+  "fakeSiteSources": [
+    { "title": {"yue": "真人真事", "en": "The true story"}, "sources": [
+      {"name": {"yue": "香港電台：警方呼籲提防假嘅反詐騙協調中心網站，2027年1月2日", "en": "RTHK: police warn of a fake Anti-Deception Coordination Centre website, 2 January 2027 (Chinese)"}, "link": "https://news.rthk.hk/rthk/ch/component/k2/1883747-20270102.htm", "checked": "2027-01-02"},
+      {"name": {"yue": "HKCERT：有釣魚網站扮反詐騙協調中心，2026年5月22日", "en": "HKCERT: phishing websites posing as the Anti-Deception Coordination Centre, 22 May 2026 (Chinese)"}, "link": "https://www.hkcert.org/tc/security-bulletin/phishing-alert-beware-of-phishing-websites-impersonating-the-anti-deception-coordination-centre-adcc-and-multiple-well-known-brands_20260522", "checked": "2027-01-02"}
+    ] },
+    { "title": {"yue": "銀行同短訊", "en": "Banks and text messages"}, "sources": [
+      {"name": {"yue": "金管局：銀行唔會用短訊連結帶你去網站交易，亦唔會問你攞密碼，2026年3月17日", "en": "Hong Kong Monetary Authority: banks do not use links in text messages to take you to their website for transactions, and never ask for passwords, 17 March 2026 (Chinese)"}, "link": "https://www.hkma.gov.hk/chi/news-and-media/scam-alert/2026/03/20260317-4/", "checked": "2027-01-02"}
+    ] },
+    { "title": {"yue": "睇網址", "en": "Reading the address"}, "sources": [
+      {"name": {"yue": "HKCERT：政府部門官方網站一般用 .gov.hk，2026年3月16日", "en": "HKCERT: government departments normally use .gov.hk, 16 March 2026 (Chinese)"}, "link": "https://www.hkcert.org/tc/security-bulletin/phishing-alert-hkcert-warns-of-phishing-scams-impersonating-water-supplies-department-via-fake-bills_20260316", "checked": "2027-01-02"},
+      {"name": {"yue": "HKCERT：有加密，唔代表個網站係真", "en": "HKCERT: encryption does not mean that a website is real (Chinese)"}, "link": "https://www.hkcert.org/tc/blog/beware-of-flash-phishing-attacks", "checked": "2027-01-02"}
+    ] }
+  ],
   "socialSources": [
     { "title": { "yue": "咩係社交工程", "en": "What it is" }, "sources": [
       { "name": { "yue": "香港政府資訊安全網：咩係社交工程", "en": "InfoSec, Hong Kong Government: social engineering means getting secrets by lying, pretending or clever words (Chinese)" }, "link": "https://www.infosec.gov.hk/tc/useful-resources/glossary/s", "checked": "2026-12-26" }
@@ -22,6 +35,13 @@
     { "title": { "yue": "佢講得出你個名", "en": "Knowing your name" }, "sources": [
       { "name": { "yue": "HKCERT：超過 56,000 個病人嘅資料外洩，包括身份證號碼，2026年4月5日", "en": "HKCERT: records of more than 56,000 hospital patients leaked, ID card numbers included, 5 April 2026 (Chinese)" }, "link": "https://www.hkcert.org/tc/blog/reports-unauthorised-access-and-leak-of-patient-data-over-56-000-individuals-affected-hkcert-urges-enhanced-protection-and-proactive-risk-management", "checked": "2026-12-26" },
       { "name": { "yue": "金管局、證監會、保監局、積金局：對方講得出你嘅資料，都要核實身分，2026年12月2日", "en": "Hong Kong’s four financial regulators: a caller who knows your details still has to be checked, 2 December 2026 (Chinese)" }, "link": "https://www.hkma.gov.hk/chi/news-and-media/press-releases/2026/12/20261202-3/", "checked": "2026-12-26" }
+    ] },
+    { "title": { "yue": "騙徒六招", "en": "The six moves" }, "sources": [
+      { "name": { "yue": "匯豐：扮公安、嚇你有刑罰、要你即刻答", "en": "HSBC Hong Kong: a caller who poses as the police, threatens a penalty and wants an answer now (Chinese)" }, "link": "https://www.hsbc.com.hk/zh-hk/help/cybersecurity-and-fraud/avoid-social-engineering-scams/", "checked": "2027-01-02" },
+      { "name": { "yue": "匯豐：先噓寒問暖，再開口要錢", "en": "HSBC Hong Kong: caring messages first, then money (Chinese)" }, "link": "https://www.hsbc.com.hk/zh-hk/help/cybersecurity-and-fraud/romance-scams/", "checked": "2027-01-02" },
+      { "name": { "yue": "警方防騙單張（醫管局網站）：初期真係會畀錢，等你信", "en": "Police anti-scam leaflet, on the Hospital Authority website: the first payments are real, so that you believe them (Chinese)" }, "link": "https://www.haa.ha.org.hk/Images/r1718089764496/nlt_adcc_leaflet_zh.pdf", "checked": "2027-01-02" },
+      { "name": { "yue": "星島：騙徒叫人唔好將案情話畀人知，2026年9月3日", "en": "Sing Tao: a victim was told not to tell anyone about the “case”, 3 September 2026 (Chinese)" }, "link": "https://www.stheadline.com/breaking-news/3611201", "checked": "2027-01-02" },
+      { "name": { "yue": "星島：警方話，執法人員唔會叫市民交現金或者轉錢，2026年7月18日", "en": "Sing Tao: police say that officers never ask the public for cash or a transfer, 18 July 2026 (Chinese)" }, "link": "https://www.stheadline.com/breaking-news/3595070/", "checked": "2027-01-02" }
     ] },
     { "title": { "yue": "把聲", "en": "The voice" }, "sources": [
       { "name": { "yue": "香港電台：錄音把聲好似佢爸爸，過咗超過一千萬，2026年7月29日", "en": "RTHK: voice messages that sounded very much like his father, more than HK$10 million lost, 29 July 2026 (Chinese)" }, "link": "https://news.rthk.hk/rthk/ch/component/k2/1864225-20260729.htm", "checked": "2026-12-26" },
