@@ -459,7 +459,7 @@ const parcel = calls.findIndex(c => c.id === 'parcel'), started = { p: 'started-
 
 counting('the counter hears about a visit, a started call and a finished call, and about nothing else', async () => {
   const { told, heard, headers, other, errors, tap, close } = await visit(HOME, { from: 'https://www.threads.com/' }), home = new URL(HOME).pathname;
-  assert.deepEqual(await heard(1), [{ p: home, t: '防騙練習電話｜趁未遇到真騙徒，先練習一次', r: 'https://www.threads.com/' }]);
+  assert.deepEqual(await heard(1), [{ p: home, t: '防騙練習電話｜免費試接騙徒電話，廣東話長者防騙練習', r: 'https://www.threads.com/' }]);
   await tap(`pick-${parcel}`); assert.equal(told.length, 1, 'choosing a call is not counted');
   await tap('start'); assert.deepEqual((await heard(2)).slice(1), [started]);
   await tap('answer', 'reply-1', 'reply-0', 'reply-0'); assert.equal(told.length, 2, 'the replies are not counted');
@@ -482,7 +482,7 @@ counting('hanging up and not answering both finish a call, and stopping does not
 counting('the page about social engineering is counted under its own name, and coming from our own page is not a source', async () => {
   const { page, told, heard, close } = await visit(); await heard(1); told.length = 0;
   await page.click('a[href="social-engineering.html"]');
-  assert.deepEqual(await heard(1), [{ p: new URL('social-engineering.html', HOME).pathname, t: '咩係社交工程？｜防騙練習電話' }]);
+  assert.deepEqual(await heard(1), [{ p: new URL('social-engineering.html', HOME).pathname, t: '咩係社交工程？騙徒六招同 AI 扮聲｜防騙練習電話' }]);
   await page.click('a[href="index.html"]');
   assert.equal((await heard(2))[1].p, new URL(HOME).pathname, 'index.html is the same page as the front page');
   await close();
@@ -490,7 +490,7 @@ counting('the page about social engineering is counted under its own name, and c
 
 counting('a label on a shared link shows which post it was in, and nothing else in the address is sent', async () => {
   const { told, heard, go, close } = await visit(HOME + '?ref=threads-police&fbclid=abc123', { from: 'https://l.threads.com/' });
-  assert.deepEqual(await heard(1), [{ p: new URL(HOME).pathname, t: '防騙練習電話｜趁未遇到真騙徒，先練習一次', r: 'https://l.threads.com/', q: 'ref=threads-police' }]);
+  assert.deepEqual(await heard(1), [{ p: new URL(HOME).pathname, t: '防騙練習電話｜免費試接騙徒電話，廣東話長者防騙練習', r: 'https://l.threads.com/', q: 'ref=threads-police' }]);
   for (const other of ['?ref=', '?ref=two%20words', '?ref=%3Cb%3E', `?ref=${'a'.repeat(41)}`, '?xref=threads', '?fbclid=abc123']) {
     told.length = 0; await go(HOME + other); assert.equal((await heard(1))[0].q, undefined, other);
   }
@@ -662,6 +662,18 @@ test('social engineering page: the door closes before he pushes against it, and 
   await page.waitForSelector('#try.push', { timeout: 3000 }); await way('person'); assert.equal(await pushes(), false);
   assert.ok(await page.evaluate(() => { const box = document.querySelector('.peek'), stamp = box.querySelector('.stamp'); box.querySelector('button').click(); const [a] = stamp.getAnimations(); return a && a.effect.getTiming().delay >= 400; }));
   await close();
+});
+
+test('search engines: each page has one official address, its own title and description, and is in the list of pages', () => {
+  const dist = file => readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8'), { url, searchKey } = JSON.parse(readFileSync(new URL('../src/site.json', import.meta.url), 'utf8')), seen = new Set();
+  for (const file of ['', 'social-engineering.html', 'fake-websites.html']) {
+    const page = dist(file || 'index.html'), one = pattern => { const all = [...page.matchAll(pattern)]; assert.equal(all.length, 1, `${file}: ${pattern}`); return all[0][1]; };
+    assert.equal(one(/<link rel="canonical" href="([^"]+)">/g), url + file); assert.ok(dist('sitemap.xml').includes(`<loc>${url + file}</loc>`));
+    const title = one(/<title>([^<]+)<\/title>/g), description = one(/<meta name="description" content="([^"]+)">/g); assert.ok(title.length <= 32 && description.length >= 40 && description.length <= 90, `${title} (${title.length}), ${description.length}`);
+    for (const text of [title, description]) { assert.ok(!seen.has(text)); seen.add(text); }
+    const about = JSON.parse(one(/<script type="application\/ld\+json">([^<]+)<\/script>/g)); assert.equal(about['@context'], 'https://schema.org'); assert.doesNotMatch(JSON.stringify(about), /Lam|@gmail|@e\.ntu/, 'only “John” in public');
+  }
+  assert.equal(dist(searchKey + '.txt'), searchKey); assert.match(dist('robots.txt'), /Sitemap: .+sitemap\.xml/); assert.match(dist('record.html'), /name="robots" content="noindex"/);
 });
 
 test('both pages say who made them, with a link to LinkedIn and to the code', async () => {

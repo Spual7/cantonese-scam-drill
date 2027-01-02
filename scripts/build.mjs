@@ -51,7 +51,17 @@ const data = safe({ calls: shown, tricks: lessons, voices, times, site: { url, c
 const csp = (code, media, counts) => `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-${createHash('sha256').update(code).digest('base64')}'; style-src 'unsafe-inline'; img-src data:; font-src data:; media-src ${media};${counts && counter ? ` connect-src ${counter};` : ''} base-uri 'none'; form-action 'none'">`;
 // Where there is a counter, the page says so
 const counted = counter ? `<p class="fine">${two({ yue: '呢個網站會數吓有幾多人嚟過同練過，但唔會知道你係邊個，亦唔會記低你嘅答案。', en: 'This website counts how many people visit and practise. It never knows who you are, and it never saves your answers.' })}</p>` : '';
-const card = (file, title, description) => [['og:type', 'website'], ['og:url', site.url + file], ['og:title', title], ['og:description', description], ['og:image', site.url + 'card.png'], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', '騙徒衣櫃：一排制服，個個都戴住笑面面具'], ['og:locale', 'zh_HK']]
+// For search engines: the one address of each page, and what the page is, in the words of schema.org
+const SITE_ID = site.url + '#site', AUTHOR = { '@type': 'Person', name: 'John', url: site.linkedin };
+const FREE = { inLanguage: 'yue-Hant-HK', isAccessibleForFree: true, author: AUTHOR, audience: { '@type': 'PeopleAudience', audienceType: '長者、家人、長者中心 Older people, families, elderly centres', geographicArea: { '@type': 'Place', name: 'Hong Kong' } } };
+const ABOUT = {
+  '': { '@graph': [{ '@type': 'WebSite', '@id': SITE_ID, url: site.url, name: '防騙練習電話', alternateName: 'Cantonese scam drill', inLanguage: ['yue-Hant-HK', 'en'], author: AUTHOR },
+    { '@type': ['WebApplication', 'LearningResource'], url: site.url, name: '防騙練習電話', description: '免費試接騙徒電話，學識停、查、問。', applicationCategory: 'EducationalApplication', operatingSystem: 'Any', learningResourceType: 'Simulation', teaches: '點樣認出電話騙案同收線查證', offers: { '@type': 'Offer', price: 0, priceCurrency: 'HKD' }, isPartOf: { '@id': SITE_ID }, sameAs: site.repo, ...FREE }] },
+  'social-engineering.html': { '@type': 'LearningResource', url: site.url + 'social-engineering.html', name: '咩係社交工程？', learningResourceType: 'Lesson', teaches: '騙徒六招，同 AI 點樣扮聲', isPartOf: { '@id': SITE_ID }, ...FREE },
+  'fake-websites.html': { '@type': 'LearningResource', url: site.url + 'fake-websites.html', name: '睇穿假網站', learningResourceType: 'Lesson', teaches: '點樣睇網址，分真假網站', isPartOf: { '@id': SITE_ID }, ...FREE }
+};
+const found = file => `<link rel="canonical" href="${esc(site.url + file)}">\n<script type="application/ld+json">${safe({ '@context': 'https://schema.org', ...ABOUT[file] })}</script>\n`;
+const card = (file, title, description) => found(file) + [['og:type', 'website'], ['og:url', site.url + file], ['og:title', title], ['og:description', description], ['og:image', site.url + 'card.png'], ['og:image:width', '1200'], ['og:image:height', '630'], ['og:image:alt', '騙徒衣櫃：一排制服，個個都戴住笑面面具'], ['og:locale', 'zh_HK']]
   .map(([name, value]) => `<meta property="${name}" content="${esc(value)}">`).join('\n') + '\n<meta name="twitter:card" content="summary_large_image">';
 const from = groups => `<details class="from"><summary>${two({ yue: '資料來源', en: 'Where the facts come from' })}</summary><ul>\n      ${groups.map(([title, list]) => `<li><b>${two(title)}</b> ${list.map(s => `<a href="${esc(s.link)}" target="_blank" rel="noopener">${two(s.name)}</a>`).join('<br>')}</li>`).join('\n      ')}\n    </ul></details>`;
 const me = link(site.linkedin, '喺 LinkedIn 搵我', 'Find me on LinkedIn') + link(site.repo, '睇原始碼', 'See the code on GitHub');
@@ -109,6 +119,10 @@ writeFileSync(at('dist/fake-websites.html'), fakeSites);
 writeFileSync(at('dist/record.html'), record);
 writeFileSync(at('dist/calls.json'), clean + '\n');
 writeFileSync(at('dist/calls.csv'), csv);
+// The list of pages for search engines. robots.txt only counts at the top of a web address, so it starts to work with an own domain name.
+writeFileSync(at('dist/sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.keys(ABOUT).map(file => `  <url><loc>${esc(site.url + file)}</loc></url>`).join('\n')}\n</urlset>\n`);
+writeFileSync(at('dist/robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}sitemap.xml\n`);
+if (site.searchKey) writeFileSync(at(`dist/${site.searchKey}.txt`), site.searchKey);
 if (existsSync(at('src/card.png'))) cpSync(at('src/card.png'), at('dist/card.png'));
 for (const [id, files] of Object.entries(voices)) for (const file of Object.values(files)) cpSync(at(`voices/${id}/${file}`), at(`dist/voices/${id}/${file}`));
 const clips = Object.values(voices).flatMap(Object.values).length;
